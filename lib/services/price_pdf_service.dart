@@ -15,7 +15,9 @@ class PricePdfService {
     // Load logo if available
     pw.MemoryImage? logoImage;
     try {
-      final ByteData data = await rootBundle.load('assets/images/amar_foods_logo.png');
+      final ByteData data = await rootBundle.load(
+        'assets/images/amar_foods_logo.png',
+      );
       final Uint8List bytes = data.buffer.asUint8List();
       logoImage = pw.MemoryImage(bytes);
     } catch (_) {}
@@ -26,7 +28,8 @@ class PricePdfService {
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-        header: (pw.Context ctx) => _buildHeader(logoImage, weekLabel, todayStr, validity),
+        header: (pw.Context ctx) =>
+            _buildHeader(logoImage, weekLabel, todayStr, validity),
         footer: (pw.Context ctx) => _buildFooter(ctx),
         build: (pw.Context ctx) {
           return [
@@ -78,21 +81,33 @@ class PricePdfService {
                     ),
                     pw.Text(
                       'Manufacturer & Exporter of Dehydrated Foods & Agro Spices',
-                      style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                      style: const pw.TextStyle(
+                        fontSize: 9,
+                        color: PdfColors.grey700,
+                      ),
                     ),
                     pw.Text(
                       'Mahuva - 364290, Gujarat, India | APEDA | FSSAI | BRC | Halal Certified',
-                      style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+                      style: const pw.TextStyle(
+                        fontSize: 8,
+                        color: PdfColors.grey600,
+                      ),
                     ),
                   ],
                 ),
               ],
             ),
             pw.Container(
-              padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const pw.EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 6,
+              ),
               decoration: pw.BoxDecoration(
                 color: PdfColor.fromHex('F0FDFA'),
-                border: pw.Border.all(color: PdfColor.fromHex('0F766E'), width: 1),
+                border: pw.Border.all(
+                  color: PdfColor.fromHex('0F766E'),
+                  width: 1,
+                ),
                 borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
               ),
               child: pw.Column(
@@ -109,11 +124,18 @@ class PricePdfService {
                   pw.SizedBox(height: 2),
                   pw.Text(
                     weekLabel.isNotEmpty ? weekLabel : 'Current Week Offer',
-                    style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold, color: PdfColors.black),
+                    style: pw.TextStyle(
+                      fontSize: 8,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.black,
+                    ),
                   ),
                   pw.Text(
                     'Basis: Ex-Factory Mahuva | Daily Spot Basis',
-                    style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey700),
+                    style: const pw.TextStyle(
+                      fontSize: 7,
+                      color: PdfColors.grey700,
+                    ),
                   ),
                 ],
               ),
@@ -184,7 +206,11 @@ class PricePdfService {
             _cell('GRADE / SPEC', isHeader: true),
             _cell('PACKAGING', isHeader: true),
             _cell('MOQ', isHeader: true, align: pw.TextAlign.center),
-            _cell('EX-FACTORY RATE (RS/KG)', isHeader: true, align: pw.TextAlign.right),
+            _cell(
+              'EX-FACTORY RATE (RS/KG)',
+              isHeader: true,
+              align: pw.TextAlign.right,
+            ),
           ],
         ),
         // Table Rows
@@ -194,9 +220,13 @@ class PricePdfService {
           final isEven = idx % 2 == 0;
           final rowBg = isEven ? PdfColors.white : PdfColor.fromHex('F8FAFC');
 
-          final isINR = p.currency.contains('₹') || p.currency.toUpperCase().contains('INR');
+          final isINR =
+              p.currency.contains('₹') ||
+              p.currency.toUpperCase().contains('INR');
           final priceStr = p.currentPrice > 0
-              ? (isINR ? 'Rs. ${p.currentPrice.toStringAsFixed(0)} / kg' : '\$${p.currentPrice.toStringAsFixed(0)} / MT')
+              ? (isINR
+                    ? 'Rs. ${p.currentPrice.toStringAsFixed(0)} / kg'
+                    : '\$${p.currentPrice.toStringAsFixed(0)} / MT')
               : 'On Request';
 
           return pw.TableRow(
@@ -205,9 +235,22 @@ class PricePdfService {
               _cell('${idx + 1}', align: pw.TextAlign.center, fontSize: 8),
               _cell(p.name, isBold: true, fontSize: 8),
               _cell(p.grade.isNotEmpty ? p.grade : '-', fontSize: 7.5),
-              _cell(p.packing.isNotEmpty ? p.packing : '14/20/25 kg Bag', fontSize: 7.5),
-              _cell(p.moq.isNotEmpty ? p.moq : '1000 kg', align: pw.TextAlign.center, fontSize: 7.5),
-              _cell(priceStr, align: pw.TextAlign.right, isBold: true, fontSize: 8.5, color: PdfColor.fromHex('0F766E')),
+              _cell(
+                p.packing.isNotEmpty ? p.packing : '14/20/25 kg Bag',
+                fontSize: 7.5,
+              ),
+              _cell(
+                p.moq.isNotEmpty ? p.moq : '1000 kg',
+                align: pw.TextAlign.center,
+                fontSize: 7.5,
+              ),
+              _cell(
+                priceStr,
+                align: pw.TextAlign.right,
+                isBold: true,
+                fontSize: 8.5,
+                color: PdfColor.fromHex('0F766E'),
+              ),
             ],
           );
         }),
@@ -230,7 +273,9 @@ class PricePdfService {
         textAlign: align,
         style: pw.TextStyle(
           fontSize: isHeader ? 7.2 : fontSize,
-          fontWeight: (isHeader || isBold) ? pw.FontWeight.bold : pw.FontWeight.normal,
+          fontWeight: (isHeader || isBold)
+              ? pw.FontWeight.bold
+              : pw.FontWeight.normal,
           color: isHeader ? PdfColors.white : (color ?? PdfColors.black),
         ),
       ),
@@ -264,9 +309,18 @@ class PricePdfService {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _termItem('Price Basis', 'Ex-Factory Mahuva (Gujarat, India) - GST & Freight extra as applicable'),
-                    _termItem('Price Validity', 'Quoted on daily spot basis; subject to market fluctuations & final reconfirmation upon booking'),
-                    _termItem('Customized Packing', 'Packaging can be customized as per buyer\'s requirement'),
+                    _termItem(
+                      'Price Basis',
+                      'Ex-Factory Mahuva (Gujarat, India) - GST & Freight extra as applicable',
+                    ),
+                    _termItem(
+                      'Price Validity',
+                      'Quoted on daily spot basis; subject to market fluctuations & final reconfirmation upon booking',
+                    ),
+                    _termItem(
+                      'Customized Packing',
+                      'Packaging can be customized as per buyer\'s requirement',
+                    ),
                   ],
                 ),
               ),
@@ -275,8 +329,14 @@ class PricePdfService {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _termItem('Quality Standards', 'Export Quality (Premium Grade — Optical/Machine Sorted). FAQ, Commercial & Custom Spec grades available on request.'),
-                    _termItem('Dispatch & Transport', 'Available across all India or Mundra/Pipavav seaport on actual freight basis'),
+                    _termItem(
+                      'Quality Standards',
+                      'Export Quality (Premium Grade — Optical/Machine Sorted). FAQ, Commercial & Custom Spec grades available on request.',
+                    ),
+                    _termItem(
+                      'Dispatch & Transport',
+                      'Available across all India or Mundra/Pipavav seaport on actual freight basis',
+                    ),
                   ],
                 ),
               ),
@@ -308,11 +368,18 @@ class PricePdfService {
                 children: [
                   pw.TextSpan(
                     text: '$title: ',
-                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5, color: PdfColors.black),
+                    style: pw.TextStyle(
+                      fontWeight: pw.FontWeight.bold,
+                      fontSize: 7.5,
+                      color: PdfColors.black,
+                    ),
                   ),
                   pw.TextSpan(
                     text: desc,
-                    style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800),
+                    style: const pw.TextStyle(
+                      fontSize: 7.5,
+                      color: PdfColors.grey800,
+                    ),
                   ),
                 ],
               ),
@@ -333,29 +400,84 @@ class PricePdfService {
           children: [
             pw.Text(
               'Issued by Export Sales Division:',
-              style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey700),
+              style: const pw.TextStyle(
+                fontSize: 7.5,
+                color: PdfColors.grey700,
+              ),
             ),
             pw.SizedBox(height: 2),
             pw.Text(
               'Darshan Zalavadiya',
-              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('0F766E')),
+              style: pw.TextStyle(
+                fontSize: 10,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColor.fromHex('0F766E'),
+              ),
             ),
-            pw.Text('Export Sales Executive | Amar Foods, India', style: const pw.TextStyle(fontSize: 8)),
+            pw.Text(
+              'Export Sales Executive | Amar Foods, India',
+              style: const pw.TextStyle(fontSize: 8),
+            ),
             pw.SizedBox(height: 2),
             pw.Row(
               children: [
-                pw.Text('Mob / WhatsApp: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5, color: PdfColor.fromHex('0F766E'))),
-                pw.Text('+91 7284088737', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800)),
+                pw.Text(
+                  'Mob / WhatsApp: ',
+                  style: pw.TextStyle(
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 7.5,
+                    color: PdfColor.fromHex('0F766E'),
+                  ),
+                ),
+                pw.Text(
+                  '+91 7284088737',
+                  style: const pw.TextStyle(
+                    fontSize: 7.5,
+                    color: PdfColors.grey800,
+                  ),
+                ),
               ],
             ),
             pw.SizedBox(height: 1.5),
             pw.Row(
               children: [
-                pw.Text('Email: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5, color: PdfColor.fromHex('0F766E'))),
-                pw.Text('export@amarfoods.in', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800)),
-                pw.Text('   |   ', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey400)),
-                pw.Text('Web: ', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5, color: PdfColor.fromHex('0F766E'))),
-                pw.Text('https://amarfoods.in/', style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800)),
+                pw.Text(
+                  'Email: ',
+                  style: pw.TextStyle(
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 7.5,
+                    color: PdfColor.fromHex('0F766E'),
+                  ),
+                ),
+                pw.Text(
+                  'export@amarfoods.in',
+                  style: const pw.TextStyle(
+                    fontSize: 7.5,
+                    color: PdfColors.grey800,
+                  ),
+                ),
+                pw.Text(
+                  '   |   ',
+                  style: const pw.TextStyle(
+                    fontSize: 7.5,
+                    color: PdfColors.grey400,
+                  ),
+                ),
+                pw.Text(
+                  'Web: ',
+                  style: pw.TextStyle(
+                    fontWeight: pw.FontWeight.bold,
+                    fontSize: 7.5,
+                    color: PdfColor.fromHex('0F766E'),
+                  ),
+                ),
+                pw.Text(
+                  'https://amarfoods.in/',
+                  style: const pw.TextStyle(
+                    fontSize: 7.5,
+                    color: PdfColors.grey800,
+                  ),
+                ),
               ],
             ),
           ],
@@ -369,9 +491,23 @@ class PricePdfService {
           ),
           child: pw.Column(
             children: [
-              pw.Text('AUTHORIZED SIGNATORY', style: pw.TextStyle(fontSize: 7, fontWeight: pw.FontWeight.bold, color: PdfColors.grey700)),
+              pw.Text(
+                'AUTHORIZED SIGNATORY',
+                style: pw.TextStyle(
+                  fontSize: 7,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.grey700,
+                ),
+              ),
               pw.SizedBox(height: 18),
-              pw.Text('Amar Foods (Export Dept.)', style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold, color: PdfColor.fromHex('0F766E'))),
+              pw.Text(
+                'Amar Foods (Export Dept.)',
+                style: pw.TextStyle(
+                  fontSize: 7.5,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColor.fromHex('0F766E'),
+                ),
+              ),
             ],
           ),
         ),
@@ -389,11 +525,17 @@ class PricePdfService {
           children: [
             pw.Text(
               'Amar Foods | Confidential Quotation for Intended Recipient',
-              style: const pw.TextStyle(fontSize: 6.5, color: PdfColors.grey600),
+              style: const pw.TextStyle(
+                fontSize: 6.5,
+                color: PdfColors.grey600,
+              ),
             ),
             pw.Text(
               'Page ${ctx.pageNumber} of ${ctx.pagesCount}',
-              style: const pw.TextStyle(fontSize: 6.5, color: PdfColors.grey600),
+              style: const pw.TextStyle(
+                fontSize: 6.5,
+                color: PdfColors.grey600,
+              ),
             ),
           ],
         ),
@@ -413,11 +555,9 @@ class PricePdfService {
       validity: validity,
     );
 
-    final cleanFileName = 'Amar_Foods_Export_Price_List_${weekLabel.replaceAll(RegExp(r'[^\w\d]'), '_')}.pdf';
+    final cleanFileName =
+        'Amar_Foods_Export_Price_List_${weekLabel.replaceAll(RegExp(r'[^\w\d]'), '_')}.pdf';
 
-    await Printing.sharePdf(
-      bytes: pdfBytes,
-      filename: cleanFileName,
-    );
+    await Printing.sharePdf(bytes: pdfBytes, filename: cleanFileName);
   }
 }

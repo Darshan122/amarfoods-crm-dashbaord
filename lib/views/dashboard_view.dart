@@ -1961,8 +1961,10 @@ class _DashboardViewState extends State<DashboardView> {
           const SizedBox(height: 8),
 
           // Date Track badges
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 10,
+            runSpacing: 4,
+            alignment: WrapAlignment.spaceBetween,
             children: [
               Text(
                 'Conn: ${b.connectionDate}',

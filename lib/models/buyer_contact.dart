@@ -3,11 +3,13 @@ import 'dart:convert';
 /// Represents an individual decision-maker or contact person within an importer company
 class BuyerContact {
   final String name;
-  final String role; // 'Procurement', 'Purchasing', 'Sourcing', 'R&D / Formulator', 'Executive', 'General'
+  final String
+  role; // 'Procurement', 'Purchasing', 'Sourcing', 'R&D / Formulator', 'Executive', 'General'
   final String linkedInUrl;
   final String email;
   final String phone;
-  final String status; // 'Not Contacted', 'Connect Sent', 'Connected', 'Replied'
+  final String
+  status; // 'Not Contacted', 'Connect Sent', 'Connected', 'Replied'
 
   const BuyerContact({
     required this.name,
@@ -59,7 +61,8 @@ class BuyerContact {
   }
 
   String toJson() => jsonEncode(toMap());
-  factory BuyerContact.fromJson(String source) => BuyerContact.fromMap(jsonDecode(source));
+  factory BuyerContact.fromJson(String source) =>
+      BuyerContact.fromMap(jsonDecode(source));
 
   /// Formatted single-line storage representation with pipe delimiters:
   /// "Name: David Clark | Role: Procurement | LinkedIn: https://linkedin.com/in/david | Email: david@co.com"

@@ -196,15 +196,15 @@ class MonthlyTrendChartCard extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            height: 150,
+            height: 164,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: points.map((pt) {
-                final intlH = (pt.internationalValue / maxVal) * 105.0;
-                final domH = (pt.domesticValue / maxVal) * 105.0;
+                final intlH = (pt.internationalValue / maxVal) * 96.0;
+                final domH = (pt.domesticValue / maxVal) * 96.0;
                 return Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
@@ -219,59 +219,65 @@ class MonthlyTrendChartCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Tooltip(
-                              message:
-                                  '${pt.label} International: ${_formatVal(pt.internationalValue)}',
-                              child: Container(
-                                width: 14,
-                                height: math.max(
-                                  intlH,
-                                  pt.internationalValue > 0 ? 4 : 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: pt.internationalValue > 0
-                                      ? CrmColors.internationalBlue
-                                      : const Color(0xFFE2E8F0),
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Tooltip(
+                                message:
+                                    '${pt.label} International: ${_formatVal(pt.internationalValue)}',
+                                child: Container(
+                                  width: 14,
+                                  height: math.max(
+                                    intlH,
+                                    pt.internationalValue > 0 ? 4 : 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: pt.internationalValue > 0
+                                        ? CrmColors.internationalBlue
+                                        : const Color(0xFFE2E8F0),
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 3),
-                            Tooltip(
-                              message:
-                                  '${pt.label} Domestic: ${_formatVal(pt.domesticValue)}',
-                              child: Container(
-                                width: 14,
-                                height: math.max(
-                                  domH,
-                                  pt.domesticValue > 0 ? 4 : 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: pt.domesticValue > 0
-                                      ? CrmColors.domesticGreen
-                                      : const Color(0xFFE2E8F0),
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(4),
+                              const SizedBox(width: 3),
+                              Tooltip(
+                                message:
+                                    '${pt.label} Domestic: ${_formatVal(pt.domesticValue)}',
+                                child: Container(
+                                  width: 14,
+                                  height: math.max(
+                                    domH,
+                                    pt.domesticValue > 0 ? 4 : 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: pt.domesticValue > 0
+                                        ? CrmColors.domesticGreen
+                                        : const Color(0xFFE2E8F0),
+                                    borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(4),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           pt.label,
                           style: const TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 9.5,
                             color: CrmColors.textMuted,
                             fontWeight: FontWeight.w600,
                           ),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),

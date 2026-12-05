@@ -12,8 +12,10 @@ class TemplateService extends ChangeNotifier {
   List<EmailTemplate> _templates = [];
 
   List<EmailTemplate> get templates => List.unmodifiable(_templates);
-  List<EmailTemplate> get emailTemplates => _templates.where((t) => !t.isLinkedIn).toList();
-  List<EmailTemplate> get linkedInTemplates => _templates.where((t) => t.isLinkedIn).toList();
+  List<EmailTemplate> get emailTemplates =>
+      _templates.where((t) => !t.isLinkedIn).toList();
+  List<EmailTemplate> get linkedInTemplates =>
+      _templates.where((t) => t.isLinkedIn).toList();
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
@@ -201,7 +203,8 @@ Export Sales | Amar Foods
         type: 'linkedin_connect',
         channel: 'linkedin',
         subject: 'Connection Request Note (< 300 chars)',
-        body: 'Hi {contact_person}, I follow {company}\'s work in the food space with interest. We are a dehydrated vegetable & Indian spice manufacturer based in Mahuva, India. Would love to connect and follow your updates!',
+        body:
+            'Hi {contact_person}, I follow {company}\'s work in the food space with interest. We are a dehydrated vegetable & Indian spice manufacturer based in Mahuva, India. Would love to connect and follow your updates!',
         isDefault: true,
       ),
 
@@ -244,7 +247,8 @@ Happy to arrange it if there is any interest.''',
         type: 'linkedin_followup_2',
         channel: 'linkedin',
         subject: 'Fresh Crop Update & WhatsApp (Day 10)',
-        body: '''Hi {contact_person}, our new crop processing cycle is currently active in Mahuva, and spot rates for dehydrated onion and garlic are particularly competitive this season.
+        body:
+            '''Hi {contact_person}, our new crop processing cycle is currently active in Mahuva, and spot rates for dehydrated onion and garlic are particularly competitive this season.
 
 If you prefer quick communication over WhatsApp for pricing or availability updates, feel free to reach me at +91 7284088737. Wishing you a productive week!''',
         isDefault: true,
@@ -257,7 +261,8 @@ If you prefer quick communication over WhatsApp for pricing or availability upda
         type: 'linkedin_followup_3',
         channel: 'linkedin',
         subject: 'Full Product Catalog & Staying in Touch (Day 20)',
-        body: '''Hi {contact_person}, sharing our full export product catalog (https://amarfoods.in/#/products) for your reference — 47+ items including dehydrated alliums, Indian spices, crispy fried onion, sesame seeds, pure ginger, and herbal powders.
+        body:
+            '''Hi {contact_person}, sharing our full export product catalog (https://amarfoods.in/#/products) for your reference — 47+ items including dehydrated alliums, Indian spices, crispy fried onion, sesame seeds, pure ginger, and herbal powders.
 
 Do reach out whenever {company} has a new ingredient requirement or buying cycle. Always happy to assist!''',
         isDefault: true,
@@ -274,7 +279,10 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
     if (type.startsWith('linkedin')) {
       final match = _templates.firstWhere(
         (t) => t.type == type,
-        orElse: () => getDefaultTemplates().firstWhere((t) => t.type == type, orElse: () => getDefaultTemplates()[5]),
+        orElse: () => getDefaultTemplates().firstWhere(
+          (t) => t.type == type,
+          orElse: () => getDefaultTemplates()[5],
+        ),
       );
       return match;
     }
@@ -283,12 +291,15 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
     if (type == 'expo_first_email') {
       return _templates.firstWhere(
         (t) => t.type == 'expo_first_email',
-        orElse: () => getDefaultTemplates().firstWhere((t) => t.type == 'expo_first_email'),
+        orElse: () => getDefaultTemplates().firstWhere(
+          (t) => t.type == 'expo_first_email',
+        ),
       );
     } else if (type == 'first_email') {
       return _templates.firstWhere(
         (t) => t.type == 'first_email',
-        orElse: () => getDefaultTemplates().firstWhere((t) => t.type == 'first_email'),
+        orElse: () =>
+            getDefaultTemplates().firstWhere((t) => t.type == 'first_email'),
       );
     } else {
       if (followupCount <= 1) {
@@ -320,15 +331,30 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
     }
 
     if (followupCount == 0) {
-      return _templates.firstWhere((t) => t.type == 'linkedin_connect', orElse: () => getDefaultTemplates()[5]);
+      return _templates.firstWhere(
+        (t) => t.type == 'linkedin_connect',
+        orElse: () => getDefaultTemplates()[5],
+      );
     } else if (followupCount == 1) {
-      return _templates.firstWhere((t) => t.type == 'linkedin_welcome', orElse: () => getDefaultTemplates()[6]);
+      return _templates.firstWhere(
+        (t) => t.type == 'linkedin_welcome',
+        orElse: () => getDefaultTemplates()[6],
+      );
     } else if (followupCount == 2) {
-      return _templates.firstWhere((t) => t.type == 'linkedin_followup_1', orElse: () => getDefaultTemplates()[7]);
+      return _templates.firstWhere(
+        (t) => t.type == 'linkedin_followup_1',
+        orElse: () => getDefaultTemplates()[7],
+      );
     } else if (followupCount == 3) {
-      return _templates.firstWhere((t) => t.type == 'linkedin_followup_2', orElse: () => getDefaultTemplates()[8]);
+      return _templates.firstWhere(
+        (t) => t.type == 'linkedin_followup_2',
+        orElse: () => getDefaultTemplates()[8],
+      );
     } else {
-      return _templates.firstWhere((t) => t.type == 'linkedin_followup_3', orElse: () => getDefaultTemplates()[9]);
+      return _templates.firstWhere(
+        (t) => t.type == 'linkedin_followup_3',
+        orElse: () => getDefaultTemplates()[9],
+      );
     }
   }
 
@@ -337,7 +363,9 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
     if (index >= 0) {
       _templates[index] = template;
     } else {
-      final stageIndex = _templates.indexWhere((t) => t.type == template.type && template.type != 'custom');
+      final stageIndex = _templates.indexWhere(
+        (t) => t.type == template.type && template.type != 'custom',
+      );
       if (stageIndex >= 0) {
         _templates[stageIndex] = template;
       } else {
@@ -363,7 +391,9 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
   Future<void> _saveToStorage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jsonStr = jsonEncode(_templates.map((t) => t.toJson()).toList());
+      final String jsonStr = jsonEncode(
+        _templates.map((t) => t.toJson()).toList(),
+      );
       await prefs.setString(_storageKey, jsonStr);
     } catch (e) {
       debugPrint('TemplateService: Error saving templates: $e');
@@ -371,7 +401,8 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
   }
 
   /// Process subject and body string with dynamic buyer tags
-  static String processPlaceholders(String text, {
+  static String processPlaceholders(
+    String text, {
     required String company,
     required int followupCount,
     String? expoName,
@@ -380,10 +411,17 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
     String? contactPerson,
   }) {
     String cleanCompany = company.isNotEmpty ? company : 'Valued Partner';
-    String cleanExpoName = (expoName != null && expoName.trim().isNotEmpty) ? expoName.trim() : 'FI India 2026';
-    String cleanExpoDate = (expoDate != null && expoDate.trim().isNotEmpty) ? expoDate.trim() : '';
-    String cleanStall = (stallNumber != null && stallNumber.trim().isNotEmpty) ? '(${stallNumber.trim()})' : '';
-    String cleanPerson = (contactPerson != null && contactPerson.trim().isNotEmpty)
+    String cleanExpoName = (expoName != null && expoName.trim().isNotEmpty)
+        ? expoName.trim()
+        : 'FI India 2026';
+    String cleanExpoDate = (expoDate != null && expoDate.trim().isNotEmpty)
+        ? expoDate.trim()
+        : '';
+    String cleanStall = (stallNumber != null && stallNumber.trim().isNotEmpty)
+        ? '(${stallNumber.trim()})'
+        : '';
+    String cleanPerson =
+        (contactPerson != null && contactPerson.trim().isNotEmpty)
         ? contactPerson.trim()
         : '';
 
@@ -394,19 +432,46 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
 
     String processed = text
         .replaceAll(RegExp(r'\{\{?\s*(company|Company)\s*\}?\}'), cleanCompany)
-        .replaceAll(RegExp(r'\{\{?\s*followup_count\s*\}?\}', caseSensitive: false), followupCount > 0 ? followupCount.toString() : '1')
-        .replaceAll(RegExp(r'\{\{?\s*expo_name\s*\}?\}', caseSensitive: false), cleanExpoName)
-        .replaceAll(RegExp(r'\{\{?\s*stall_number\s*\}?\}', caseSensitive: false), cleanStall)
-        .replaceAll(RegExp(r'\{\{?\s*(contact_person|name|Name)\s*\}?\}'), cleanPerson);
+        .replaceAll(
+          RegExp(r'\{\{?\s*followup_count\s*\}?\}', caseSensitive: false),
+          followupCount > 0 ? followupCount.toString() : '1',
+        )
+        .replaceAll(
+          RegExp(r'\{\{?\s*expo_name\s*\}?\}', caseSensitive: false),
+          cleanExpoName,
+        )
+        .replaceAll(
+          RegExp(r'\{\{?\s*stall_number\s*\}?\}', caseSensitive: false),
+          cleanStall,
+        )
+        .replaceAll(
+          RegExp(r'\{\{?\s*(contact_person|name|Name)\s*\}?\}'),
+          cleanPerson,
+        );
 
     if (cleanExpoDate.isNotEmpty) {
-      processed = processed.replaceAll(RegExp(r'\{\{?\s*expo_date\s*\}?\}', caseSensitive: false), cleanExpoDate);
-      processed = processed.replaceAll(RegExp(r'on\s+recent\s+event', caseSensitive: false), 'on $cleanExpoDate');
+      processed = processed.replaceAll(
+        RegExp(r'\{\{?\s*expo_date\s*\}?\}', caseSensitive: false),
+        cleanExpoDate,
+      );
+      processed = processed.replaceAll(
+        RegExp(r'on\s+recent\s+event', caseSensitive: false),
+        'on $cleanExpoDate',
+      );
     } else {
       processed = processed
-          .replaceAll(RegExp(r'\s*on\s*\{\{?\s*expo_date\s*\}?\}', caseSensitive: false), '')
-          .replaceAll(RegExp(r'\{\{?\s*expo_date\s*\}?\}', caseSensitive: false), '')
-          .replaceAll(RegExp(r'\s*on\s+recent\s+event', caseSensitive: false), '');
+          .replaceAll(
+            RegExp(r'\s*on\s*\{\{?\s*expo_date\s*\}?\}', caseSensitive: false),
+            '',
+          )
+          .replaceAll(
+            RegExp(r'\{\{?\s*expo_date\s*\}?\}', caseSensitive: false),
+            '',
+          )
+          .replaceAll(
+            RegExp(r'\s*on\s+recent\s+event', caseSensitive: false),
+            '',
+          );
     }
 
     return processed;

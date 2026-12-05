@@ -84,7 +84,10 @@ class KanbanBoardView extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
@@ -106,16 +109,24 @@ class KanbanBoardView extends StatelessWidget {
                   ? Center(
                       child: Text(
                         'No Buyers',
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.grey.shade500,
+                          fontSize: 12,
+                        ),
                       ),
                     )
                   : ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                      itemExtent: 112, // Fixed height per item for fast O(1) scroll computation!
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      itemExtent:
+                          112, // Fixed height per item for fast O(1) scroll computation!
                       itemCount: buyers.length,
                       itemBuilder: (context, idx) {
                         final buyer = buyers[idx];
-                        bool isSelected = provider.selectedBuyerIds.contains(buyer.id);
+                        bool isSelected = provider.selectedBuyerIds.contains(
+                          buyer.id,
+                        );
 
                         return BuyerCard(
                           key: ValueKey(buyer.id),

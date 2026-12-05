@@ -34,7 +34,9 @@ class ApiService {
     if (s.contains('@')) return 'N/A';
     if (s.toLowerCase() == 'n/a' || s == '-' || s.length < 4) return 'N/A';
 
-    final urlReg = RegExp(r'(https?://[^\s,]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[^\s,]*)?)');
+    final urlReg = RegExp(
+      r'(https?://[^\s,]+|[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[^\s,]*)?)',
+    );
     final match = urlReg.firstMatch(s);
     if (match != null) {
       String found = match.group(0)!;
@@ -79,7 +81,10 @@ class ApiService {
 
   List<Buyer>? _cachedBuyers;
 
-  Future<List<Buyer>> fetchBuyers({String? customScriptUrl, bool forceRefresh = false}) async {
+  Future<List<Buyer>> fetchBuyers({
+    String? customScriptUrl,
+    bool forceRefresh = false,
+  }) async {
     // On web: always fetch fresh data so deleted/edited rows never come back from stale cache
     if (kIsWeb) forceRefresh = true;
 
@@ -87,16 +92,17 @@ class ApiService {
       return _cachedBuyers!;
     }
 
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     // 1. Direct Apps Script API fetch with cache-busting timestamp (fetches LIVE data from Google Sheet!)
     try {
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final response = await http.get(
-        Uri.parse('$targetScriptUrl?action=getBuyers&_t=$timestamp'),
-      ).timeout(const Duration(seconds: 6));
+      final response = await http
+          .get(Uri.parse('$targetScriptUrl?action=getBuyers&_t=$timestamp'))
+          .timeout(const Duration(seconds: 6));
 
       if (response.statusCode == 200) {
         _isConnected = true;
@@ -129,7 +135,9 @@ class ApiService {
         }
       }
     } catch (e) {
-      debugPrint('ApiService: Direct Apps Script fetch exception: $e. Using CSV fallback.');
+      debugPrint(
+        'ApiService: Direct Apps Script fetch exception: $e. Using CSV fallback.',
+      );
     }
 
     // 2. Fallback to Google Sheets GVIZ CSV if Apps Script GET failed
@@ -144,9 +152,9 @@ class ApiService {
 
   Future<List<Buyer>> fetchBuyersViaCsv() async {
     try {
-      final response = await http.get(Uri.parse(sheetGvizCsvUrl)).timeout(
-        const Duration(seconds: 15),
-      );
+      final response = await http
+          .get(Uri.parse(sheetGvizCsvUrl))
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         _isConnected = true;
@@ -168,7 +176,12 @@ class ApiService {
 
     for (int i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
-      if (line.isEmpty || line.startsWith('Amar Foods') || line.contains('Sr. No.') || line.contains('Importer Company')) continue;
+      if (line.isEmpty ||
+          line.startsWith('Amar Foods') ||
+          line.contains('Sr. No.') ||
+          line.contains('Importer Company')) {
+        continue;
+      }
 
       final row = _splitCsvRow(line);
       if (row.length < 2) continue;
@@ -178,26 +191,64 @@ class ApiService {
         offset = 1;
       }
 
-      String srNoStr = row.length > offset ? row[offset].replaceAll('"', '').trim() : '';
+      String srNoStr = row.length > offset
+          ? row[offset].replaceAll('"', '').trim()
+          : '';
       int srNo = int.tryParse(srNoStr) ?? counter;
 
-      String company = row.length > offset + 1 ? row[offset + 1].replaceAll('"', '').trim() : '';
-      String rawWebsite = row.length > offset + 2 ? row[offset + 2].replaceAll('"', '').trim() : '';
-      String rawEmail = row.length > offset + 3 ? row[offset + 3].replaceAll('"', '').trim() : '';
-      String phone = cleanPhoneStr(row.length > offset + 4 ? row[offset + 4].replaceAll('"', '').trim() : '');
-      String method = row.length > offset + 5 ? row[offset + 5].replaceAll('"', '').trim() : 'Email';
-      String connDate = row.length > offset + 6 ? row[offset + 6].replaceAll('"', '').trim() : '';
-      String firstEmailDate = row.length > offset + 7 ? row[offset + 7].replaceAll('"', '').trim() : '';
-      String followUpDate = row.length > offset + 8 ? row[offset + 8].replaceAll('"', '').trim() : '';
-      String clientReply = row.length > offset + 9 ? row[offset + 9].replaceAll('"', '').trim() : 'Pending';
+      String company = row.length > offset + 1
+          ? row[offset + 1].replaceAll('"', '').trim()
+          : '';
+      String rawWebsite = row.length > offset + 2
+          ? row[offset + 2].replaceAll('"', '').trim()
+          : '';
+      String rawEmail = row.length > offset + 3
+          ? row[offset + 3].replaceAll('"', '').trim()
+          : '';
+      String phone = cleanPhoneStr(
+        row.length > offset + 4
+            ? row[offset + 4].replaceAll('"', '').trim()
+            : '',
+      );
+      String method = row.length > offset + 5
+          ? row[offset + 5].replaceAll('"', '').trim()
+          : 'Email';
+      String connDate = row.length > offset + 6
+          ? row[offset + 6].replaceAll('"', '').trim()
+          : '';
+      String firstEmailDate = row.length > offset + 7
+          ? row[offset + 7].replaceAll('"', '').trim()
+          : '';
+      String followUpDate = row.length > offset + 8
+          ? row[offset + 8].replaceAll('"', '').trim()
+          : '';
+      String clientReply = row.length > offset + 9
+          ? row[offset + 9].replaceAll('"', '').trim()
+          : 'Pending';
       // Columns 10–15: LastEmailDate, FollowupCount, Status, NextAction, Notes, MarketType
-      String lastEmailDate = row.length > offset + 10 ? row[offset + 10].replaceAll('"', '').trim() : '';
-      int followupCount = int.tryParse(row.length > offset + 11 ? row[offset + 11].replaceAll('"', '').trim() : '0') ?? 0;
-      String csvStatus = row.length > offset + 12 ? row[offset + 12].replaceAll('"', '').trim() : '';
-      String nextAction = row.length > offset + 13 ? row[offset + 13].replaceAll('"', '').trim() : 'Follow-Up';
+      String lastEmailDate = row.length > offset + 10
+          ? row[offset + 10].replaceAll('"', '').trim()
+          : '';
+      int followupCount =
+          int.tryParse(
+            row.length > offset + 11
+                ? row[offset + 11].replaceAll('"', '').trim()
+                : '0',
+          ) ??
+          0;
+      String csvStatus = row.length > offset + 12
+          ? row[offset + 12].replaceAll('"', '').trim()
+          : '';
+      String nextAction = row.length > offset + 13
+          ? row[offset + 13].replaceAll('"', '').trim()
+          : 'Follow-Up';
       // CRITICAL: Read Notes column (Col 14) — contains LinkedIn contacts in <<<CONTACTS_START>>> format
-      String notes = row.length > offset + 14 ? row[offset + 14].replaceAll('"', '').trim() : '';
-      String csvMarketType = row.length > offset + 15 ? row[offset + 15].replaceAll('"', '').trim() : '';
+      String notes = row.length > offset + 14
+          ? row[offset + 14].replaceAll('"', '').trim()
+          : '';
+      String csvMarketType = row.length > offset + 15
+          ? row[offset + 15].replaceAll('"', '').trim()
+          : '';
 
       String website = cleanWebsiteUrl(rawWebsite);
       String email = cleanEmailStr(rawEmail);
@@ -206,16 +257,23 @@ class ApiService {
       final cleanEmail = email.trim().toLowerCase();
       final cleanWeb = website.trim().toLowerCase();
 
-      bool isCompEmpty = cleanComp.isEmpty || cleanComp == 'n/a' || cleanComp == '-';
-      bool isEmailEmpty = cleanEmail.isEmpty || cleanEmail == 'n/a' || cleanEmail == '-';
-      bool isWebEmpty = cleanWeb.isEmpty || cleanWeb == 'n/a' || cleanWeb == '-';
+      bool isCompEmpty =
+          cleanComp.isEmpty || cleanComp == 'n/a' || cleanComp == '-';
+      bool isEmailEmpty =
+          cleanEmail.isEmpty || cleanEmail == 'n/a' || cleanEmail == '-';
+      bool isWebEmpty =
+          cleanWeb.isEmpty || cleanWeb == 'n/a' || cleanWeb == '-';
 
       // Skip any completely blank or non-actionable rows
       if (isCompEmpty && isEmailEmpty && isWebEmpty) continue;
 
       if (isCompEmpty) {
         if (!isWebEmpty) {
-          company = website.replaceAll('https://', '').replaceAll('http://', '').replaceAll('www.', '').split('/')[0];
+          company = website
+              .replaceAll('https://', '')
+              .replaceAll('http://', '')
+              .replaceAll('www.', '')
+              .split('/')[0];
         } else if (!isEmailEmpty) {
           company = email.split('@')[0];
         } else {
@@ -236,28 +294,35 @@ class ApiService {
 
       String marketType = 'International';
       if (csvMarketType.isNotEmpty) {
-        marketType = csvMarketType.toLowerCase().contains('dom') ? 'Domestic' : 'International';
+        marketType = csvMarketType.toLowerCase().contains('dom')
+            ? 'Domestic'
+            : 'International';
       }
 
-      list.add(Buyer(
-        id: Buyer.formatBuyerId(srNo > 0 ? srNo : counter),
-        srNo: srNo > 0 ? srNo : counter,
-        company: company,
-        website: website,
-        email: email,
-        phone: phone,
-        connectionMethod: method.isEmpty ? 'Email' : method,
-        connectionDate: connDate,
-        firstEmailDate: firstEmailDate,
-        nextDueDate: followUpDate,
-        clientReply: clientReply,
-        lastEmailDate: lastEmailDate.isNotEmpty ? lastEmailDate : firstEmailDate,
-        notes: notes, // FIXED: was hardcoded '' — now reads actual Notes column (LinkedIn contacts)
-        status: csvStatus.isNotEmpty ? csvStatus : status,
-        nextAction: nextAction.isNotEmpty ? nextAction : 'Follow-Up',
-        followupCount: followupCount,
-        marketType: marketType,
-      ));
+      list.add(
+        Buyer(
+          id: Buyer.formatBuyerId(srNo > 0 ? srNo : counter),
+          srNo: srNo > 0 ? srNo : counter,
+          company: company,
+          website: website,
+          email: email,
+          phone: phone,
+          connectionMethod: method.isEmpty ? 'Email' : method,
+          connectionDate: connDate,
+          firstEmailDate: firstEmailDate,
+          nextDueDate: followUpDate,
+          clientReply: clientReply,
+          lastEmailDate: lastEmailDate.isNotEmpty
+              ? lastEmailDate
+              : firstEmailDate,
+          notes:
+              notes, // FIXED: was hardcoded '' — now reads actual Notes column (LinkedIn contacts)
+          status: csvStatus.isNotEmpty ? csvStatus : status,
+          nextAction: nextAction.isNotEmpty ? nextAction : 'Follow-Up',
+          followupCount: followupCount,
+          marketType: marketType,
+        ),
+      );
 
       counter++;
     }
@@ -288,19 +353,36 @@ class ApiService {
         map[key] = b;
       } else {
         final existing = map[key]!;
-        String mergedWebsite = (existing.website.trim().isNotEmpty && existing.website != 'N/A' && existing.website != '-')
+        String mergedWebsite =
+            (existing.website.trim().isNotEmpty &&
+                existing.website != 'N/A' &&
+                existing.website != '-')
             ? existing.website
             : b.website;
-        String mergedPhone = existing.phone.isNotEmpty ? existing.phone : b.phone;
-        String mergedConnDate = existing.connectionDate.isNotEmpty ? existing.connectionDate : b.connectionDate;
-        String mergedFirstEmail = existing.firstEmailDate.isNotEmpty ? existing.firstEmailDate : b.firstEmailDate;
-        String mergedLastEmail = existing.lastEmailDate.isNotEmpty ? existing.lastEmailDate : b.lastEmailDate;
-        String mergedNextDue = existing.nextDueDate.isNotEmpty ? existing.nextDueDate : b.nextDueDate;
-        int maxCount = existing.followupCount > b.followupCount ? existing.followupCount : b.followupCount;
+        String mergedPhone = existing.phone.isNotEmpty
+            ? existing.phone
+            : b.phone;
+        String mergedConnDate = existing.connectionDate.isNotEmpty
+            ? existing.connectionDate
+            : b.connectionDate;
+        String mergedFirstEmail = existing.firstEmailDate.isNotEmpty
+            ? existing.firstEmailDate
+            : b.firstEmailDate;
+        String mergedLastEmail = existing.lastEmailDate.isNotEmpty
+            ? existing.lastEmailDate
+            : b.lastEmailDate;
+        String mergedNextDue = existing.nextDueDate.isNotEmpty
+            ? existing.nextDueDate
+            : b.nextDueDate;
+        int maxCount = existing.followupCount > b.followupCount
+            ? existing.followupCount
+            : b.followupCount;
 
         String mergedNotes = existing.notes;
         if (b.notes.isNotEmpty && !mergedNotes.contains(b.notes)) {
-          mergedNotes = mergedNotes.isEmpty ? b.notes : '$mergedNotes | ${b.notes}';
+          mergedNotes = mergedNotes.isEmpty
+              ? b.notes
+              : '$mergedNotes | ${b.notes}';
         }
 
         map[key] = existing.copyWith(
@@ -321,9 +403,11 @@ class ApiService {
       final b = entry.value;
       final emailSet = emailsMap[entry.key] ?? {};
       final mergedEmailsStr = emailSet.join(', ');
-      result.add(b.copyWith(
-        email: mergedEmailsStr.isNotEmpty ? mergedEmailsStr : b.email,
-      ));
+      result.add(
+        b.copyWith(
+          email: mergedEmailsStr.isNotEmpty ? mergedEmailsStr : b.email,
+        ),
+      );
     }
 
     return result;
@@ -355,11 +439,13 @@ class ApiService {
 
   /// Delete a buyer row from Google Sheet by its Sr. No. (Column A).
   Future<bool> deleteBuyerBySrNo(int srNo, {String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
-    final String getUrl = '$targetScriptUrl?action=deleteBuyer&id=${Uri.encodeComponent(srNo.toString())}';
+    final String getUrl =
+        '$targetScriptUrl?action=deleteBuyer&id=${Uri.encodeComponent(srNo.toString())}';
     final String postBody = json.encode({
       'action': 'deleteBuyer',
       'id': srNo.toString(),
@@ -380,11 +466,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: postBody,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: postBody,
+          )
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode == 200 || response.statusCode == 302) {
         return true;
       }
@@ -396,7 +484,8 @@ class ApiService {
 
   /// Calls Apps Script to sequentially renumber all buyers in Sheet1 Column A from 1 to N.
   Future<bool> renumberBuyersOnSheet({String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
@@ -414,11 +503,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: postBody,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: postBody,
+          )
+          .timeout(const Duration(seconds: 8));
       return response.statusCode == 200 || response.statusCode == 302;
     } catch (e) {
       debugPrint('ApiService: HTTP POST renumberBuyersOnSheet error: $e');
@@ -426,18 +517,26 @@ class ApiService {
     return true;
   }
 
-  Future<int> batchMarkSent(List<String> buyerIds, {bool sendEmail = false}) async {
+  Future<int> batchMarkSent(
+    List<String> buyerIds, {
+    bool sendEmail = false,
+  }) async {
     return buyerIds.length;
   }
 
-  Future<bool> updateBuyerOnSheet(Buyer buyer, {String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+  Future<bool> updateBuyerOnSheet(
+    Buyer buyer, {
+    String? customScriptUrl,
+  }) async {
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     final String buyerJson = json.encode(buyer.toJson());
     final String base64Payload = base64Encode(utf8.encode(buyerJson));
-    final String getUrl = '$targetScriptUrl?action=updateBuyer&payload=${Uri.encodeComponent(base64Payload)}';
+    final String getUrl =
+        '$targetScriptUrl?action=updateBuyer&payload=${Uri.encodeComponent(base64Payload)}';
     final String postBody = json.encode({
       'action': 'updateBuyer',
       'buyer': buyer.toJson(),
@@ -449,7 +548,9 @@ class ApiService {
       try {
         webSendAppsScriptPost(targetScriptUrl, postBody);
         webSendAppsScriptGet(getUrl, retryAfter3s: true);
-        debugPrint('ApiService: updateBuyerOnSheet sent via POST + GET with retry for ${buyer.company}');
+        debugPrint(
+          'ApiService: updateBuyerOnSheet sent via POST + GET with retry for ${buyer.company}',
+        );
         return true;
       } catch (e) {
         debugPrint('ApiService: Web updateBuyer error: $e');
@@ -459,19 +560,25 @@ class ApiService {
     // Non-web: HTTP POST with retry
     for (int attempt = 1; attempt <= 3; attempt++) {
       try {
-        final response = await http.post(
-          Uri.parse(targetScriptUrl),
-          headers: {'Content-Type': 'text/plain;charset=utf-8'},
-          body: postBody,
-        ).timeout(const Duration(seconds: 12));
+        final response = await http
+            .post(
+              Uri.parse(targetScriptUrl),
+              headers: {'Content-Type': 'text/plain;charset=utf-8'},
+              body: postBody,
+            )
+            .timeout(const Duration(seconds: 12));
 
         if (response.statusCode == 200 || response.statusCode == 302) {
           _cachedBuyers = null;
-          debugPrint('ApiService: updateBuyerOnSheet success on attempt $attempt for ${buyer.company}');
+          debugPrint(
+            'ApiService: updateBuyerOnSheet success on attempt $attempt for ${buyer.company}',
+          );
           return true;
         }
       } catch (e) {
-        debugPrint('ApiService: HTTP POST updateBuyer attempt $attempt failed: $e');
+        debugPrint(
+          'ApiService: HTTP POST updateBuyer attempt $attempt failed: $e',
+        );
         if (attempt < 3) {
           await Future.delayed(Duration(seconds: attempt * 2));
         }
@@ -480,8 +587,12 @@ class ApiService {
     return false;
   }
 
-  Future<bool> batchUpdateBuyersOnSheet(List<Buyer> buyers, {String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+  Future<bool> batchUpdateBuyersOnSheet(
+    List<Buyer> buyers, {
+    String? customScriptUrl,
+  }) async {
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
@@ -500,11 +611,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: body,
-      ).timeout(const Duration(seconds: 15));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200 || response.statusCode == 302) {
         return true;
@@ -520,15 +633,16 @@ class ApiService {
   // ------------------------------------------------------------------
 
   Future<List<ExpoItem>> fetchExpos({String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     try {
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final response = await http.get(
-        Uri.parse('$targetScriptUrl?action=getExpos&_t=$timestamp'),
-      ).timeout(const Duration(seconds: 6));
+      final response = await http
+          .get(Uri.parse('$targetScriptUrl?action=getExpos&_t=$timestamp'))
+          .timeout(const Duration(seconds: 6));
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -544,7 +658,11 @@ class ApiService {
         }
 
         if (exposList != null) {
-          return exposList.map((e) => ExpoItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+          return exposList
+              .map(
+                (e) => ExpoItem.fromJson(Map<String, dynamic>.from(e as Map)),
+              )
+              .toList();
         }
       }
     } catch (e) {
@@ -554,13 +672,15 @@ class ApiService {
   }
 
   Future<bool> saveExpoOnSheet(ExpoItem expo, {String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     final String payloadJson = json.encode(expo.toJson());
     final String base64Payload = base64Encode(utf8.encode(payloadJson));
-    final String getUrl = '$targetScriptUrl?action=updateExpo&payload=${Uri.encodeComponent(base64Payload)}';
+    final String getUrl =
+        '$targetScriptUrl?action=updateExpo&payload=${Uri.encodeComponent(base64Payload)}';
     final String postBody = json.encode({
       'action': 'updateExpo',
       'expo': expo.toJson(),
@@ -578,11 +698,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: postBody,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: postBody,
+          )
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode == 200 || response.statusCode == 302) return true;
     } catch (e) {
       debugPrint('ApiService: HTTP POST updateExpo failed: $e');
@@ -590,16 +712,18 @@ class ApiService {
     return true;
   }
 
-  Future<bool> deleteExpoFromSheet(String expoId, {String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+  Future<bool> deleteExpoFromSheet(
+    String expoId, {
+    String? customScriptUrl,
+  }) async {
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
-    final String getUrl = '$targetScriptUrl?action=deleteExpo&id=${Uri.encodeComponent(expoId)}';
-    final String postBody = json.encode({
-      'action': 'deleteExpo',
-      'id': expoId,
-    });
+    final String getUrl =
+        '$targetScriptUrl?action=deleteExpo&id=${Uri.encodeComponent(expoId)}';
+    final String postBody = json.encode({'action': 'deleteExpo', 'id': expoId});
 
     if (kIsWeb) {
       try {
@@ -613,11 +737,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: postBody,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: postBody,
+          )
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode == 200 || response.statusCode == 302) return true;
     } catch (e) {
       debugPrint('ApiService: HTTP deleteExpo failed: $e');
@@ -630,15 +756,18 @@ class ApiService {
   // ------------------------------------------------------------------
 
   Future<List<ProductPrice>> fetchPrices({String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     try {
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final response = await http.get(
-        Uri.parse('$targetScriptUrl?action=getPrices&_t=$timestamp'),
-      ).timeout(const Duration(seconds: 12)); // increased from 6s — Apps Script can be slow
+      final response = await http
+          .get(Uri.parse('$targetScriptUrl?action=getPrices&_t=$timestamp'))
+          .timeout(
+            const Duration(seconds: 12),
+          ); // increased from 6s — Apps Script can be slow
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -655,7 +784,10 @@ class ApiService {
 
         if (priceList != null && priceList.isNotEmpty) {
           return priceList
-              .map((e) => ProductPrice.fromJson(Map<String, dynamic>.from(e as Map)))
+              .map(
+                (e) =>
+                    ProductPrice.fromJson(Map<String, dynamic>.from(e as Map)),
+              )
               .toList();
         }
       }
@@ -673,7 +805,8 @@ class ApiService {
     String? weekLabel,
     String? customScriptUrl,
   }) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
@@ -685,13 +818,16 @@ class ApiService {
 
     final String payloadJson = json.encode(payload);
     final String base64Payload = base64Encode(utf8.encode(payloadJson));
-    final String getUrl = '$targetScriptUrl?action=saveProductPrice&payload=${Uri.encodeComponent(base64Payload)}';
+    final String getUrl =
+        '$targetScriptUrl?action=saveProductPrice&payload=${Uri.encodeComponent(base64Payload)}';
 
     if (kIsWeb) {
       try {
         webSendAppsScriptPost(targetScriptUrl, payloadJson);
         webSendAppsScriptGet(getUrl, retryAfter3s: true);
-        debugPrint('ApiService: saveProductPrice(${price.id}) sent via POST + GET with retry');
+        debugPrint(
+          'ApiService: saveProductPrice(${price.id}) sent via POST + GET with retry',
+        );
         return true;
       } catch (e) {
         debugPrint('ApiService: Web saveProductPrice error: $e');
@@ -701,14 +837,20 @@ class ApiService {
     // Non-web: HTTP POST with retry
     for (int attempt = 1; attempt <= 3; attempt++) {
       try {
-        final response = await http.post(
-          Uri.parse(targetScriptUrl),
-          headers: {'Content-Type': 'text/plain;charset=utf-8'},
-          body: payloadJson,
-        ).timeout(const Duration(seconds: 12));
-        if (response.statusCode == 200 || response.statusCode == 302) return true;
+        final response = await http
+            .post(
+              Uri.parse(targetScriptUrl),
+              headers: {'Content-Type': 'text/plain;charset=utf-8'},
+              body: payloadJson,
+            )
+            .timeout(const Duration(seconds: 12));
+        if (response.statusCode == 200 || response.statusCode == 302) {
+          return true;
+        }
       } catch (e) {
-        debugPrint('ApiService: HTTP saveProductPrice attempt $attempt failed: $e');
+        debugPrint(
+          'ApiService: HTTP saveProductPrice attempt $attempt failed: $e',
+        );
         if (attempt < 3) await Future.delayed(Duration(seconds: attempt * 2));
       }
     }
@@ -720,11 +862,13 @@ class ApiService {
     String productId, {
     String? customScriptUrl,
   }) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
-    final String getUrl = '$targetScriptUrl?action=deleteProductPrice&id=${Uri.encodeComponent(productId)}';
+    final String getUrl =
+        '$targetScriptUrl?action=deleteProductPrice&id=${Uri.encodeComponent(productId)}';
     final String postBody = json.encode({
       'action': 'deleteProductPrice',
       'id': productId,
@@ -734,7 +878,9 @@ class ApiService {
       try {
         webSendAppsScriptPost(targetScriptUrl, postBody);
         webSendAppsScriptGet(getUrl);
-        debugPrint('ApiService: deleteProductPrice($productId) sent via POST & GET');
+        debugPrint(
+          'ApiService: deleteProductPrice($productId) sent via POST & GET',
+        );
         return true;
       } catch (e) {
         debugPrint('ApiService: Web deleteProductPrice error: $e');
@@ -742,11 +888,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: postBody,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: postBody,
+          )
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode == 200 || response.statusCode == 302) return true;
     } catch (e) {
       debugPrint('ApiService: HTTP deleteProductPrice failed: $e');
@@ -759,19 +907,23 @@ class ApiService {
     String? weekLabel,
     String? customScriptUrl,
   }) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     final Map<String, dynamic> payload = {
       'action': 'saveWeeklyPrices',
-      'weekLabel': weekLabel ?? 'Week ${DateTime.now().toLocal().toString().split(' ')[0]}',
+      'weekLabel':
+          weekLabel ??
+          'Week ${DateTime.now().toLocal().toString().split(' ')[0]}',
       'prices': prices.map((p) => p.toJson()).toList(),
     };
 
     final String payloadJson = json.encode(payload);
     final String base64Payload = base64Encode(utf8.encode(payloadJson));
-    final String getUrl = '$targetScriptUrl?action=updatePrices&payload=${Uri.encodeComponent(base64Payload)}';
+    final String getUrl =
+        '$targetScriptUrl?action=updatePrices&payload=${Uri.encodeComponent(base64Payload)}';
 
     if (kIsWeb) {
       try {
@@ -785,11 +937,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: payloadJson,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: payloadJson,
+          )
+          .timeout(const Duration(seconds: 8));
       if (response.statusCode == 200 || response.statusCode == 302) return true;
     } catch (e) {
       debugPrint('ApiService: HTTP saveWeeklyPrices failed: $e');
@@ -806,7 +960,8 @@ class ApiService {
     double? margin,
     String? customScriptUrl,
   }) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
@@ -831,7 +986,9 @@ class ApiService {
       try {
         webSendAppsScriptPost(targetScriptUrl, payloadJson);
         webSendAppsScriptGet(getUrl);
-        debugPrint('ApiService: syncCalculatorInputs(usdRate: $usdRate) sent via POST & GET');
+        debugPrint(
+          'ApiService: syncCalculatorInputs(usdRate: $usdRate) sent via POST & GET',
+        );
         return true;
       } catch (e) {
         debugPrint('ApiService: Web syncCalculatorInputs error: $e');
@@ -839,11 +996,13 @@ class ApiService {
     }
 
     try {
-      final response = await http.post(
-        Uri.parse(targetScriptUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: payloadJson,
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .post(
+            Uri.parse(targetScriptUrl),
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: payloadJson,
+          )
+          .timeout(const Duration(seconds: 8));
       return response.statusCode == 200 || response.statusCode == 302;
     } catch (e) {
       debugPrint('ApiService: HTTP syncCalculatorInputs failed: $e');
@@ -851,16 +1010,21 @@ class ApiService {
     }
   }
 
-  Future<List<PriceHistoryItem>> fetchPriceHistory({String? customScriptUrl}) async {
-    final targetScriptUrl = (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
+  Future<List<PriceHistoryItem>> fetchPriceHistory({
+    String? customScriptUrl,
+  }) async {
+    final targetScriptUrl =
+        (customScriptUrl != null && customScriptUrl.trim().isNotEmpty)
         ? customScriptUrl.trim()
         : _scriptUrl;
 
     try {
       final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-      final response = await http.get(
-        Uri.parse('$targetScriptUrl?action=getPriceHistory&_t=$timestamp'),
-      ).timeout(const Duration(seconds: 6));
+      final response = await http
+          .get(
+            Uri.parse('$targetScriptUrl?action=getPriceHistory&_t=$timestamp'),
+          )
+          .timeout(const Duration(seconds: 6));
 
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
@@ -877,7 +1041,11 @@ class ApiService {
 
         if (histList != null) {
           return histList
-              .map((e) => PriceHistoryItem.fromJson(Map<String, dynamic>.from(e as Map)))
+              .map(
+                (e) => PriceHistoryItem.fromJson(
+                  Map<String, dynamic>.from(e as Map),
+                ),
+              )
               .toList();
         }
       }

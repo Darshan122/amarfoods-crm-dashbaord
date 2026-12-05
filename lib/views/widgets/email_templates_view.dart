@@ -64,10 +64,14 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
             );
 
             return Dialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Container(
                 width: 780,
-                constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.85,
+                ),
                 padding: const EdgeInsets.all(24),
                 child: SingleChildScrollView(
                   child: Column(
@@ -83,7 +87,11 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               color: const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.edit_note_rounded, color: Color(0xFF2563EB), size: 24),
+                            child: const Icon(
+                              Icons.edit_note_rounded,
+                              color: Color(0xFF2563EB),
+                              size: 24,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -91,19 +99,31 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isEditing ? 'Edit Template: ${template.name}' : 'Create Custom Template',
-                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                  isEditing
+                                      ? 'Edit Template: ${template.name}'
+                                      : 'Create Custom Template',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0F172A),
+                                  ),
                                 ),
                                 const Text(
                                   'Customize your pre-filled email subject and body text.',
-                                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           IconButton(
                             onPressed: () => Navigator.of(ctx).pop(),
-                            icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                            icon: const Icon(
+                              Icons.close,
+                              color: Color(0xFF64748B),
+                            ),
                           ),
                         ],
                       ),
@@ -119,14 +139,27 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('TEMPLATE NAME', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                                const Text(
+                                  'TEMPLATE NAME',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF475569),
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 TextField(
                                   controller: nameCtrl,
                                   decoration: InputDecoration(
-                                    hintText: 'e.g., First Email (Initial Outreach)',
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                    hintText:
+                                        'e.g., First Email (Initial Outreach)',
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -138,12 +171,23 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('STAGE TYPE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                                const Text(
+                                  'STAGE TYPE',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF475569),
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
                                   decoration: BoxDecoration(
-                                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                                    border: Border.all(
+                                      color: const Color(0xFFCBD5E1),
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: DropdownButtonHideUnderline(
@@ -151,15 +195,37 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                                       value: selectedType,
                                       isExpanded: true,
                                       items: const [
-                                        DropdownMenuItem(value: 'expo_first_email', child: Text('🎪 Expo First Email')),
-                                        DropdownMenuItem(value: 'first_email', child: Text('First Email')),
-                                        DropdownMenuItem(value: 'followup_1', child: Text('Follow-Up 1')),
-                                        DropdownMenuItem(value: 'followup_2', child: Text('Follow-Up 2')),
-                                        DropdownMenuItem(value: 'followup_3', child: Text('Follow-Up 3+')),
-                                        DropdownMenuItem(value: 'custom', child: Text('Custom')),
+                                        DropdownMenuItem(
+                                          value: 'expo_first_email',
+                                          child: Text('🎪 Expo First Email'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'first_email',
+                                          child: Text('First Email'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'followup_1',
+                                          child: Text('Follow-Up 1'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'followup_2',
+                                          child: Text('Follow-Up 2'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'followup_3',
+                                          child: Text('Follow-Up 3+'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'custom',
+                                          child: Text('Custom'),
+                                        ),
                                       ],
                                       onChanged: (val) {
-                                        if (val != null) setDialogState(() => selectedType = val);
+                                        if (val != null) {
+                                          setDialogState(
+                                            () => selectedType = val,
+                                          );
+                                        }
                                       },
                                     ),
                                   ),
@@ -173,7 +239,10 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
 
                       // Tag Insertion Chips
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(10),
@@ -184,9 +253,23 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text('Insert Tags:', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+                            const Text(
+                              'Insert Tags:',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
                             ActionChip(
-                              label: const Text('+ {company}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF2563EB))),
+                              label: const Text(
+                                '+ {company}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2563EB),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFEFF6FF),
                               onPressed: () {
                                 setDialogState(() {
@@ -195,47 +278,87 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               },
                             ),
                             ActionChip(
-                              label: const Text('+ {contact_person}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0284C7))),
+                              label: const Text(
+                                '+ {contact_person}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0284C7),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFE0F2FE),
                               onPressed: () {
                                 setDialogState(() {
-                                  bodyCtrl.text = '${bodyCtrl.text} {contact_person}';
+                                  bodyCtrl.text =
+                                      '${bodyCtrl.text} {contact_person}';
                                 });
                               },
                             ),
                             ActionChip(
-                              label: const Text('+ {expo_name}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF8B2C69))),
+                              label: const Text(
+                                '+ {expo_name}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF8B2C69),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFFDF4FF),
                               onPressed: () {
                                 setDialogState(() {
-                                  bodyCtrl.text = '${bodyCtrl.text} {expo_name}';
+                                  bodyCtrl.text =
+                                      '${bodyCtrl.text} {expo_name}';
                                 });
                               },
                             ),
                             ActionChip(
-                              label: const Text('+ {expo_date}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF059669))),
+                              label: const Text(
+                                '+ {expo_date}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF059669),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFD1FAE5),
                               onPressed: () {
                                 setDialogState(() {
-                                  bodyCtrl.text = '${bodyCtrl.text} {expo_date}';
+                                  bodyCtrl.text =
+                                      '${bodyCtrl.text} {expo_date}';
                                 });
                               },
                             ),
                             ActionChip(
-                              label: const Text('+ {stall_number}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF7C3AED))),
+                              label: const Text(
+                                '+ {stall_number}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF7C3AED),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFEDE9FE),
                               onPressed: () {
                                 setDialogState(() {
-                                  bodyCtrl.text = '${bodyCtrl.text} {stall_number}';
+                                  bodyCtrl.text =
+                                      '${bodyCtrl.text} {stall_number}';
                                 });
                               },
                             ),
                             ActionChip(
-                              label: const Text('+ {followup_count}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFD97706))),
+                              label: const Text(
+                                '+ {followup_count}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFD97706),
+                                ),
+                              ),
                               backgroundColor: const Color(0xFFFEF3C7),
                               onPressed: () {
                                 setDialogState(() {
-                                  bodyCtrl.text = '${bodyCtrl.text} {followup_count}';
+                                  bodyCtrl.text =
+                                      '${bodyCtrl.text} {followup_count}';
                                 });
                               },
                             ),
@@ -245,30 +368,53 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                       const SizedBox(height: 18),
 
                       // Subject Line
-                      const Text('SUBJECT LINE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                      const Text(
+                        'SUBJECT LINE',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextField(
                         controller: subjectCtrl,
                         onChanged: (_) => setDialogState(() {}),
                         decoration: InputDecoration(
-                          hintText: 'e.g., Product Inquiry & Introduction - Amar Foods ({company})',
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          hintText:
+                              'e.g., Product Inquiry & Introduction - Amar Foods ({company})',
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 18),
 
                       // Body Text Area
-                      const Text('EMAIL BODY', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                      const Text(
+                        'EMAIL BODY',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       TextField(
                         controller: bodyCtrl,
                         maxLines: 8,
                         onChanged: (_) => setDialogState(() {}),
                         decoration: InputDecoration(
-                          hintText: 'Type your email text here. Use {company} for company name.',
+                          hintText:
+                              'Type your email text here. Use {company} for company name.',
                           contentPadding: const EdgeInsets.all(12),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -286,15 +432,40 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                           children: [
                             Row(
                               children: const [
-                                Icon(Icons.remove_red_eye_outlined, size: 16, color: Color(0xFF475569)),
+                                Icon(
+                                  Icons.remove_red_eye_outlined,
+                                  size: 16,
+                                  color: Color(0xFF475569),
+                                ),
                                 SizedBox(width: 6),
-                                Text('LIVE SAMPLE PREVIEW (Sample Buyer: Pacific Spice Co.)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569))),
+                                Text(
+                                  'LIVE SAMPLE PREVIEW (Sample Buyer: Pacific Spice Co.)',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF475569),
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text('Subject: $sampleSubject', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+                            Text(
+                              'Subject: $sampleSubject',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
                             const Divider(height: 16, color: Color(0xFFCBD5E1)),
-                            Text(sampleBody, style: const TextStyle(fontSize: 12, color: Color(0xFF334155), height: 1.4)),
+                            Text(
+                              sampleBody,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF334155),
+                                height: 1.4,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -313,19 +484,31 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF2563EB),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             onPressed: () async {
-                              if (nameCtrl.text.trim().isEmpty || subjectCtrl.text.trim().isEmpty) {
+                              if (nameCtrl.text.trim().isEmpty ||
+                                  subjectCtrl.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Please enter template name and subject.')),
+                                  const SnackBar(
+                                    content: Text(
+                                      'Please enter template name and subject.',
+                                    ),
+                                  ),
                                 );
                                 return;
                               }
 
                               final updated = EmailTemplate(
-                                id: template?.id ?? 'tpl_${DateTime.now().millisecondsSinceEpoch}',
+                                id:
+                                    template?.id ??
+                                    'tpl_${DateTime.now().millisecondsSinceEpoch}',
                                 name: nameCtrl.text.trim(),
                                 type: selectedType,
                                 subject: subjectCtrl.text.trim(),
@@ -335,10 +518,18 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               );
 
                               await _templateService.saveTemplate(updated);
-                              if (mounted && ctx.mounted) Navigator.of(ctx).pop();
+                              if (mounted && ctx.mounted) {
+                                Navigator.of(ctx).pop();
+                              }
                             },
-                            icon: const Icon(Icons.check_circle_outline, size: 18),
-                            label: const Text('Save Template', style: TextStyle(fontWeight: FontWeight.bold)),
+                            icon: const Icon(
+                              Icons.check_circle_outline,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'Save Template',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                           ),
                         ],
                       ),
@@ -367,7 +558,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? activeColor.withValues(alpha: 0.12) : Colors.white,
+          color: isSelected
+              ? activeColor.withValues(alpha: 0.12)
+              : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected ? activeColor : const Color(0xFFE2E8F0),
@@ -377,7 +570,11 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: isSelected ? activeColor : const Color(0xFF64748B), size: 18),
+            Icon(
+              icon,
+              color: isSelected ? activeColor : const Color(0xFF64748B),
+              size: 18,
+            ),
             const SizedBox(width: 8),
             Text(
               label,
@@ -412,7 +609,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
   @override
   Widget build(BuildContext context) {
     final bool isLinkedIn = _selectedChannel == 'linkedin';
-    final templates = isLinkedIn ? _templateService.linkedInTemplates : _templateService.emailTemplates;
+    final templates = isLinkedIn
+        ? _templateService.linkedInTemplates
+        : _templateService.emailTemplates;
 
     return Padding(
       padding: const EdgeInsets.all(24.0),
@@ -432,7 +631,11 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 10, offset: const Offset(0, 4)),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
             child: Row(
@@ -444,7 +647,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
-                    isLinkedIn ? Icons.business_center_rounded : Icons.mark_email_read_rounded,
+                    isLinkedIn
+                        ? Icons.business_center_rounded
+                        : Icons.mark_email_read_rounded,
                     color: Colors.white,
                     size: 30,
                   ),
@@ -455,15 +660,24 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isLinkedIn ? 'LinkedIn Lead Outreach Playbook' : 'Email Template Manager',
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                        isLinkedIn
+                            ? 'LinkedIn Lead Outreach Playbook'
+                            : 'Email Template Manager',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         isLinkedIn
                             ? '5-Step Free LinkedIn Outreach cadence (Connect Note < 300 chars, Welcome Intro, Samples, Spot Rates, 47 Catalog).'
                             : 'Create and edit pre-filled email subjects & bodies. Edits persist instantly without code changes.',
-                        style: const TextStyle(color: Color(0xFFC7D2FE), fontSize: 13),
+                        style: const TextStyle(
+                          color: Color(0xFFC7D2FE),
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -472,31 +686,51 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Color(0xFF818CF8)),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
                     await _templateService.resetToDefaults();
                     if (!mounted) return;
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Restored all templates to default!')),
+                      const SnackBar(
+                        content: Text('Restored all templates to default!'),
+                      ),
                     );
                   },
                   icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                  label: const Text('Reset Defaults', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Reset Defaults',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isLinkedIn ? const Color(0xFF0077B5) : const Color(0xFF6366F1),
+                    backgroundColor: isLinkedIn
+                        ? const Color(0xFF0077B5)
+                        : const Color(0xFF6366F1),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   onPressed: () => _showEditTemplateDialog(),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('New Template', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'New Template',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -531,16 +765,27 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
               decoration: BoxDecoration(
                 color: const Color(0xFF0A66C2).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF0A66C2).withValues(alpha: 0.25)),
+                border: Border.all(
+                  color: const Color(0xFF0A66C2).withValues(alpha: 0.25),
+                ),
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.tips_and_updates_rounded, color: Color(0xFF0A66C2), size: 20),
+                  Icon(
+                    Icons.tips_and_updates_rounded,
+                    color: Color(0xFF0A66C2),
+                    size: 20,
+                  ),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       '100% Free LinkedIn Outreach: Connect request note must be strictly under 300 characters. In Daily Work Area, click "💼 LinkedIn Outreach" to copy pre-filled text and jump straight into LinkedIn chat with 1 click.',
-                      style: TextStyle(color: Color(0xFF0A66C2), fontSize: 12, fontWeight: FontWeight.w500, height: 1.3),
+                      style: TextStyle(
+                        color: Color(0xFF0A66C2),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ],
@@ -555,7 +800,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
             child: templates.isEmpty
                 ? Center(
                     child: Text(
-                      isLinkedIn ? 'No LinkedIn templates found.' : 'No email templates found.',
+                      isLinkedIn
+                          ? 'No LinkedIn templates found.'
+                          : 'No email templates found.',
                       style: const TextStyle(color: Color(0xFF64748B)),
                     ),
                   )
@@ -588,7 +835,8 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                       }
 
                       final bool isConnectNote = t.type.contains('connect');
-                      final bool isNoteOverLimit = isConnectNote && t.body.length > 300;
+                      final bool isNoteOverLimit =
+                          isConnectNote && t.body.length > 300;
 
                       return Container(
                         padding: const EdgeInsets.all(20),
@@ -596,7 +844,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isNoteOverLimit ? const Color(0xFFEF4444) : const Color(0xFFE2E8F0),
+                            color: isNoteOverLimit
+                                ? const Color(0xFFEF4444)
+                                : const Color(0xFFE2E8F0),
                             width: isNoteOverLimit ? 1.5 : 1.0,
                           ),
                           boxShadow: [
@@ -613,24 +863,36 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: badgeBg,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     t.type.replaceAll('_', ' ').toUpperCase(),
-                                    style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold, fontSize: 11),
+                                    style: TextStyle(
+                                      color: badgeColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                    ),
                                   ),
                                 ),
                                 if (t.isLinkedIn) ...[
                                   const SizedBox(width: 8),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: isNoteOverLimit
                                           ? const Color(0xFFFEE2E2)
-                                          : (isConnectNote ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9)),
+                                          : (isConnectNote
+                                                ? const Color(0xFFDCFCE7)
+                                                : const Color(0xFFF1F5F9)),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
@@ -640,7 +902,9 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                                       style: TextStyle(
                                         color: isNoteOverLimit
                                             ? const Color(0xFFDC2626)
-                                            : (isConnectNote ? const Color(0xFF16A34A) : const Color(0xFF475569)),
+                                            : (isConnectNote
+                                                  ? const Color(0xFF16A34A)
+                                                  : const Color(0xFF475569)),
                                         fontWeight: FontWeight.bold,
                                         fontSize: 11,
                                       ),
@@ -651,18 +915,30 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                                 Expanded(
                                   child: Text(
                                     t.name,
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF0F172A),
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 IconButton(
                                   tooltip: 'Copy Message Text',
-                                  icon: const Icon(Icons.copy_rounded, color: Color(0xFF64748B), size: 18),
+                                  icon: const Icon(
+                                    Icons.copy_rounded,
+                                    color: Color(0xFF64748B),
+                                    size: 18,
+                                  ),
                                   onPressed: () {
-                                    Clipboard.setData(ClipboardData(text: t.body));
+                                    Clipboard.setData(
+                                      ClipboardData(text: t.body),
+                                    );
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('Copied "${t.name}" to clipboard!'),
+                                        content: Text(
+                                          'Copied "${t.name}" to clipboard!',
+                                        ),
                                         duration: const Duration(seconds: 2),
                                       ),
                                     );
@@ -670,35 +946,69 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                                 ),
                                 IconButton(
                                   tooltip: 'Edit Template',
-                                  icon: const Icon(Icons.edit_outlined, color: Color(0xFF2563EB), size: 20),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    color: Color(0xFF2563EB),
+                                    size: 20,
+                                  ),
                                   onPressed: () => _showEditTemplateDialog(t),
                                 ),
                                 if (!t.isDefault)
                                   IconButton(
                                     tooltip: 'Delete Template',
-                                    icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 20),
+                                    icon: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: Color(0xFFEF4444),
+                                      size: 20,
+                                    ),
                                     onPressed: () async {
                                       final confirm = await showDialog<bool>(
                                         context: context,
                                         builder: (ctx) => AlertDialog(
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                          title: const Text('Delete Template', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                          content: Text('Are you sure you want to delete "${t.name}"?'),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
+                                          title: const Text(
+                                            'Delete Template',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          content: Text(
+                                            'Are you sure you want to delete "${t.name}"?',
+                                          ),
                                           actions: [
                                             TextButton(
-                                              onPressed: () => Navigator.pop(ctx, false),
-                                              child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, false),
+                                              child: const Text(
+                                                'Cancel',
+                                                style: TextStyle(
+                                                  color: Color(0xFF64748B),
+                                                ),
+                                              ),
                                             ),
                                             ElevatedButton(
-                                              onPressed: () => Navigator.pop(ctx, true),
-                                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, true),
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(
+                                                  0xFFEF4444,
+                                                ),
+                                                foregroundColor: Colors.white,
+                                              ),
                                               child: const Text('Delete'),
                                             ),
                                           ],
                                         ),
                                       );
                                       if (confirm == true) {
-                                        await _templateService.deleteTemplate(t.id);
+                                        await _templateService.deleteTemplate(
+                                          t.id,
+                                        );
                                       }
                                     },
                                   ),
@@ -709,10 +1019,22 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               text: TextSpan(
                                 children: [
                                   TextSpan(
-                                    text: t.isLinkedIn ? 'Cadence Header: ' : 'Subject: ',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334155), fontSize: 13),
+                                    text: t.isLinkedIn
+                                        ? 'Cadence Header: '
+                                        : 'Subject: ',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF334155),
+                                      fontSize: 13,
+                                    ),
                                   ),
-                                  TextSpan(text: t.subject, style: const TextStyle(color: Color(0xFF475569), fontSize: 13)),
+                                  TextSpan(
+                                    text: t.subject,
+                                    style: const TextStyle(
+                                      color: Color(0xFF475569),
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -723,13 +1045,19 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFFF1F5F9)),
+                                border: Border.all(
+                                  color: const Color(0xFFF1F5F9),
+                                ),
                               ),
                               child: Text(
                                 t.body,
                                 maxLines: 5,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, color: Color(0xFF475569), height: 1.4),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF475569),
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ],

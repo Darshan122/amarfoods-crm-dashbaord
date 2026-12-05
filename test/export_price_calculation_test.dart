@@ -29,13 +29,22 @@ void main() {
       final expectedFobInr = 197.00 + 10.00 + (81493.80 / 24000.0);
       expect(calc.fobPriceInrPerKg, closeTo(expectedFobInr, 0.01));
       expect(calc.fobPriceUsdPerKg, closeTo(expectedFobInr / 88.00, 0.001));
-      expect(calc.fobPriceUsdPerMt, closeTo((expectedFobInr / 88.00) * 1000, 0.1));
-      expect(calc.fobTotalContainerUsd, closeTo((expectedFobInr / 88.00) * 24000, 1.0));
+      expect(
+        calc.fobPriceUsdPerMt,
+        closeTo((expectedFobInr / 88.00) * 1000, 0.1),
+      );
+      expect(
+        calc.fobTotalContainerUsd,
+        closeTo((expectedFobInr / 88.00) * 24000, 1.0),
+      );
 
       // Verify Sea Freight ($350 @ 88 + 5% GST = ₹32,340)
       final expectedFreightInr = 350.00 * 88.00 * 1.05;
       expect(calc.seaFreightTotalInr, closeTo(expectedFreightInr, 0.01));
-      expect(calc.seaFreightPerKgInr, closeTo(expectedFreightInr / 24000.0, 0.001));
+      expect(
+        calc.seaFreightPerKgInr,
+        closeTo(expectedFreightInr / 24000.0, 0.001),
+      );
 
       // Verify CFR Hai Phong
       final expectedCfrInr = expectedFobInr + (expectedFreightInr / 24000.0);
@@ -50,7 +59,10 @@ void main() {
       final expectedCifInr = expectedCfrInr + expectedInsPerKg;
       expect(calc.cifPriceInrPerKg, closeTo(expectedCifInr, 0.01));
       expect(calc.cifPriceUsdPerKg, closeTo(expectedCifInr / 88.00, 0.001));
-      expect(calc.cifTotalContainerUsd, closeTo((expectedCifInr / 88.00) * 24000, 1.0));
+      expect(
+        calc.cifTotalContainerUsd,
+        closeTo((expectedCifInr / 88.00) * 24000, 1.0),
+      );
     });
 
     test('20 GP Pipavav Port logistics and export calculation', () {
@@ -101,9 +113,15 @@ void main() {
         baseCostInr: 197.00,
         oceanFreightUsd: 350.00,
       );
-      final quote = calc.generateFormalQuote(buyerName: 'John Doe', companyName: 'Global Spices LLC');
+      final quote = calc.generateFormalQuote(
+        buyerName: 'John Doe',
+        companyName: 'Global Spices LLC',
+      );
 
-      expect(quote.contains('AMAR FOODS - OFFICIAL EXPORT PRICE QUOTATION'), isTrue);
+      expect(
+        quote.contains('AMAR FOODS - OFFICIAL EXPORT PRICE QUOTATION'),
+        isTrue,
+      );
       expect(quote.contains('John Doe (Global Spices LLC)'), isTrue);
       expect(quote.contains('FOB Pipavav Port:'), isTrue);
       expect(quote.contains('CFR Hai Phong, Vietnam:'), isTrue);

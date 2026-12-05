@@ -95,9 +95,15 @@ class Buyer {
     return 'AF-${number.toString().padLeft(5, '0')}';
   }
 
-  factory Buyer.fromJson(Map<String, dynamic> json, [int index = 1]) {
+  factory Buyer.fromJson(
+    Map<String, dynamic> json, [
+    int index = 1,
+    String? documentId,
+  ]) {
     final rawId = json['ID']?.toString() ?? json['BuyerID']?.toString() ?? '';
-    final formattedId = rawId.startsWith('AF-') ? rawId : formatBuyerId(index);
+    final formattedId = (documentId != null && documentId.trim().isNotEmpty)
+        ? documentId.trim()
+        : (rawId.startsWith('AF-') ? rawId : formatBuyerId(index));
 
     String rawWebsite = '';
     for (var k in [
@@ -441,10 +447,24 @@ class Buyer {
   }
 
   bool get isWonOrConverted {
-    final s = status.toLowerCase();
-    final r = clientReply.toLowerCase();
+    final s = status.trim().toLowerCase();
+    final r = clientReply.trim().toLowerCase();
     return s == 'converted' || s == 'won' || r == 'yes' || r == 'converted';
   }
+
+  bool get isHoldOrClosed {
+    final s = status.trim().toLowerCase();
+    final r = clientReply.trim().toLowerCase();
+    return s == 'hold' ||
+        s == 'on hold' ||
+        r == 'hold' ||
+        r == 'on hold' ||
+        s == 'closed' ||
+        s == 'completed';
+  }
+
+  bool get isInactiveForFollowup =>
+      isWonOrConverted || isLostLead || isHoldOrClosed;
 
   bool get isFollowupCandidate =>
       followupCount > 0 ||
@@ -475,7 +495,9 @@ class Buyer {
   }
 
   bool isDueToday([DateTime? referenceUtc]) {
-    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isInactiveForFollowup || hasReply) {
+      return false;
+    }
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -486,7 +508,9 @@ class Buyer {
   }
 
   bool isStrictlyDueToday([DateTime? referenceUtc]) {
-    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isInactiveForFollowup || hasReply) {
+      return false;
+    }
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -499,7 +523,9 @@ class Buyer {
   }
 
   bool isOverdue([DateTime? referenceUtc]) {
-    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isInactiveForFollowup || hasReply) {
+      return false;
+    }
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -510,7 +536,7 @@ class Buyer {
   }
 
   bool isUpcoming([DateTime? referenceUtc]) {
-    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isInactiveForFollowup) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);

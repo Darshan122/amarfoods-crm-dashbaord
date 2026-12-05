@@ -32,8 +32,9 @@ class FirestoreService {
 
   Stream<List<Buyer>> streamBuyers() {
     return _buyersCol.snapshots().map((snapshot) {
+      int idx = 1;
       final list = snapshot.docs.map((doc) {
-        return Buyer.fromJson(doc.data());
+        return Buyer.fromJson(doc.data(), idx++, doc.id);
       }).toList();
       list.sort((a, b) => a.srNo.compareTo(b.srNo));
       return list;
@@ -43,8 +44,9 @@ class FirestoreService {
   Future<List<Buyer>> fetchBuyers() async {
     try {
       final snapshot = await _buyersCol.get();
+      int idx = 1;
       final list = snapshot.docs
-          .map((doc) => Buyer.fromJson(doc.data()))
+          .map((doc) => Buyer.fromJson(doc.data(), idx++, doc.id))
           .toList();
       list.sort((a, b) => a.srNo.compareTo(b.srNo));
       return list;
@@ -91,9 +93,9 @@ class FirestoreService {
           final b = buyers[j];
           final docId = b.id.isNotEmpty ? b.id : Buyer.formatBuyerId(b.srNo);
           batch.set(_buyersCol.doc(docId), b.toJson(), SetOptions(merge: true));
-          count++;
         }
         await batch.commit();
+        count += (end - i);
       }
     } catch (e) {
       debugPrint('FirestoreService: batchSaveBuyers error: $e');

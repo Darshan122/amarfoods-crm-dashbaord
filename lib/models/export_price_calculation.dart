@@ -101,7 +101,8 @@ class ExportPriceCalculation {
       amount40Hc: 0.00,
       amount20Gp: 2242.00,
       unit: '₹ / Cont.',
-      note: 'Yard pickup (40\' HC: ₹0 at terminal | 20\' GP: ₹2,242.00 incl. GST)',
+      note:
+          'Yard pickup (40\' HC: ₹0 at terminal | 20\' GP: ₹2,242.00 incl. GST)',
     ),
     PortLogisticsItem(
       name: 'Seal + MUC + EDI + VGM Charges',
@@ -205,7 +206,8 @@ class ExportPriceCalculation {
   });
 
   // Container Specs
-  String get containerLabel => is40Hc ? "40' High Cube (HC)" : "20' General Purpose (GP)";
+  String get containerLabel =>
+      is40Hc ? "40' High Cube (HC)" : "20' General Purpose (GP)";
   double get payloadKg => is40Hc ? 24000.0 : 14000.0;
   double get payloadMt => is40Hc ? 24.0 : 14.0;
 
@@ -220,8 +222,10 @@ class ExportPriceCalculation {
   double get portLogisticsPerKgInr => portLogisticsTotalInr / payloadKg;
 
   // 2. FOB Pipavav
-  double get fobPriceInrPerKg => baseCostInr + profitMarginInr + portLogisticsPerKgInr;
-  double get fobPriceUsdPerKg => usdRate > 0 ? (fobPriceInrPerKg / usdRate) : 0.0;
+  double get fobPriceInrPerKg =>
+      baseCostInr + profitMarginInr + portLogisticsPerKgInr;
+  double get fobPriceUsdPerKg =>
+      usdRate > 0 ? (fobPriceInrPerKg / usdRate) : 0.0;
   double get fobPriceUsdPerMt => fobPriceUsdPerKg * 1000.0;
   double get fobTotalContainerUsd => fobPriceUsdPerKg * payloadKg;
 
@@ -230,21 +234,32 @@ class ExportPriceCalculation {
   double get seaFreightTotalInr => oceanFreightUsd * usdRate * 1.05;
   double get seaFreightPerKgInr => seaFreightTotalInr / payloadKg;
   double get cfrPriceInrPerKg => fobPriceInrPerKg + seaFreightPerKgInr;
-  double get cfrPriceUsdPerKg => usdRate > 0 ? (cfrPriceInrPerKg / usdRate) : 0.0;
+  double get cfrPriceUsdPerKg =>
+      usdRate > 0 ? (cfrPriceInrPerKg / usdRate) : 0.0;
   double get cfrPriceUsdPerMt => cfrPriceUsdPerKg * 1000.0;
   double get cfrTotalContainerUsd => cfrPriceUsdPerKg * payloadKg;
 
   // 4. Marine Cargo Insurance & CIF Destination
   double get insurancePerKgInr => marineInsuranceInr / payloadKg;
   double get cifPriceInrPerKg => cfrPriceInrPerKg + insurancePerKgInr;
-  double get cifPriceUsdPerKg => usdRate > 0 ? (cifPriceInrPerKg / usdRate) : 0.0;
+  double get cifPriceUsdPerKg =>
+      usdRate > 0 ? (cifPriceInrPerKg / usdRate) : 0.0;
   double get cifPriceUsdPerMt => cifPriceUsdPerKg * 1000.0;
   double get cifTotalContainerUsd => cifPriceUsdPerKg * payloadKg;
 
   // Formatter helpers
-  static final NumberFormat _currUsd = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
-  static final NumberFormat _rateUsd = NumberFormat.currency(symbol: '\$', decimalDigits: 3);
-  static final NumberFormat _currInr = NumberFormat.currency(symbol: '₹', decimalDigits: 2);
+  static final NumberFormat _currUsd = NumberFormat.currency(
+    symbol: '\$',
+    decimalDigits: 2,
+  );
+  static final NumberFormat _rateUsd = NumberFormat.currency(
+    symbol: '\$',
+    decimalDigits: 3,
+  );
+  static final NumberFormat _currInr = NumberFormat.currency(
+    symbol: '₹',
+    decimalDigits: 2,
+  );
 
   String get formattedFobUsdKg => _rateUsd.format(fobPriceUsdPerKg);
   String get formattedFobUsdMt => _currUsd.format(fobPriceUsdPerMt);
@@ -259,13 +274,20 @@ class ExportPriceCalculation {
   String get formattedCifTotalUsd => _currUsd.format(cifTotalContainerUsd);
 
   String get formattedExFactoryInr => _currInr.format(baseCostInr);
-  String get formattedLogisticsTotalInr => _currInr.format(portLogisticsTotalInr);
-  String get formattedLogisticsPerKgInr => _currInr.format(portLogisticsPerKgInr);
+  String get formattedLogisticsTotalInr =>
+      _currInr.format(portLogisticsTotalInr);
+  String get formattedLogisticsPerKgInr =>
+      _currInr.format(portLogisticsPerKgInr);
 
   /// Generates a formal export quotation for WhatsApp / Email / Buyer messaging
-  String generateFormalQuote({String buyerName = 'Valued Importer', String companyName = ''}) {
+  String generateFormalQuote({
+    String buyerName = 'Valued Importer',
+    String companyName = '',
+  }) {
     final todayStr = DateFormat('dd-MMM-yyyy').format(DateTime.now());
-    final validUntil = DateFormat('dd-MMM-yyyy').format(DateTime.now().add(const Duration(days: 7)));
+    final validUntil = DateFormat(
+      'dd-MMM-yyyy',
+    ).format(DateTime.now().add(const Duration(days: 7)));
 
     final greeting = companyName.isNotEmpty
         ? 'Dear $buyerName ($companyName),'

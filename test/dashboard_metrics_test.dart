@@ -112,6 +112,34 @@ void main() {
         expect(uncontacted.isOverdue(refUtc), isFalse);
         expect(uncontacted.isQualifiedLead, isFalse);
 
+        // Hold / On Hold / Closed / Completed / Replied with past nextDueDate must NOT be Overdue
+        for (final st in [
+          'Hold',
+          'On Hold',
+          'Closed',
+          'Completed',
+          'Replied',
+        ]) {
+          final pausedOrReplied = Buyer(
+            id: 'AF-00100-$st',
+            srNo: 100,
+            company: '$st Lead',
+            email: 'p@test.com',
+            connectionDate: '2026-10-01',
+            firstEmailDate: '2026-10-02',
+            nextDueDate: '2026-10-09',
+            lastEmailDate: '2026-10-02',
+            followupCount: 1,
+            status: st,
+            notes: '',
+          );
+          expect(
+            pausedOrReplied.isOverdue(refUtc),
+            isFalse,
+            reason: '$st must not be counted as overdue',
+          );
+        }
+
         final rfqs = [
           RfqItem(
             id: 'RFQ-1',

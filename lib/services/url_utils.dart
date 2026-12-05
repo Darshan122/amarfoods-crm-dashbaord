@@ -38,10 +38,7 @@ class UrlUtils {
 
   static Future<void> launchEmail(String email) async {
     if (email.isEmpty) return;
-    final Uri emailLaunchUri = Uri(
-      scheme: 'mailto',
-      path: email.trim(),
-    );
+    final Uri emailLaunchUri = Uri(scheme: 'mailto', path: email.trim());
 
     if (kIsWeb) {
       try {
@@ -61,10 +58,7 @@ class UrlUtils {
 
   static Future<void> launchPhone(String phone) async {
     if (phone.isEmpty || phone == 'N/A') return;
-    final Uri phoneLaunchUri = Uri(
-      scheme: 'tel',
-      path: phone.trim(),
-    );
+    final Uri phoneLaunchUri = Uri(scheme: 'tel', path: phone.trim());
 
     if (await canLaunchUrl(phoneLaunchUri)) {
       await launchUrl(phoneLaunchUri);
@@ -187,17 +181,24 @@ class UrlUtils {
             final int openedCount = openedEmails.length;
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               title: Row(
                 children: [
-                  const Icon(Icons.mark_email_unread_rounded,
-                      color: Color(0xFF8B2C69), size: 22),
+                  const Icon(
+                    Icons.mark_email_unread_rounded,
+                    color: Color(0xFF8B2C69),
+                    size: 22,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       companyName,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -209,7 +210,10 @@ class UrlUtils {
                 children: [
                   Text(
                     'Click "Send Email" for each contact to open Outlook in a new tab:',
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF475569),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   // List each email with direct "Send Email" action button
@@ -221,12 +225,19 @@ class UrlUtils {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: isOpened ? const Color(0xFFF0FDF4) : const Color(0xFFF8FAFC),
+                          color: isOpened
+                              ? const Color(0xFFF0FDF4)
+                              : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: isOpened ? const Color(0xFF86EFAC) : const Color(0xFFE2E8F0),
+                            color: isOpened
+                                ? const Color(0xFF86EFAC)
+                                : const Color(0xFFE2E8F0),
                           ),
                         ),
                         child: Row(
@@ -234,11 +245,15 @@ class UrlUtils {
                             Icon(
                               isOpened
                                   ? Icons.check_circle_rounded
-                                  : (isPrimary ? Icons.star_rounded : Icons.person_outline_rounded),
+                                  : (isPrimary
+                                        ? Icons.star_rounded
+                                        : Icons.person_outline_rounded),
                               size: 16,
                               color: isOpened
                                   ? const Color(0xFF15803D)
-                                  : (isPrimary ? const Color(0xFFD97706) : const Color(0xFF64748B)),
+                                  : (isPrimary
+                                        ? const Color(0xFFD97706)
+                                        : const Color(0xFF64748B)),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -252,17 +267,25 @@ class UrlUtils {
                                       color: isOpened
                                           ? const Color(0xFF15803D)
                                           : const Color(0xFF334155),
-                                      fontWeight: isPrimary ? FontWeight.bold : FontWeight.w500,
+                                      fontWeight: isPrimary
+                                          ? FontWeight.bold
+                                          : FontWeight.w500,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
                                     isOpened
                                         ? 'Tab Opened in Outlook ✅'
-                                        : (isPrimary ? 'Primary Contact' : 'Secondary Contact'),
+                                        : (isPrimary
+                                              ? 'Primary Contact'
+                                              : 'Secondary Contact'),
                                     style: TextStyle(
                                       fontSize: 9,
-                                      color: isOpened ? const Color(0xFF15803D) : (isPrimary ? const Color(0xFFD97706) : const Color(0xFF64748B)),
+                                      color: isOpened
+                                          ? const Color(0xFF15803D)
+                                          : (isPrimary
+                                                ? const Color(0xFFD97706)
+                                                : const Color(0xFF64748B)),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -281,18 +304,30 @@ class UrlUtils {
                                 });
                               },
                               icon: Icon(
-                                isOpened ? Icons.open_in_new_rounded : Icons.send_rounded,
+                                isOpened
+                                    ? Icons.open_in_new_rounded
+                                    : Icons.send_rounded,
                                 size: 12,
                               ),
                               label: Text(
                                 isOpened ? 'Open Again' : 'Send Email',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: isOpened ? const Color(0xFF15803D) : const Color(0xFF2563EB),
+                                backgroundColor: isOpened
+                                    ? const Color(0xFF15803D)
+                                    : const Color(0xFF2563EB),
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
                                 elevation: 0,
                               ),
                             ),
@@ -312,14 +347,20 @@ class UrlUtils {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.lock_outline_rounded,
-                            size: 13, color: Color(0xFFD97706)),
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 13,
+                          color: Color(0xFFD97706),
+                        ),
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Confidential: Each email opens in its own Outlook tab with 1 recipient only. '
                             'Nobody knows others were contacted.',
-                            style: TextStyle(fontSize: 11, color: Color(0xFFD97706)),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFFD97706),
+                            ),
                           ),
                         ),
                       ],
@@ -330,8 +371,10 @@ class UrlUtils {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: Color(0xFF64748B))),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: Color(0xFF64748B)),
+                  ),
                 ),
                 ElevatedButton.icon(
                   onPressed: () {
@@ -349,13 +392,17 @@ class UrlUtils {
                     openedCount == 0
                         ? 'Open Primary & Proceed'
                         : 'Done ($openedCount Opened) → Proceed',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF8B2C69),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ],
@@ -389,11 +436,19 @@ class UrlUtils {
     final previousBuyer = buyer;
 
     final isInitialEmail = buyer.firstEmailDate.trim().isEmpty;
-    final bool useExpoTemplate = isExpoEmail ?? (buyer.connectionMethod.toLowerCase().contains('expo') && isInitialEmail);
+    final bool useExpoTemplate =
+        isExpoEmail ??
+        (buyer.connectionMethod.toLowerCase().contains('expo') &&
+            isInitialEmail);
 
-    String? derivedExpoName = (expoName != null && expoName.trim().isNotEmpty) ? expoName.trim() : null;
-    if (derivedExpoName == null && buyer.connectionMethod.toLowerCase().contains('expo')) {
-      derivedExpoName = buyer.connectionMethod.replaceAll(RegExp(r'^Expo\s*[-–:]\s*', caseSensitive: false), '').trim();
+    String? derivedExpoName = (expoName != null && expoName.trim().isNotEmpty)
+        ? expoName.trim()
+        : null;
+    if (derivedExpoName == null &&
+        buyer.connectionMethod.toLowerCase().contains('expo')) {
+      derivedExpoName = buyer.connectionMethod
+          .replaceAll(RegExp(r'^Expo\s*[-–:]\s*', caseSensitive: false), '')
+          .trim();
     }
 
     String? derivedPerson = contactPerson;
@@ -435,7 +490,11 @@ class UrlUtils {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.help_outline_rounded, color: Color(0xFF8B2C69), size: 24),
+            const Icon(
+              Icons.help_outline_rounded,
+              color: Color(0xFF8B2C69),
+              size: 24,
+            ),
             const SizedBox(width: 8),
             const Expanded(
               child: Text(
@@ -451,7 +510,11 @@ class UrlUtils {
           children: [
             Text(
               'Company: ${buyer.company}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0F172A)),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: Color(0xFF0F172A),
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -478,21 +541,31 @@ class UrlUtils {
           OutlinedButton.icon(
             onPressed: () => Navigator.pop(ctx, false),
             icon: const Icon(Icons.close_rounded, size: 15),
-            label: const Text('No, Keep in List', style: TextStyle(fontSize: 12)),
+            label: const Text(
+              'No, Keep in List',
+              style: TextStyle(fontSize: 12),
+            ),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF64748B),
               side: const BorderSide(color: Color(0xFFCBD5E1)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
           ElevatedButton.icon(
             onPressed: () => Navigator.pop(ctx, true),
             icon: const Icon(Icons.check_circle_rounded, size: 15),
-            label: const Text('Yes, Mark as Sent ✅', style: TextStyle(fontSize: 12)),
+            label: const Text(
+              'Yes, Mark as Sent ✅',
+              style: TextStyle(fontSize: 12),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF15803D),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           ),
         ],
@@ -517,7 +590,11 @@ class UrlUtils {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
           children: [
-            const Icon(Icons.check_circle_outline, color: Color(0xFF4ADE80), size: 20),
+            const Icon(
+              Icons.check_circle_outline,
+              color: Color(0xFF4ADE80),
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -541,12 +618,19 @@ class UrlUtils {
                   behavior: SnackBarBehavior.floating,
                   content: Row(
                     children: [
-                      const Icon(Icons.undo_rounded, color: Color(0xFFFACC15), size: 18),
+                      const Icon(
+                        Icons.undo_rounded,
+                        color: Color(0xFFFACC15),
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Restored "${buyer.company}" back to list',
-                          style: const TextStyle(color: Colors.white, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -574,7 +658,8 @@ class UrlUtils {
 
     // If website is not a direct LinkedIn link, open company search on LinkedIn
     final cleanComp = buyer.company.trim();
-    final searchUrl = 'https://www.linkedin.com/search/results/all/?keywords=${Uri.encodeComponent(cleanComp)}';
+    final searchUrl =
+        'https://www.linkedin.com/search/results/all/?keywords=${Uri.encodeComponent(cleanComp)}';
     launchURL(searchUrl);
   }
 
@@ -599,19 +684,26 @@ class UrlUtils {
     final contacts = buyer.contacts;
     BuyerContact? selectedContact = contacts.isNotEmpty ? contacts.first : null;
 
-    EmailTemplate currentTemplate = templateService.getLinkedInTemplateForFollowup(buyer.followupCount);
+    EmailTemplate currentTemplate = templateService
+        .getLinkedInTemplateForFollowup(buyer.followupCount);
     final textCtrl = TextEditingController();
 
     String generateRoleTailoredNote(BuyerContact? contact, EmailTemplate tpl) {
       final contactName = contact?.name.trim() ?? '';
-      final firstName = contactName.isNotEmpty ? contactName.split(' ').first : 'Team';
+      final firstName = contactName.isNotEmpty
+          ? contactName.split(' ').first
+          : 'Team';
       final role = contact?.role ?? 'Procurement';
       final comp = buyer.company.isNotEmpty ? buyer.company : 'your team';
 
       if (tpl.type == 'linkedin_connect') {
-        if (role.contains('Founder') || role.contains('CEO') || role.contains('Owner')) {
+        if (role.contains('Founder') ||
+            role.contains('CEO') ||
+            role.contains('Owner')) {
           return 'Hi $firstName, admire your work at $comp. Amar Foods is a direct manufacturer & exporter of optical-sorted dehydrated onion, garlic & spices from Mahuva, India. We partner with food brands to cut raw material costs. Would love to connect and follow $comp\'s growth!';
-        } else if (role.contains('Director') || role.contains('VP') || role.contains('Executive')) {
+        } else if (role.contains('Director') ||
+            role.contains('VP') ||
+            role.contains('Executive')) {
           return 'Hi $firstName, noticed your leadership at $comp. We are a direct manufacturer of dehydrated onion & garlic in Gujarat, India (FSSC 22000, US-FDA). We supply FCL ocean containers with favorable FOB/CIF terms. Would love to connect and explore factory-direct supply.';
         } else if (role.contains('Procurement') || role.contains('Sourcing')) {
           return 'Hi $firstName, noticed your procurement role at $comp. Amar Foods manufactures optical-sorted dehydrated onion flakes, garlic & spices from Mahuva, India. Would love to connect & share direct factory pricing!';
@@ -619,7 +711,8 @@ class UrlUtils {
           return 'Hi $firstName, noticed your formulation role at $comp. Amar Foods produces export-grade dehydrated onion flakes, granules & powders (<6% moisture, strict micro specs) in India. Would love to connect & share lab samples!';
         } else if (role.contains('Quality') || role.contains('QA')) {
           return 'Hi $firstName, noticed your quality assurance role at $comp. Amar Foods operates US-FDA registered, FSSC 22000, Kosher & Halal certified dehydrated onion & garlic facilities in India. Would love to connect & share spec sheets!';
-        } else if (role.contains('Purchasing') || role.contains('Supply Chain')) {
+        } else if (role.contains('Purchasing') ||
+            role.contains('Supply Chain')) {
           return 'Hi $firstName, noticed your supply chain role at $comp. Amar Foods exports direct FCL onion & garlic containers from Mundra port with reliable ocean schedules. Would love to connect and quote on your upcoming requirements!';
         } else {
           return 'Hi $firstName, noticed your work at $comp. Amar Foods manufactures & exports optical-sorted dehydrated onion, garlic & spices from India. Would love to connect and follow your updates!';
@@ -627,7 +720,12 @@ class UrlUtils {
       }
 
       if (tpl.type == 'linkedin_welcome') {
-        if (role.contains('Founder') || role.contains('CEO') || role.contains('Owner') || role.contains('Director') || role.contains('VP') || role.contains('Executive')) {
+        if (role.contains('Founder') ||
+            role.contains('CEO') ||
+            role.contains('Owner') ||
+            role.contains('Director') ||
+            role.contains('VP') ||
+            role.contains('Executive')) {
           return '''Hi $firstName, thanks for connecting!
 
 Briefly introducing Amar Foods: we are a direct manufacturer & exporter of premium Dehydrated Onion, Garlic, Spices & Vegetable Powders based in Mahuva, Gujarat, India (US-FDA registered, FSSC 22000, Kosher, Halal).
@@ -635,7 +733,10 @@ Briefly introducing Amar Foods: we are a direct manufacturer & exporter of premi
 We partner directly with food processors to eliminate export trading intermediaries and ensure reliable container supply.
 
 Could you please connect us with your raw material procurement manager, or let us know if $comp has an upcoming tender/requirement we can quote on?''';
-        } else if (role.contains('R&D') || role.contains('Formulator') || role.contains('Quality') || role.contains('QA')) {
+        } else if (role.contains('R&D') ||
+            role.contains('Formulator') ||
+            role.contains('Quality') ||
+            role.contains('QA')) {
           return '''Hi $firstName, thanks for connecting!
 
 Briefly introducing Amar Foods: we manufacture premium Dehydrated White, Red & Pink Onion (Flakes, Minced, Chopped, Granules, Powder) and Garlic in Gujarat, India with optical sortex cleaning and strict micro specifications (<6% moisture).
@@ -648,12 +749,17 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
         tpl.body,
         company: buyer.company,
         followupCount: buyer.followupCount,
-        contactPerson: selectedContact?.name.isNotEmpty == true ? selectedContact!.name : null,
+        contactPerson: selectedContact?.name.isNotEmpty == true
+            ? selectedContact!.name
+            : null,
       );
     }
 
     void updateText() {
-      textCtrl.text = generateRoleTailoredNote(selectedContact, currentTemplate);
+      textCtrl.text = generateRoleTailoredNote(
+        selectedContact,
+        currentTemplate,
+      );
     }
 
     updateText();
@@ -667,7 +773,8 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
         final term = selectedContact != null && selectedContact!.name.isNotEmpty
             ? '${buyer.company} ${selectedContact!.name}'
             : '${buyer.company} procurement';
-        final searchUrl = 'https://www.linkedin.com/search/results/people/?keywords=${Uri.encodeComponent(term)}';
+        final searchUrl =
+            'https://www.linkedin.com/search/results/people/?keywords=${Uri.encodeComponent(term)}';
         launchURL(searchUrl);
       }
     }
@@ -679,11 +786,14 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
             final int charCount = textCtrl.text.length;
-            final bool isConnectNote = currentTemplate.type == 'linkedin_connect';
+            final bool isConnectNote =
+                currentTemplate.type == 'linkedin_connect';
             final bool isOverLimit = isConnectNote && charCount > 300;
 
             return Dialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Container(
                 width: 680,
                 padding: const EdgeInsets.all(24),
@@ -698,10 +808,16 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0A66C2).withValues(alpha: 0.12),
+                              color: const Color(
+                                0xFF0A66C2,
+                              ).withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.business_center_rounded, color: Color(0xFF0A66C2), size: 24),
+                            child: const Icon(
+                              Icons.business_center_rounded,
+                              color: Color(0xFF0A66C2),
+                              size: 24,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -712,26 +828,46 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                                   children: [
                                     Text(
                                       buyer.company,
-                                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF0F172A),
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF0A66C2).withValues(alpha: 0.1),
+                                        color: const Color(
+                                          0xFF0A66C2,
+                                        ).withValues(alpha: 0.1),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: const Color(0xFF0A66C2).withValues(alpha: 0.3)),
+                                        border: Border.all(
+                                          color: const Color(
+                                            0xFF0A66C2,
+                                          ).withValues(alpha: 0.3),
+                                        ),
                                       ),
                                       child: Text(
                                         'LinkedIn Follow-up #${buyer.followupCount}',
-                                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0A66C2)),
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF0A66C2),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                                 const Text(
                                   'Multi-contact outreach — select decision maker, copy note, and open profile.',
-                                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ),
@@ -739,17 +875,33 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                           TextButton.icon(
                             style: TextButton.styleFrom(
                               foregroundColor: const Color(0xFF0A66C2),
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                             ),
                             onPressed: () {
-                              final searchUrl = 'https://www.linkedin.com/search/results/people/?keywords=${Uri.encodeComponent('${buyer.company} procurement')}';
+                              final searchUrl =
+                                  'https://www.linkedin.com/search/results/people/?keywords=${Uri.encodeComponent('${buyer.company} procurement')}';
                               launchURL(searchUrl);
                             },
-                            icon: const Icon(Icons.person_search_rounded, size: 16),
-                            label: const Text('Find Leads', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            icon: const Icon(
+                              Icons.person_search_rounded,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Find Leads',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: Color(0xFF64748B),
+                            ),
                             onPressed: () => Navigator.pop(ctx),
                           ),
                         ],
@@ -760,7 +912,10 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                       if (contacts.isNotEmpty) ...[
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF0FDF4),
                             borderRadius: BorderRadius.circular(10),
@@ -771,16 +926,27 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.badge_outlined, size: 16, color: Color(0xFF166534)),
+                                  const Icon(
+                                    Icons.badge_outlined,
+                                    size: 16,
+                                    color: Color(0xFF166534),
+                                  ),
                                   const SizedBox(width: 8),
                                   const Text(
                                     'Target Decision-Maker:',
-                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF166534)),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                      color: Color(0xFF166534),
+                                    ),
                                   ),
                                   const Spacer(),
                                   Text(
                                     '${contacts.length} person${contacts.length > 1 ? 's' : ''} at ${buyer.company}',
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF15803D)),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF15803D),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -794,20 +960,35 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                                     label: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(c.name.isNotEmpty ? c.name : 'Contact'),
+                                        Text(
+                                          c.name.isNotEmpty
+                                              ? c.name
+                                              : 'Contact',
+                                        ),
                                         const SizedBox(width: 6),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
                                           decoration: BoxDecoration(
-                                            color: isSelected ? Colors.white.withValues(alpha: 0.25) : const Color(0xFFE0F2FE),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: isSelected
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.25,
+                                                  )
+                                                : const Color(0xFFE0F2FE),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                           ),
                                           child: Text(
                                             c.role,
                                             style: TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
-                                              color: isSelected ? Colors.white : const Color(0xFF0369A1),
+                                              color: isSelected
+                                                  ? Colors.white
+                                                  : const Color(0xFF0369A1),
                                             ),
                                           ),
                                         ),
@@ -816,15 +997,21 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                                     selected: isSelected,
                                     selectedColor: const Color(0xFF009647),
                                     labelStyle: TextStyle(
-                                      color: isSelected ? Colors.white : const Color(0xFF1E293B),
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : const Color(0xFF1E293B),
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.w500,
                                       fontSize: 12,
                                     ),
                                     backgroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       side: BorderSide(
-                                        color: isSelected ? const Color(0xFF009647) : const Color(0xFFCBD5E1),
+                                        color: isSelected
+                                            ? const Color(0xFF009647)
+                                            : const Color(0xFFCBD5E1),
                                       ),
                                     ),
                                     onSelected: (val) {
@@ -846,7 +1033,10 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
 
                       // Stage Selector Dropdown
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(10),
@@ -854,25 +1044,48 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.filter_list_rounded, size: 18, color: Color(0xFF475569)),
+                            const Icon(
+                              Icons.filter_list_rounded,
+                              size: 18,
+                              color: Color(0xFF475569),
+                            ),
                             const SizedBox(width: 10),
-                            const Text('Select Stage:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF334155))),
+                            const Text(
+                              'Select Stage:',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
                                   value: currentTemplate.type,
                                   isDense: true,
-                                  items: templateService.linkedInTemplates.map((t) {
+                                  items: templateService.linkedInTemplates.map((
+                                    t,
+                                  ) {
                                     return DropdownMenuItem<String>(
                                       value: t.type,
-                                      child: Text(t.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                      child: Text(
+                                        t.name,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                     );
                                   }).toList(),
                                   onChanged: (newType) {
                                     if (newType != null) {
                                       setDialogState(() {
-                                        currentTemplate = templateService.getTemplateForType(newType, buyer.followupCount);
+                                        currentTemplate = templateService
+                                            .getTemplateForType(
+                                              newType,
+                                              buyer.followupCount,
+                                            );
                                         updateText();
                                       });
                                     }
@@ -893,21 +1106,38 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                             isConnectNote
                                 ? 'ROLE-TAILORED CONNECTION NOTE (< 300 CHARS):'
                                 : 'LINKEDIN MESSAGE:',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF475569),
+                            ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: isOverLimit ? const Color(0xFFFEE2E2) : const Color(0xFFDCFCE7),
+                              color: isOverLimit
+                                  ? const Color(0xFFFEE2E2)
+                                  : const Color(0xFFDCFCE7),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: isOverLimit ? const Color(0xFFEF4444) : const Color(0xFF22C55E)),
+                              border: Border.all(
+                                color: isOverLimit
+                                    ? const Color(0xFFEF4444)
+                                    : const Color(0xFF22C55E),
+                              ),
                             ),
                             child: Text(
-                              isConnectNote ? '$charCount / 300 chars' : '$charCount chars',
+                              isConnectNote
+                                  ? '$charCount / 300 chars'
+                                  : '$charCount chars',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: isOverLimit ? const Color(0xFFB91C1C) : const Color(0xFF15803D),
+                                color: isOverLimit
+                                    ? const Color(0xFFB91C1C)
+                                    : const Color(0xFF15803D),
                               ),
                             ),
                           ),
@@ -923,7 +1153,9 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                         decoration: InputDecoration(
                           hintText: 'Type your message text here...',
                           contentPadding: const EdgeInsets.all(12),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -938,18 +1170,31 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: const Color(0xFF0F172A),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 11,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             onPressed: () {
-                              Clipboard.setData(ClipboardData(text: textCtrl.text));
+                              Clipboard.setData(
+                                ClipboardData(text: textCtrl.text),
+                              );
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Row(
                                     children: const [
-                                      Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                                      Icon(
+                                        Icons.check_circle_rounded,
+                                        color: Color(0xFF4ADE80),
+                                        size: 18,
+                                      ),
                                       SizedBox(width: 8),
-                                      Text('Copied LinkedIn message to clipboard!'),
+                                      Text(
+                                        'Copied LinkedIn message to clipboard!',
+                                      ),
                                     ],
                                   ),
                                   backgroundColor: const Color(0xFF0F172A),
@@ -960,7 +1205,13 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                               );
                             },
                             icon: const Icon(Icons.copy_rounded, size: 16),
-                            label: const Text('Copy Text', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            label: const Text(
+                              'Copy Text',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
 
                           // 2. Primary Action: Copy Note & Open Profile
@@ -968,23 +1219,36 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF0A66C2),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               elevation: 2,
                             ),
                             onPressed: () {
-                              Clipboard.setData(ClipboardData(text: textCtrl.text));
+                              Clipboard.setData(
+                                ClipboardData(text: textCtrl.text),
+                              );
                               openTargetProfile();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Row(
                                     children: const [
-                                      Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                                      Icon(
+                                        Icons.check_circle_rounded,
+                                        color: Color(0xFF4ADE80),
+                                        size: 18,
+                                      ),
                                       SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
                                           'Copied note! Switched to LinkedIn. Press Ctrl+V in connect note & send.',
-                                          style: TextStyle(fontWeight: FontWeight.w500),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -996,12 +1260,19 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 16,
+                            ),
                             label: Text(
-                              selectedContact != null && selectedContact!.name.isNotEmpty
+                              selectedContact != null &&
+                                      selectedContact!.name.isNotEmpty
                                   ? 'Copy & Open ${selectedContact!.name.split(' ').first}\'s Profile'
                                   : 'Copy & Open Profile',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
 
@@ -1010,18 +1281,30 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF009647),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                             onPressed: () async {
                               Navigator.pop(ctx);
-                              await provider.markEmailSent(buyer.id, targetBuyer: buyer);
+                              await provider.markEmailSent(
+                                buyer.id,
+                                targetBuyer: buyer,
+                              );
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Row(
                                       children: [
-                                        const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                                        const Icon(
+                                          Icons.check_circle_rounded,
+                                          color: Color(0xFF4ADE80),
+                                          size: 18,
+                                        ),
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
@@ -1039,7 +1322,13 @@ We would be happy to air-courier a complimentary lab testing sample kit along wi
                               }
                             },
                             icon: const Icon(Icons.task_alt_rounded, size: 16),
-                            label: const Text('Mark Sent & Set Follow-Up', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                            label: const Text(
+                              'Mark Sent & Set Follow-Up',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
                           ),
                         ],
                       ),

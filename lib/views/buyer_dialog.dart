@@ -72,9 +72,34 @@ class _BuyerDialogState extends State<BuyerDialog> {
   bool _qualified = false;
   final List<String> _interestedProducts = [];
 
-  final List<String> _connectionTypes = ['Email', 'WhatsApp', 'LinkedIn', 'Phone Call', 'Viber', 'Web Form', 'Social Media'];
-  final List<String> _statuses = ['New', 'Contacted', 'First Email Sent', 'Follow-Up Sent', 'Qualified', 'Interested', 'Replied', 'Converted', 'Hold', 'Lost'];
-  final List<String> _clientReplies = ['Pending', 'Hold', 'Yes', 'No', 'No Interest'];
+  final List<String> _connectionTypes = [
+    'Email',
+    'WhatsApp',
+    'LinkedIn',
+    'Phone Call',
+    'Viber',
+    'Web Form',
+    'Social Media',
+  ];
+  final List<String> _statuses = [
+    'New',
+    'Contacted',
+    'First Email Sent',
+    'Follow-Up Sent',
+    'Qualified',
+    'Interested',
+    'Replied',
+    'Converted',
+    'Hold',
+    'Lost',
+  ];
+  final List<String> _clientReplies = [
+    'Pending',
+    'Hold',
+    'Yes',
+    'No',
+    'No Interest',
+  ];
   final List<String> _marketTypes = ['International', 'Domestic'];
 
   @override
@@ -84,7 +109,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
     final todayStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
     _companyCtrl = TextEditingController(text: b?.company ?? '');
-    
+
     final rawEmails = b?.email ?? '';
     final emailList = rawEmails
         .split(RegExp(r'[,;/]\s*'))
@@ -111,7 +136,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
         })
         .where((p) {
           final lower = p.toLowerCase();
-          return p.isNotEmpty && !lower.contains('#error') && lower != 'n/a' && p != '-' && lower != 'null';
+          return p.isNotEmpty &&
+              !lower.contains('#error') &&
+              lower != 'n/a' &&
+              p != '-' &&
+              lower != 'null';
         })
         .toList();
     if (phoneList.isEmpty) {
@@ -139,46 +168,60 @@ class _BuyerDialogState extends State<BuyerDialog> {
     _clusterCtrl = TextEditingController(text: b?.industrialCluster ?? '');
     _callsCtrl = TextEditingController(text: (b?.callsMade ?? 0).toString());
     _buyerCategory = b?.buyerCategory ?? '';
-    _priority = Buyer.priorityOptions.contains(b?.priority) ? b!.priority : 'Medium';
+    _priority = Buyer.priorityOptions.contains(b?.priority)
+        ? b!.priority
+        : 'Medium';
     _qualified = b?.qualified ?? false;
     if (b != null) {
       _interestedProducts.addAll(b.interestedProducts);
     }
 
     final initialContacts = b?.contacts ?? [];
-    final isFallbackSingle = initialContacts.length == 1 &&
+    final isFallbackSingle =
+        initialContacts.length == 1 &&
         initialContacts.first.name == b?.company &&
         initialContacts.first.linkedInUrl == b?.website;
 
     if (!isFallbackSingle) {
       for (var c in initialContacts) {
         if (c.name.isNotEmpty || c.linkedInUrl.isNotEmpty) {
-          _contactEntries.add(_ContactEntry(
-            nameCtrl: TextEditingController(text: c.name),
-            role: c.role,
-            linkedInCtrl: TextEditingController(text: c.linkedInUrl),
-            emailCtrl: TextEditingController(text: c.email),
-          ));
+          _contactEntries.add(
+            _ContactEntry(
+              nameCtrl: TextEditingController(text: c.name),
+              role: c.role,
+              linkedInCtrl: TextEditingController(text: c.linkedInUrl),
+              emailCtrl: TextEditingController(text: c.email),
+            ),
+          );
         }
       }
     }
 
-    final initialMarket = b?.marketType ?? widget.defaultMarket ?? 'International';
-    _marketType = initialMarket.toLowerCase().contains('dom') ? 'Domestic' : 'International';
+    final initialMarket =
+        b?.marketType ?? widget.defaultMarket ?? 'International';
+    _marketType = initialMarket.toLowerCase().contains('dom')
+        ? 'Domestic'
+        : 'International';
 
-    _connectionType = b?.connectionMethod.isNotEmpty == true ? b!.connectionMethod : 'Email';
+    _connectionType = b?.connectionMethod.isNotEmpty == true
+        ? b!.connectionMethod
+        : 'Email';
     _status = b?.status.isNotEmpty == true ? b!.status : 'New';
-    _clientReply = b?.clientReply.isNotEmpty == true ? b!.clientReply : 'Pending';
+    _clientReply = b?.clientReply.isNotEmpty == true
+        ? b!.clientReply
+        : 'Pending';
   }
 
   void _addContactEntry([BuyerContact? contact]) {
     setState(() {
-      _contactEntries.add(_ContactEntry(
-        nameCtrl: TextEditingController(text: contact?.name ?? ''),
-        role: contact?.role ?? 'Procurement',
-        linkedInCtrl: TextEditingController(text: contact?.linkedInUrl ?? ''),
-        emailCtrl: TextEditingController(text: contact?.email ?? ''),
-      ));
+      _contactEntries.add(
+        _ContactEntry(
+          nameCtrl: TextEditingController(text: contact?.name ?? ''),
+          role: contact?.role ?? 'Procurement',
+          linkedInCtrl: TextEditingController(text: contact?.linkedInUrl ?? ''),
+          emailCtrl: TextEditingController(text: contact?.email ?? ''),
+        ),
+      );
     });
   }
 
@@ -278,7 +321,9 @@ class _BuyerDialogState extends State<BuyerDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               backgroundColor: Color(0xFF8B2C69),
-              content: Text('Sunday selected. Automatically shifted to Monday for business delivery.'),
+              content: Text(
+                'Sunday selected. Automatically shifted to Monday for business delivery.',
+              ),
             ),
           );
         }
@@ -298,7 +343,9 @@ class _BuyerDialogState extends State<BuyerDialog> {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
-      insetPadding: isMobile ? const EdgeInsets.symmetric(horizontal: 12, vertical: 24) : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      insetPadding: isMobile
+          ? const EdgeInsets.symmetric(horizontal: 12, vertical: 24)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: SelectionArea(
         child: SizedBox(
           width: isMobile ? screenWidth * 0.96 : 760,
@@ -306,556 +353,834 @@ class _BuyerDialogState extends State<BuyerDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            // Header Bar
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 14),
-              color: Colors.white,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      isEditing ? 'Edit Importer Lead Specs' : 'Add New Importer Lead',
-                      style: TextStyle(color: const Color(0xFF0F172A), fontWeight: FontWeight.bold, fontSize: isMobile ? 15 : 18),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF8B2C69).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFF8B2C69).withValues(alpha: 0.25)),
-                    ),
-                    child: Text(
-                      'Sr. No. #${isEditing ? widget.buyer!.srNo : widget.nextSrNo}',
-                      style: const TextStyle(
-                        color: Color(0xFF8B2C69),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
+              // Header Bar
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 16 : 24,
+                  vertical: 14,
+                ),
+                color: Colors.white,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        isEditing
+                            ? 'Edit Importer Lead Specs'
+                            : 'Add New Importer Lead',
+                        style: TextStyle(
+                          color: const Color(0xFF0F172A),
+                          fontWeight: FontWeight.bold,
+                          fontSize: isMobile ? 15 : 18,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.grey, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B2C69).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: const Color(
+                            0xFF8B2C69,
+                          ).withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Text(
+                        'Sr. No. #${isEditing ? widget.buyer!.srNo : widget.nextSrNo}',
+                        style: const TextStyle(
+                          color: Color(0xFF8B2C69),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: Colors.grey,
+                        size: 20,
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              const Divider(height: 1, color: Color(0xFFE2E8F0)),
 
-            // Form Body
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(isMobile ? 16 : 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // ROW 1: Importer Company | Email Addresses
-                      _buildFormPair(
-                        isMobile,
-                        _buildLabeledField(
-                          label: 'Importer Company *',
-                          child: TextFormField(
-                            controller: _companyCtrl,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration('Company Name'),
-                            validator: (val) => (val == null || val.trim().isEmpty) ? 'Company Name is required' : null,
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _connectionType == 'LinkedIn' ? 'Email Addresses (Optional for LinkedIn)' : 'Email Addresses *',
-                              style: const TextStyle(color: Color(0xFF334155), fontWeight: FontWeight.bold, fontSize: 13),
+              // Form Body
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(isMobile ? 16 : 24),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ROW 1: Importer Company | Email Addresses
+                        _buildFormPair(
+                          isMobile,
+                          _buildLabeledField(
+                            label: 'Importer Company *',
+                            child: TextFormField(
+                              controller: _companyCtrl,
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
+                              decoration: _inputDecoration('Company Name'),
+                              validator: (val) =>
+                                  (val == null || val.trim().isEmpty)
+                                  ? 'Company Name is required'
+                                  : null,
                             ),
-                            const SizedBox(height: 2),
-                            Text('Press Enter or click + Add Email to add another email.', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
-                            const SizedBox(height: 6),
-                            ..._emailCtrls.asMap().entries.map((entry) {
-                              final idx = entry.key;
-                              final ctrl = entry.value;
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextFormField(
-                                        controller: ctrl,
-                                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                                        textInputAction: TextInputAction.next,
-                                        onFieldSubmitted: (_) => _addEmailField(),
-                                        decoration: _inputDecoration(idx == 0 ? 'Primary Email (primary@company.com)' : 'Secondary Email ${idx + 1}'),
-                                        validator: (val) {
-                                          if (_connectionType == 'LinkedIn') return null;
-                                          if (idx == 0 && (val == null || val.trim().isEmpty)) {
-                                            return 'Primary email is required';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                    ),
-                                    if (idx > 0) ...[
-                                      const SizedBox(width: 4),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
-                                        onPressed: () => _removeEmailField(idx),
-                                        tooltip: 'Remove Email',
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              );
-                            }),
-                            InkWell(
-                              onTap: () => _addEmailField(),
-                              borderRadius: BorderRadius.circular(6),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF009647).withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0xFF009647).withValues(alpha: 0.3)),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.add_rounded, color: Color(0xFF009647), size: 16),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      '+ Add Email Field',
-                                      style: TextStyle(color: Color(0xFF009647), fontWeight: FontWeight.bold, fontSize: 12),
-                                    ),
-                                  ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _connectionType == 'LinkedIn'
+                                    ? 'Email Addresses (Optional for LinkedIn)'
+                                    : 'Email Addresses *',
+                                style: const TextStyle(
+                                  color: Color(0xFF334155),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // ROW 2: Website URL | Phone / WhatsApp
-                      _buildFormPair(
-                        isMobile,
-                        _buildLabeledField(
-                          label: _connectionType == 'LinkedIn' ? 'LinkedIn Profile / Website URL' : 'Website URL',
-                          child: TextFormField(
-                            controller: _websiteCtrl,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(_connectionType == 'LinkedIn'
-                                ? 'https://www.linkedin.com/in/... or website'
-                                : 'https://...'),
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Phone / WhatsApp (Multiple)',
-                              style: TextStyle(color: Color(0xFF334155), fontWeight: FontWeight.bold, fontSize: 13),
-                            ),
-                            const SizedBox(height: 2),
-                            Text('Press Enter or click + Add Phone to add another phone.', style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
-                            const SizedBox(height: 6),
-                            ..._phoneCtrls.asMap().entries.map((entry) {
-                              final idx = entry.key;
-                              final ctrl = entry.value;
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextFormField(
-                                        controller: ctrl,
-                                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                                        textInputAction: TextInputAction.next,
-                                        onFieldSubmitted: (_) => _addPhoneField(),
-                                        decoration: _inputDecoration(idx == 0 ? 'Primary Phone (+91 92055 58838)' : 'Secondary Phone ${idx + 1}'),
-                                      ),
-                                    ),
-                                    if (idx > 0) ...[
-                                      const SizedBox(width: 4),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444), size: 18),
-                                        onPressed: () => _removePhoneField(idx),
-                                        tooltip: 'Remove Phone',
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              );
-                            }),
-                            InkWell(
-                              onTap: () => _addPhoneField(),
-                              borderRadius: BorderRadius.circular(6),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF009647).withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: const Color(0xFF009647).withValues(alpha: 0.3)),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.add_rounded, color: Color(0xFF009647), size: 16),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      '+ Add Phone Field',
-                                      style: TextStyle(color: Color(0xFF009647), fontWeight: FontWeight.bold, fontSize: 12),
-                                    ),
-                                  ],
+                              const SizedBox(height: 2),
+                              Text(
+                                'Press Enter or click + Add Email to add another email.',
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 11,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // ROW 3: Market Segment | Connection Type
-                      _buildFormPair(
-                        isMobile,
-                        _buildLabeledField(
-                          label: 'Market Segment *',
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _marketTypes.contains(_marketType) ? _marketType : 'International',
-                            dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(''),
-                            items: const [
-                              DropdownMenuItem(value: 'International', child: Text('🌍 International (Export)')),
-                              DropdownMenuItem(value: 'Domestic', child: Text('🇮🇳 Domestic (India)')),
+                              const SizedBox(height: 6),
+                              ..._emailCtrls.asMap().entries.map((entry) {
+                                final idx = entry.key;
+                                final ctrl = entry.value;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextFormField(
+                                          controller: ctrl,
+                                          style: const TextStyle(
+                                            color: Color(0xFF0F172A),
+                                            fontSize: 13,
+                                          ),
+                                          textInputAction: TextInputAction.next,
+                                          onFieldSubmitted: (_) =>
+                                              _addEmailField(),
+                                          decoration: _inputDecoration(
+                                            idx == 0
+                                                ? 'Primary Email (primary@company.com)'
+                                                : 'Secondary Email ${idx + 1}',
+                                          ),
+                                          validator: (val) {
+                                            if (_connectionType == 'LinkedIn') {
+                                              return null;
+                                            }
+                                            if (idx == 0 &&
+                                                (val == null ||
+                                                    val.trim().isEmpty)) {
+                                              return 'Primary email is required';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                      ),
+                                      if (idx > 0) ...[
+                                        const SizedBox(width: 4),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Color(0xFFEF4444),
+                                            size: 18,
+                                          ),
+                                          onPressed: () =>
+                                              _removeEmailField(idx),
+                                          tooltip: 'Remove Email',
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                );
+                              }),
+                              InkWell(
+                                onTap: () => _addEmailField(),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFF009647,
+                                    ).withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF009647,
+                                      ).withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.add_rounded,
+                                        color: Color(0xFF009647),
+                                        size: 16,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        '+ Add Email Field',
+                                        style: TextStyle(
+                                          color: Color(0xFF009647),
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
-                            onChanged: (val) {
-                              if (val != null) {
-                                setState(() {
-                                  _marketType = val;
-                                  final allowed = val == 'Domestic'
-                                      ? Buyer.domesticCategories
-                                      : Buyer.internationalCategories;
-                                  if (!allowed.contains(_buyerCategory)) {
-                                    _buyerCategory = '';
-                                  }
-                                });
-                              }
-                            },
                           ),
                         ),
-                        _buildLabeledField(
-                          label: 'Connection Type',
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _connectionTypes.contains(_connectionType) ? _connectionType : _connectionTypes.first,
-                            dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(''),
-                            items: _connectionTypes
-                                .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                                .toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _connectionType = val);
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
+                        const SizedBox(height: 18),
 
-                      // ROW 3b: Market-Specific Location & Category Fields
-                      if (_marketType == 'International')
+                        // ROW 2: Website URL | Phone / WhatsApp
                         _buildFormPair(
                           isMobile,
                           _buildLabeledField(
-                            label: 'Country (International)',
+                            label: _connectionType == 'LinkedIn'
+                                ? 'LinkedIn Profile / Website URL'
+                                : 'Website URL',
                             child: TextFormField(
-                              controller: _countryCtrl,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                              decoration: _inputDecoration('e.g., Germany, USA, Vietnam, UAE'),
+                              controller: _websiteCtrl,
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
+                              decoration: _inputDecoration(
+                                _connectionType == 'LinkedIn'
+                                    ? 'https://www.linkedin.com/in/... or website'
+                                    : 'https://...',
+                              ),
                             ),
                           ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Phone / WhatsApp (Multiple)',
+                                style: TextStyle(
+                                  color: Color(0xFF334155),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Press Enter or click + Add Phone to add another phone.',
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              ..._phoneCtrls.asMap().entries.map((entry) {
+                                final idx = entry.key;
+                                final ctrl = entry.value;
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextFormField(
+                                          controller: ctrl,
+                                          style: const TextStyle(
+                                            color: Color(0xFF0F172A),
+                                            fontSize: 13,
+                                          ),
+                                          textInputAction: TextInputAction.next,
+                                          onFieldSubmitted: (_) =>
+                                              _addPhoneField(),
+                                          decoration: _inputDecoration(
+                                            idx == 0
+                                                ? 'Primary Phone (+91 92055 58838)'
+                                                : 'Secondary Phone ${idx + 1}',
+                                          ),
+                                        ),
+                                      ),
+                                      if (idx > 0) ...[
+                                        const SizedBox(width: 4),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline_rounded,
+                                            color: Color(0xFFEF4444),
+                                            size: 18,
+                                          ),
+                                          onPressed: () =>
+                                              _removePhoneField(idx),
+                                          tooltip: 'Remove Phone',
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                );
+                              }),
+                              InkWell(
+                                onTap: () => _addPhoneField(),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFF009647,
+                                    ).withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF009647,
+                                      ).withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.add_rounded,
+                                        color: Color(0xFF009647),
+                                        size: 16,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        '+ Add Phone Field',
+                                        style: TextStyle(
+                                          color: Color(0xFF009647),
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // ROW 3: Market Segment | Connection Type
+                        _buildFormPair(
+                          isMobile,
                           _buildLabeledField(
-                            label: 'International Buyer Category',
+                            label: 'Market Segment *',
                             child: DropdownButtonFormField<String>(
-                              initialValue: Buyer.internationalCategories.contains(_buyerCategory) ? _buyerCategory : null,
-                              hint: const Text('Select category', style: TextStyle(fontSize: 13)),
+                              initialValue: _marketTypes.contains(_marketType)
+                                  ? _marketType
+                                  : 'International',
                               dropdownColor: Colors.white,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
                               decoration: _inputDecoration(''),
-                              items: Buyer.internationalCategories
-                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'International',
+                                  child: Text('🌍 International (Export)'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'Domestic',
+                                  child: Text('🇮🇳 Domestic (India)'),
+                                ),
+                              ],
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() {
+                                    _marketType = val;
+                                    final allowed = val == 'Domestic'
+                                        ? Buyer.domesticCategories
+                                        : Buyer.internationalCategories;
+                                    if (!allowed.contains(_buyerCategory)) {
+                                      _buyerCategory = '';
+                                    }
+                                  });
+                                }
+                              },
+                            ),
+                          ),
+                          _buildLabeledField(
+                            label: 'Connection Type',
+                            child: DropdownButtonFormField<String>(
+                              initialValue:
+                                  _connectionTypes.contains(_connectionType)
+                                  ? _connectionType
+                                  : _connectionTypes.first,
+                              dropdownColor: Colors.white,
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
+                              decoration: _inputDecoration(''),
+                              items: _connectionTypes
+                                  .map(
+                                    (t) => DropdownMenuItem(
+                                      value: t,
+                                      child: Text(t),
+                                    ),
+                                  )
                                   .toList(),
-                              onChanged: (val) => setState(() => _buyerCategory = val ?? ''),
-                            ),
-                          ),
-                        )
-                      else ...[
-                        _buildFormPair(
-                          isMobile,
-                          _buildLabeledField(
-                            label: 'Indian State (Domestic)',
-                            child: TextFormField(
-                              controller: _stateCtrl,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                              decoration: _inputDecoration('e.g., Gujarat, Maharashtra, Rajasthan'),
-                            ),
-                          ),
-                          _buildLabeledField(
-                            label: 'City',
-                            child: TextFormField(
-                              controller: _cityCtrl,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                              decoration: _inputDecoration('e.g., Ahmedabad, Unjha, Indore'),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() => _connectionType = val);
+                                }
+                              },
                             ),
                           ),
                         ),
                         const SizedBox(height: 18),
+
+                        // ROW 3b: Market-Specific Location & Category Fields
+                        if (_marketType == 'International')
+                          _buildFormPair(
+                            isMobile,
+                            _buildLabeledField(
+                              label: 'Country (International)',
+                              child: TextFormField(
+                                controller: _countryCtrl,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(
+                                  'e.g., Germany, USA, Vietnam, UAE',
+                                ),
+                              ),
+                            ),
+                            _buildLabeledField(
+                              label: 'International Buyer Category',
+                              child: DropdownButtonFormField<String>(
+                                initialValue:
+                                    Buyer.internationalCategories.contains(
+                                      _buyerCategory,
+                                    )
+                                    ? _buyerCategory
+                                    : null,
+                                hint: const Text(
+                                  'Select category',
+                                  style: TextStyle(fontSize: 13),
+                                ),
+                                dropdownColor: Colors.white,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(''),
+                                items: Buyer.internationalCategories
+                                    .map(
+                                      (c) => DropdownMenuItem(
+                                        value: c,
+                                        child: Text(c),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (val) =>
+                                    setState(() => _buyerCategory = val ?? ''),
+                              ),
+                            ),
+                          )
+                        else ...[
+                          _buildFormPair(
+                            isMobile,
+                            _buildLabeledField(
+                              label: 'Indian State (Domestic)',
+                              child: TextFormField(
+                                controller: _stateCtrl,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(
+                                  'e.g., Gujarat, Maharashtra, Rajasthan',
+                                ),
+                              ),
+                            ),
+                            _buildLabeledField(
+                              label: 'City',
+                              child: TextFormField(
+                                controller: _cityCtrl,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(
+                                  'e.g., Ahmedabad, Unjha, Indore',
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          _buildFormPair(
+                            isMobile,
+                            _buildLabeledField(
+                              label: 'Industrial Cluster / Hub',
+                              child: TextFormField(
+                                controller: _clusterCtrl,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(
+                                  'e.g., Unjha Spice Hub, Naroda GIDC',
+                                ),
+                              ),
+                            ),
+                            _buildLabeledField(
+                              label: 'Domestic Buyer Category',
+                              child: DropdownButtonFormField<String>(
+                                initialValue:
+                                    Buyer.domesticCategories.contains(
+                                      _buyerCategory,
+                                    )
+                                    ? _buyerCategory
+                                    : null,
+                                hint: const Text(
+                                  'Select category',
+                                  style: TextStyle(fontSize: 13),
+                                ),
+                                dropdownColor: Colors.white,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 13,
+                                ),
+                                decoration: _inputDecoration(''),
+                                items: Buyer.domesticCategories
+                                    .map(
+                                      (c) => DropdownMenuItem(
+                                        value: c,
+                                        child: Text(c),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (val) =>
+                                    setState(() => _buyerCategory = val ?? ''),
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+
+                        // ROW 3c: Priority | Calls Made | Qualified Flag
                         _buildFormPair(
                           isMobile,
                           _buildLabeledField(
-                            label: 'Industrial Cluster / Hub',
-                            child: TextFormField(
-                              controller: _clusterCtrl,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                              decoration: _inputDecoration('e.g., Unjha Spice Hub, Naroda GIDC'),
+                            label: 'Priority',
+                            child: DropdownButtonFormField<String>(
+                              initialValue: _priority,
+                              dropdownColor: Colors.white,
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
+                              decoration: _inputDecoration(''),
+                              items: Buyer.priorityOptions
+                                  .map(
+                                    (pr) => DropdownMenuItem(
+                                      value: pr,
+                                      child: Text(pr),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() => _priority = val);
+                                }
+                              },
                             ),
                           ),
                           _buildLabeledField(
-                            label: 'Domestic Buyer Category',
+                            label: 'Calls Made & Qualification',
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 90,
+                                  child: TextFormField(
+                                    controller: _callsCtrl,
+                                    keyboardType: TextInputType.number,
+                                    style: const TextStyle(
+                                      color: Color(0xFF0F172A),
+                                      fontSize: 13,
+                                    ),
+                                    decoration: _inputDecoration('0'),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: CheckboxListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    dense: true,
+                                    title: const Text(
+                                      'Qualified Lead',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    value: _qualified,
+                                    onChanged: (v) =>
+                                        setState(() => _qualified = v ?? false),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Interested Products Quick Selector
+                        _buildLabeledField(
+                          label:
+                              'Interested Products (Own-Manufactured & Sourced)',
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children:
+                                [
+                                  'Dehydrated White Onion',
+                                  'Dehydrated Red Onion',
+                                  'Dehydrated Pink Onion',
+                                  'Dehydrated Garlic',
+                                  'Crispy Fried Onion',
+                                  'Cumin',
+                                  'Coriander',
+                                  'Fennel',
+                                  'Turmeric',
+                                  'Sesame',
+                                  'Dry Ginger',
+                                  'Moringa',
+                                  'Kasuri Methi',
+                                ].map((prod) {
+                                  final isSel = _interestedProducts.contains(
+                                    prod,
+                                  );
+                                  final isOwn =
+                                      AmarFoodsCatalog.classifyProductName(
+                                        prod,
+                                      ) ==
+                                      ProductSourceType.ownManufactured;
+                                  return FilterChip(
+                                    label: Text(
+                                      prod,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: isSel
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: isSel
+                                            ? Colors.white
+                                            : const Color(0xFF334155),
+                                      ),
+                                    ),
+                                    selected: isSel,
+                                    selectedColor: isOwn
+                                        ? const Color(0xFF0F294A)
+                                        : const Color(0xFF0F766E),
+                                    backgroundColor: const Color(0xFFF8FAFC),
+                                    onSelected: (checked) {
+                                      setState(() {
+                                        if (checked) {
+                                          _interestedProducts.add(prod);
+                                        } else {
+                                          _interestedProducts.remove(prod);
+                                        }
+                                      });
+                                    },
+                                  );
+                                }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // ROW 4: Current Status | Client Reply
+                        _buildFormPair(
+                          isMobile,
+                          _buildLabeledField(
+                            label: 'Current Status *',
                             child: DropdownButtonFormField<String>(
-                              initialValue: Buyer.domesticCategories.contains(_buyerCategory) ? _buyerCategory : null,
-                              hint: const Text('Select category', style: TextStyle(fontSize: 13)),
+                              initialValue: _statuses.contains(_status)
+                                  ? _status
+                                  : _statuses.first,
                               dropdownColor: Colors.white,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
                               decoration: _inputDecoration(''),
-                              items: Buyer.domesticCategories
-                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                              items: _statuses
+                                  .map(
+                                    (s) => DropdownMenuItem(
+                                      value: s,
+                                      child: Text(s),
+                                    ),
+                                  )
                                   .toList(),
-                              onChanged: (val) => setState(() => _buyerCategory = val ?? ''),
+                              onChanged: (val) {
+                                if (val != null) setState(() => _status = val);
+                              },
+                            ),
+                          ),
+                          _buildLabeledField(
+                            label: 'Client Reply',
+                            child: DropdownButtonFormField<String>(
+                              initialValue:
+                                  _clientReplies.contains(_clientReply)
+                                  ? _clientReply
+                                  : _clientReplies.first,
+                              dropdownColor: Colors.white,
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13,
+                              ),
+                              decoration: _inputDecoration(''),
+                              items: _clientReplies
+                                  .map(
+                                    (r) => DropdownMenuItem(
+                                      value: r,
+                                      child: Text(r),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() => _clientReply = val);
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // ROW 5: Next Follow-Up Date
+                        _buildLabeledField(
+                          label: 'Next Follow-Up Date',
+                          child: TextFormField(
+                            controller: _followUpDateCtrl,
+                            readOnly: true,
+                            onTap: _selectDate,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 13,
+                            ),
+                            decoration: _inputDecoration('dd-MM-yyyy').copyWith(
+                              suffixIcon: IconButton(
+                                icon: const Icon(
+                                  Icons.calendar_today_outlined,
+                                  color: Color(0xFF64748B),
+                                  size: 18,
+                                ),
+                                onPressed: _selectDate,
+                              ),
+                            ),
+                          ),
+                        ),
+                        // KEY DECISION-MAKERS & LINKEDIN CONTACTS
+                        _buildDecisionMakersSection(isMobile),
+                        const SizedBox(height: 18),
+
+                        // ROW 6: Buyer Notes & Specifications
+                        _buildLabeledField(
+                          label: 'Buyer Notes & Specifications',
+                          child: TextFormField(
+                            controller: _notesCtrl,
+                            maxLines: 4,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 13,
+                            ),
+                            decoration: _inputDecoration(
+                              'Note preferred onion/garlic mesh sizes, packaging requirements, target pricing...',
                             ),
                           ),
                         ),
                       ],
-                      const SizedBox(height: 18),
-
-                      // ROW 3c: Priority | Calls Made | Qualified Flag
-                      _buildFormPair(
-                        isMobile,
-                        _buildLabeledField(
-                          label: 'Priority',
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _priority,
-                            dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(''),
-                            items: Buyer.priorityOptions
-                                .map((pr) => DropdownMenuItem(value: pr, child: Text(pr)))
-                                .toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _priority = val);
-                            },
-                          ),
-                        ),
-                        _buildLabeledField(
-                          label: 'Calls Made & Qualification',
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 90,
-                                child: TextFormField(
-                                  controller: _callsCtrl,
-                                  keyboardType: TextInputType.number,
-                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                                  decoration: _inputDecoration('0'),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  dense: true,
-                                  title: const Text('Qualified Lead', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                  value: _qualified,
-                                  onChanged: (v) => setState(() => _qualified = v ?? false),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // Interested Products Quick Selector
-                      _buildLabeledField(
-                        label: 'Interested Products (Own-Manufactured & Sourced)',
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            'Dehydrated White Onion',
-                            'Dehydrated Red Onion',
-                            'Dehydrated Pink Onion',
-                            'Dehydrated Garlic',
-                            'Crispy Fried Onion',
-                            'Cumin',
-                            'Coriander',
-                            'Fennel',
-                            'Turmeric',
-                            'Sesame',
-                            'Dry Ginger',
-                            'Moringa',
-                            'Kasuri Methi',
-                          ].map((prod) {
-                            final isSel = _interestedProducts.contains(prod);
-                            final isOwn = AmarFoodsCatalog.classifyProductName(prod) ==
-                                ProductSourceType.ownManufactured;
-                            return FilterChip(
-                              label: Text(
-                                prod,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
-                                  color: isSel ? Colors.white : const Color(0xFF334155),
-                                ),
-                              ),
-                              selected: isSel,
-                              selectedColor: isOwn ? const Color(0xFF0F294A) : const Color(0xFF0F766E),
-                              backgroundColor: const Color(0xFFF8FAFC),
-                              onSelected: (checked) {
-                                setState(() {
-                                  if (checked) {
-                                    _interestedProducts.add(prod);
-                                  } else {
-                                    _interestedProducts.remove(prod);
-                                  }
-                                });
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // ROW 4: Current Status | Client Reply
-                      _buildFormPair(
-                        isMobile,
-                        _buildLabeledField(
-                          label: 'Current Status *',
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _statuses.contains(_status) ? _status : _statuses.first,
-                            dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(''),
-                            items: _statuses
-                                .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                                .toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _status = val);
-                            },
-                          ),
-                        ),
-                        _buildLabeledField(
-                          label: 'Client Reply',
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _clientReplies.contains(_clientReply) ? _clientReply : _clientReplies.first,
-                            dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                            decoration: _inputDecoration(''),
-                            items: _clientReplies
-                                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
-                                .toList(),
-                            onChanged: (val) {
-                              if (val != null) setState(() => _clientReply = val);
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-
-                      // ROW 5: Next Follow-Up Date
-                      _buildLabeledField(
-                        label: 'Next Follow-Up Date',
-                        child: TextFormField(
-                          controller: _followUpDateCtrl,
-                          readOnly: true,
-                          onTap: _selectDate,
-                          style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                          decoration: _inputDecoration('dd-MM-yyyy').copyWith(
-                            suffixIcon: IconButton(
-                              icon: const Icon(Icons.calendar_today_outlined, color: Color(0xFF64748B), size: 18),
-                              onPressed: _selectDate,
-                            ),
-                          ),
-                        ),
-                      ),
-                      // KEY DECISION-MAKERS & LINKEDIN CONTACTS
-                      _buildDecisionMakersSection(isMobile),
-                      const SizedBox(height: 18),
-
-                      // ROW 6: Buyer Notes & Specifications
-                      _buildLabeledField(
-                        label: 'Buyer Notes & Specifications',
-                        child: TextFormField(
-                          controller: _notesCtrl,
-                          maxLines: 4,
-                          style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
-                          decoration: _inputDecoration('Note preferred onion/garlic mesh sizes, packaging requirements, target pricing...'),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
 
-            const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              const Divider(height: 1, color: Color(0xFFE2E8F0)),
 
-            // Action Buttons
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 24, vertical: 14),
-              color: const Color(0xFFF8FAFC),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF64748B),
-                      side: const BorderSide(color: Color(0xFFCBD5E1)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              // Action Buttons
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 16 : 24,
+                  vertical: 14,
+                ),
+                color: const Color(0xFFF8FAFC),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF64748B),
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: const Text('Cancel'),
                     ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF009647),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      elevation: 2,
+                    const SizedBox(width: 12),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF009647),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        elevation: 2,
+                      ),
+                      onPressed: _saveForm,
+                      icon: const Icon(Icons.check_rounded, size: 18),
+                      label: Text(
+                        isEditing ? 'Save Changes' : 'Create Importer Lead',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    onPressed: _saveForm,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: Text(
-                      isEditing ? 'Save Changes' : 'Create Importer Lead',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   void _saveForm() {
     if (!_formKey.currentState!.validate()) return;
@@ -878,16 +1203,21 @@ class _BuyerDialogState extends State<BuyerDialog> {
         .join(', ');
 
     final contactsList = _contactEntries
-        .map((e) => BuyerContact(
-              name: e.nameCtrl.text.trim(),
-              role: e.role,
-              linkedInUrl: e.linkedInCtrl.text.trim(),
-              email: e.emailCtrl.text.trim(),
-            ))
+        .map(
+          (e) => BuyerContact(
+            name: e.nameCtrl.text.trim(),
+            role: e.role,
+            linkedInUrl: e.linkedInCtrl.text.trim(),
+            email: e.emailCtrl.text.trim(),
+          ),
+        )
         .where((c) => c.name.isNotEmpty || c.linkedInUrl.isNotEmpty)
         .toList();
 
-    final notesWithContacts = Buyer.embedContactsInNotes(_notesCtrl.text.trim(), contactsList);
+    final notesWithContacts = Buyer.embedContactsInNotes(
+      _notesCtrl.text.trim(),
+      contactsList,
+    );
 
     final srNoVal = widget.buyer?.srNo ?? widget.nextSrNo;
     final newBuyer = Buyer(
@@ -911,12 +1241,16 @@ class _BuyerDialogState extends State<BuyerDialog> {
       country: _marketType == 'International' ? _countryCtrl.text.trim() : '',
       state: _marketType == 'Domestic' ? _stateCtrl.text.trim() : '',
       city: _marketType == 'Domestic' ? _cityCtrl.text.trim() : '',
-      industrialCluster: _marketType == 'Domestic' ? _clusterCtrl.text.trim() : '',
+      industrialCluster: _marketType == 'Domestic'
+          ? _clusterCtrl.text.trim()
+          : '',
       buyerCategory: _buyerCategory,
       interestedProducts: List<String>.from(_interestedProducts),
       priority: _priority,
       qualified: _qualified,
-      callsMade: int.tryParse(_callsCtrl.text.trim()) ?? (widget.buyer?.callsMade ?? 0),
+      callsMade:
+          int.tryParse(_callsCtrl.text.trim()) ??
+          (widget.buyer?.callsMade ?? 0),
       lastContactDate: widget.buyer?.lastContactDate ?? '',
       lostReason: widget.buyer?.lostReason ?? '',
       createdAt: widget.buyer?.createdAt ?? IstSchedule.todayKey(),
@@ -924,7 +1258,8 @@ class _BuyerDialogState extends State<BuyerDialog> {
 
     Buyer? duplicate;
     for (var b in widget.existingBuyers) {
-      if (widget.buyer != null && (b.id == widget.buyer!.id || b.srNo == widget.buyer!.srNo)) {
+      if (widget.buyer != null &&
+          (b.id == widget.buyer!.id || b.srNo == widget.buyer!.srNo)) {
         continue; // Skip self when editing
       }
       if (newBuyer.matchesDuplicate(b)) {
@@ -942,7 +1277,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
     Navigator.pop(context);
   }
 
-  void _showDuplicateWarningDialog(BuildContext parentContext, Buyer existing, Buyer newBuyer) {
+  void _showDuplicateWarningDialog(
+    BuildContext parentContext,
+    Buyer existing,
+    Buyer newBuyer,
+  ) {
     final String reason = newBuyer.getDuplicateReason(existing);
 
     showDialog(
@@ -952,12 +1291,20 @@ class _BuyerDialogState extends State<BuyerDialog> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: const [
-            Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706), size: 28),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFD97706),
+              size: 28,
+            ),
             SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Duplicate Lead Detected',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF0F172A)),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: Color(0xFF0F172A),
+                ),
               ),
             ),
           ],
@@ -968,25 +1315,42 @@ class _BuyerDialogState extends State<BuyerDialog> {
           children: [
             RichText(
               text: TextSpan(
-                style: const TextStyle(color: Color(0xFF334155), fontSize: 14, height: 1.5),
+                style: const TextStyle(
+                  color: Color(0xFF334155),
+                  fontSize: 14,
+                  height: 1.5,
+                ),
                 children: [
-                  const TextSpan(text: 'This lead matches an existing record via '),
+                  const TextSpan(
+                    text: 'This lead matches an existing record via ',
+                  ),
                   TextSpan(
                     text: '$reason.\n\n',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFD97706)),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFD97706),
+                    ),
                   ),
                   const TextSpan(text: 'Existing Company: '),
                   TextSpan(
                     text: '"${existing.company}"\n',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                   const TextSpan(text: 'Position in CRM: '),
                   TextSpan(
                     text: 'Sr. No. #${existing.srNo} (${existing.id})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF8B2C69)),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF8B2C69),
+                    ),
                   ),
-                  if (existing.email.isNotEmpty) TextSpan(text: '\nEmail: ${existing.email}'),
-                  if (existing.phone.isNotEmpty) TextSpan(text: '\nPhone: ${existing.phone}'),
+                  if (existing.email.isNotEmpty)
+                    TextSpan(text: '\nEmail: ${existing.email}'),
+                  if (existing.phone.isNotEmpty)
+                    TextSpan(text: '\nPhone: ${existing.phone}'),
                 ],
               ),
             ),
@@ -1005,7 +1369,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
                   Expanded(
                     child: Text(
                       'To ensure data integrity, duplicate leads cannot be saved separately. Would you like to merge these contact details into the existing record?',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF92400E), height: 1.4),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF92400E),
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -1016,7 +1384,10 @@ class _BuyerDialogState extends State<BuyerDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel / Edit', style: TextStyle(color: Colors.grey)),
+            child: const Text(
+              'Cancel / Edit',
+              style: TextStyle(color: Colors.grey),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1028,26 +1399,38 @@ class _BuyerDialogState extends State<BuyerDialog> {
               String combinedEmail = existing.email;
               for (final em in Buyer.extractEmails(newBuyer.email)) {
                 if (!combinedEmail.toLowerCase().contains(em.toLowerCase())) {
-                  combinedEmail = combinedEmail.isEmpty ? em : '$combinedEmail, $em';
+                  combinedEmail = combinedEmail.isEmpty
+                      ? em
+                      : '$combinedEmail, $em';
                 }
               }
 
               // Merge phones
               String combinedPhone = existing.phone;
               final newPhoneDigits = Buyer.cleanPhoneDigits(newBuyer.phone);
-              if (newPhoneDigits.isNotEmpty && !Buyer.cleanPhoneDigits(combinedPhone).contains(newPhoneDigits)) {
-                combinedPhone = combinedPhone.isEmpty ? newBuyer.phone : '$combinedPhone, ${newBuyer.phone}';
+              if (newPhoneDigits.isNotEmpty &&
+                  !Buyer.cleanPhoneDigits(
+                    combinedPhone,
+                  ).contains(newPhoneDigits)) {
+                combinedPhone = combinedPhone.isEmpty
+                    ? newBuyer.phone
+                    : '$combinedPhone, ${newBuyer.phone}';
               }
 
               // Merge notes
               String combinedNotes = existing.notes;
-              if (newBuyer.notes.isNotEmpty && !combinedNotes.contains(newBuyer.notes)) {
-                combinedNotes = combinedNotes.isEmpty ? newBuyer.notes : '$combinedNotes | ${newBuyer.notes}';
+              if (newBuyer.notes.isNotEmpty &&
+                  !combinedNotes.contains(newBuyer.notes)) {
+                combinedNotes = combinedNotes.isEmpty
+                    ? newBuyer.notes
+                    : '$combinedNotes | ${newBuyer.notes}';
               }
 
               final mergedBuyer = existing.copyWith(
                 email: combinedEmail,
-                website: existing.website.isEmpty ? newBuyer.website : existing.website,
+                website: existing.website.isEmpty
+                    ? newBuyer.website
+                    : existing.website,
                 phone: combinedPhone,
                 notes: combinedNotes,
               );
@@ -1063,17 +1446,28 @@ class _BuyerDialogState extends State<BuyerDialog> {
     );
   }
 
-  Widget _buildLabeledField({required String label, String? subtext, required Widget child}) {
+  Widget _buildLabeledField({
+    required String label,
+    String? subtext,
+    required Widget child,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Color(0xFF334155), fontWeight: FontWeight.bold, fontSize: 13),
+          style: const TextStyle(
+            color: Color(0xFF334155),
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
         ),
         if (subtext != null) ...[
           const SizedBox(height: 2),
-          Text(subtext, style: TextStyle(color: Colors.grey.shade500, fontSize: 11)),
+          Text(
+            subtext,
+            style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+          ),
         ],
         const SizedBox(height: 6),
         child,
@@ -1107,11 +1501,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
     if (isMobile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          child1,
-          const SizedBox(height: 16),
-          child2,
-        ],
+        children: [child1, const SizedBox(height: 16), child2],
       );
     }
     return Row(
@@ -1143,7 +1533,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
                   color: const Color(0xFF0A66C2).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Icon(Icons.people_alt_rounded, color: Color(0xFF0A66C2), size: 20),
+                child: const Icon(
+                  Icons.people_alt_rounded,
+                  color: Color(0xFF0A66C2),
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1163,14 +1557,21 @@ class _BuyerDialogState extends State<BuyerDialog> {
                         if (_contactEntries.isNotEmpty) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF0A66C2),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               '${_contactEntries.length}',
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -1179,7 +1580,10 @@ class _BuyerDialogState extends State<BuyerDialog> {
                     const SizedBox(height: 2),
                     Text(
                       'Store multiple people (Procurement, Purchasing, Sourcing, R&D) under this single company.',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -1188,12 +1592,20 @@ class _BuyerDialogState extends State<BuyerDialog> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF0A66C2),
                   side: const BorderSide(color: Color(0xFF0A66C2)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: () => _addContactEntry(),
                 icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('+ Add Person', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  '+ Add Person',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
@@ -1209,12 +1621,19 @@ class _BuyerDialogState extends State<BuyerDialog> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline_rounded, size: 16, color: Colors.blueGrey.shade400),
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: Colors.blueGrey.shade400,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'No specific contacts added yet. Click "+ Add Person" to add individual Procurement, Purchasing, or R&D leads with their direct LinkedIn URLs.',
-                      style: TextStyle(fontSize: 12, color: Colors.blueGrey.shade600),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.blueGrey.shade600,
+                      ),
                     ),
                   ),
                 ],
@@ -1244,33 +1663,62 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                 backgroundColor: const Color(0xFFE2E8F0),
                                 child: Text(
                                   '${index + 1}',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF334155),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: TextFormField(
                                   controller: entry.nameCtrl,
-                                  style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
-                                  decoration: _inputDecoration('Contact Full Name').copyWith(
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF0F172A),
                                   ),
+                                  decoration:
+                                      _inputDecoration(
+                                        'Contact Full Name',
+                                      ).copyWith(
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                      ),
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.redAccent,
+                                  size: 20,
+                                ),
                                 onPressed: () => _removeContactEntry(index),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           DropdownButtonFormField<String>(
-                            key: ValueKey('role_mobile_${entry.id}_${entry.role}'),
-                            initialValue: BuyerContact.standardRoles.contains(entry.role) ? entry.role : BuyerContact.standardRoles.first,
+                            key: ValueKey(
+                              'role_mobile_${entry.id}_${entry.role}',
+                            ),
+                            initialValue:
+                                BuyerContact.standardRoles.contains(entry.role)
+                                ? entry.role
+                                : BuyerContact.standardRoles.first,
                             dropdownColor: Colors.white,
-                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 13,
+                            ),
                             decoration: _inputDecoration('Role').copyWith(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
                             ),
                             items: BuyerContact.standardRoles.map((r) {
                               return DropdownMenuItem(value: r, child: Text(r));
@@ -1282,20 +1730,44 @@ class _BuyerDialogState extends State<BuyerDialog> {
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: entry.linkedInCtrl,
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
-                            decoration: _inputDecoration('LinkedIn Profile URL').copyWith(
-                              prefixIcon: const Icon(Icons.link_rounded, size: 16, color: Color(0xFF0A66C2)),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF0F172A),
                             ),
+                            decoration: _inputDecoration('LinkedIn Profile URL')
+                                .copyWith(
+                                  prefixIcon: const Icon(
+                                    Icons.link_rounded,
+                                    size: 16,
+                                    color: Color(0xFF0A66C2),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
                             controller: entry.emailCtrl,
-                            style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
-                            decoration: _inputDecoration('Direct Email (optional)').copyWith(
-                              prefixIcon: const Icon(Icons.alternate_email_rounded, size: 16, color: Color(0xFF64748B)),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF0F172A),
                             ),
+                            decoration:
+                                _inputDecoration(
+                                  'Direct Email (optional)',
+                                ).copyWith(
+                                  prefixIcon: const Icon(
+                                    Icons.alternate_email_rounded,
+                                    size: 16,
+                                    color: Color(0xFF64748B),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
                           ),
                         ],
                       )
@@ -1308,7 +1780,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                 backgroundColor: const Color(0xFFE2E8F0),
                                 child: Text(
                                   '${index + 1}',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF334155),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1316,34 +1792,69 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                 flex: 3,
                                 child: TextFormField(
                                   controller: entry.nameCtrl,
-                                  style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
-                                  decoration: _inputDecoration('Contact Full Name (e.g. David Clark)').copyWith(
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF0F172A),
                                   ),
+                                  decoration:
+                                      _inputDecoration(
+                                        'Contact Full Name (e.g. David Clark)',
+                                      ).copyWith(
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                      ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 flex: 2,
                                 child: DropdownButtonFormField<String>(
-                                  key: ValueKey('role_desktop_${entry.id}_${entry.role}'),
-                                  initialValue: BuyerContact.standardRoles.contains(entry.role) ? entry.role : BuyerContact.standardRoles.first,
+                                  key: ValueKey(
+                                    'role_desktop_${entry.id}_${entry.role}',
+                                  ),
+                                  initialValue:
+                                      BuyerContact.standardRoles.contains(
+                                        entry.role,
+                                      )
+                                      ? entry.role
+                                      : BuyerContact.standardRoles.first,
                                   dropdownColor: Colors.white,
-                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 12),
+                                  style: const TextStyle(
+                                    color: Color(0xFF0F172A),
+                                    fontSize: 12,
+                                  ),
                                   decoration: _inputDecoration('').copyWith(
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                   ),
                                   items: BuyerContact.standardRoles.map((r) {
-                                    return DropdownMenuItem(value: r, child: Text(r, style: const TextStyle(fontSize: 12)));
+                                    return DropdownMenuItem(
+                                      value: r,
+                                      child: Text(
+                                        r,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    );
                                   }).toList(),
                                   onChanged: (val) {
-                                    if (val != null) setState(() => entry.role = val);
+                                    if (val != null) {
+                                      setState(() => entry.role = val);
+                                    }
                                   },
                                 ),
                               ),
                               const SizedBox(width: 6),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.redAccent,
+                                  size: 20,
+                                ),
                                 tooltip: 'Remove contact',
                                 onPressed: () => _removeContactEntry(index),
                               ),
@@ -1357,11 +1868,25 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                 flex: 3,
                                 child: TextFormField(
                                   controller: entry.linkedInCtrl,
-                                  style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
-                                  decoration: _inputDecoration('LinkedIn Profile URL (https://linkedin.com/in/...)').copyWith(
-                                    prefixIcon: const Icon(Icons.link_rounded, size: 16, color: Color(0xFF0A66C2)),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF0F172A),
                                   ),
+                                  decoration:
+                                      _inputDecoration(
+                                        'LinkedIn Profile URL (https://linkedin.com/in/...)',
+                                      ).copyWith(
+                                        prefixIcon: const Icon(
+                                          Icons.link_rounded,
+                                          size: 16,
+                                          color: Color(0xFF0A66C2),
+                                        ),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                      ),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -1369,11 +1894,25 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                 flex: 2,
                                 child: TextFormField(
                                   controller: entry.emailCtrl,
-                                  style: const TextStyle(fontSize: 12, color: Color(0xFF0F172A)),
-                                  decoration: _inputDecoration('Direct Email (optional)').copyWith(
-                                    prefixIcon: const Icon(Icons.alternate_email_rounded, size: 16, color: Color(0xFF64748B)),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF0F172A),
                                   ),
+                                  decoration:
+                                      _inputDecoration(
+                                        'Direct Email (optional)',
+                                      ).copyWith(
+                                        prefixIcon: const Icon(
+                                          Icons.alternate_email_rounded,
+                                          size: 16,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 8,
+                                            ),
+                                      ),
                                 ),
                               ),
                             ],

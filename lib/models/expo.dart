@@ -63,8 +63,19 @@ class ExpoContact {
       phoneNumbers: json['phoneNumbers'] != null
           ? List<String>.from(
               json['phoneNumbers']
-                .map((x) => x.toString().trim().replaceFirst(RegExp(r"^'+"), '').trim())
-                .where((x) => x.isNotEmpty && !x.startsWith('#') && x.toLowerCase() != 'error')
+                  .map(
+                    (x) => x
+                        .toString()
+                        .trim()
+                        .replaceFirst(RegExp(r"^'+"), '')
+                        .trim(),
+                  )
+                  .where(
+                    (x) =>
+                        x.isNotEmpty &&
+                        !x.startsWith('#') &&
+                        x.toLowerCase() != 'error',
+                  ),
             )
           : [],
       companyWebsite: json['companyWebsite']?.toString() ?? '',
@@ -77,7 +88,6 @@ class ExpoContact {
     );
   }
 }
-
 
 class ExpoItem {
   final String id;
@@ -141,7 +151,8 @@ class ExpoItem {
       contacts: json['contacts'] != null
           ? List<ExpoContact>.from(
               (json['contacts'] as List).map(
-                (c) => ExpoContact.fromJson(Map<String, dynamic>.from(c as Map)),
+                (c) =>
+                    ExpoContact.fromJson(Map<String, dynamic>.from(c as Map)),
               ),
             )
           : [],

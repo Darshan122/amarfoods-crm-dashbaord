@@ -28,10 +28,7 @@ class _BulkActionBarState extends State<BulkActionBar> {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF96387D),
-            Color(0xFF7A2B64),
-          ],
+          colors: [Color(0xFF96387D), Color(0xFF7A2B64)],
         ),
         borderRadius: BorderRadius.circular(14),
         boxShadow: [

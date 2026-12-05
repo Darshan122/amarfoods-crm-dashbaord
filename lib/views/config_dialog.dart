@@ -36,7 +36,10 @@ class _ConfigDialogState extends State<ConfigDialog> {
           SizedBox(width: 10),
           Text(
             'Google Sheets Connection',
-            style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Color(0xFF0F172A),
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),
@@ -77,11 +80,17 @@ class _ConfigDialogState extends State<ConfigDialog> {
               decoration: BoxDecoration(
                 color: const Color(0xFFF0FDF4),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF009647).withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: const Color(0xFF009647).withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: const [
-                  Icon(Icons.check_circle_outline, color: Color(0xFF009647), size: 18),
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: Color(0xFF009647),
+                    size: 18,
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -104,13 +113,18 @@ class _ConfigDialogState extends State<ConfigDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF009647),
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
           onPressed: () {
             widget.onSaveUrl(_urlCtrl.text.trim());
             Navigator.pop(context);
           },
-          child: const Text('Save & Connect', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Save & Connect',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );

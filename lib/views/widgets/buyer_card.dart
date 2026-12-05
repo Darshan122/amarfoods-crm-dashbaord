@@ -21,7 +21,10 @@ class BuyerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDue = buyer.isDueToday() && buyer.status != 'Converted' && buyer.status != 'Not Interested';
+    final bool isDue =
+        buyer.isDueToday() &&
+        buyer.status != 'Converted' &&
+        buyer.status != 'Not Interested';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -57,7 +60,9 @@ class BuyerCard extends StatelessWidget {
                 child: Checkbox(
                   value: isSelected,
                   activeColor: const Color(0xFF96387D),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                   onChanged: (_) => onSelect(),
                 ),
               ),
@@ -114,18 +119,34 @@ class BuyerCard extends StatelessWidget {
                 onTap: onAdvanceFollowup,
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF009647).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFF009647).withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: const Color(0xFF009647).withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: const [
-                      Icon(Icons.send_rounded, color: Color(0xFF009647), size: 12),
+                      Icon(
+                        Icons.send_rounded,
+                        color: Color(0xFF009647),
+                        size: 12,
+                      ),
                       SizedBox(width: 4),
-                      Text('+7 Days', style: TextStyle(color: Color(0xFF009647), fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text(
+                        '+7 Days',
+                        style: TextStyle(
+                          color: Color(0xFF009647),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -135,14 +156,22 @@ class BuyerCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 tooltip: 'Edit',
-                icon: const Icon(Icons.edit_outlined, color: Color(0xFF64748B), size: 16),
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  color: Color(0xFF64748B),
+                  size: 16,
+                ),
                 onPressed: onEdit,
               ),
               IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                 tooltip: 'Delete',
-                icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 16),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.redAccent,
+                  size: 16,
+                ),
                 onPressed: onDelete,
               ),
             ],
@@ -176,7 +205,11 @@ class BuyerCard extends StatelessWidget {
       ),
       child: Text(
         status,
-        style: TextStyle(color: text, fontWeight: FontWeight.bold, fontSize: 10),
+        style: TextStyle(
+          color: text,
+          fontWeight: FontWeight.bold,
+          fontSize: 10,
+        ),
       ),
     );
   }

@@ -1,7 +1,8 @@
 class EmailTemplate {
   final String id;
   final String name;
-  final String type; // 'first_email', 'followup_1', 'followup_2', 'followup_3', 'custom', 'linkedin_connect', 'linkedin_welcome', 'linkedin_followup_1', 'linkedin_followup_2', 'linkedin_followup_3'
+  final String
+  type; // 'first_email', 'followup_1', 'followup_2', 'followup_3', 'custom', 'linkedin_connect', 'linkedin_welcome', 'linkedin_followup_1', 'linkedin_followup_2', 'linkedin_followup_3'
   final String channel; // 'email' | 'linkedin'
   final String subject;
   final String body;
@@ -54,7 +55,10 @@ class EmailTemplate {
   factory EmailTemplate.fromJson(Map<String, dynamic> json) {
     final tType = json['type']?.toString() ?? 'custom';
     final tId = json['id']?.toString() ?? '';
-    final defaultChannel = (tType.startsWith('linkedin') || tId.contains('linkedin')) ? 'linkedin' : 'email';
+    final defaultChannel =
+        (tType.startsWith('linkedin') || tId.contains('linkedin'))
+        ? 'linkedin'
+        : 'email';
 
     return EmailTemplate(
       id: tId,

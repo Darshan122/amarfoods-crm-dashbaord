@@ -164,6 +164,14 @@ void main() {
         final cleared = await p.resetQualifiedLeads();
         expect(cleared, 1);
         expect(p.metrics.qualifiedLeads, 0);
+
+        // Firestore doc.id preservation when ID is missing in document payload
+        final preserved = Buyer.fromJson(
+          {'Company Name': 'Custom Doc Corp'},
+          1,
+          'CUSTOM-DOC-99',
+        );
+        expect(preserved.id, 'CUSTOM-DOC-99');
       },
     );
 
@@ -172,6 +180,22 @@ void main() {
       (WidgetTester tester) async {
         final p = BuyerProvider(autoLoad: false);
         addTearDown(p.dispose);
+        await p.saveBuyer(
+          Buyer(
+            id: 'AF-00001',
+            srNo: 1,
+            company: 'Overdue Test Co',
+            email: 'over@test.com',
+            connectionDate: '2026-11-01',
+            firstEmailDate: '2026-11-02',
+            nextDueDate: '2026-11-09',
+            lastEmailDate: '2026-11-02',
+            followupCount: 1,
+            status: 'First Email Sent',
+            notes: '',
+            marketType: 'International',
+          ),
+        );
 
         // Desktop layout
         tester.view.physicalSize = const Size(1440, 900);
@@ -181,6 +205,7 @@ void main() {
         await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
         await tester.pump();
         expect(find.text('Executive Summary'), findsOneWidget);
+        expect(find.text('Set to 0'), findsOneWidget);
         expect(find.text('International Sales (Export)'), findsOneWidget);
         expect(find.text('Domestic Sales (India)'), findsOneWidget);
         expect(find.text('Tasks & Planner'), findsOneWidget);

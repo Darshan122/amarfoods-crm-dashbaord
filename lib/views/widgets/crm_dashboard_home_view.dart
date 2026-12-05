@@ -106,10 +106,20 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
               _KpiTileData(
                 label: 'OVERDUE FOLLOW-UPS',
                 value: '${m.overdueFollowups}',
-                subtitle: 'Immediate action needed',
+                subtitle: m.overdueFollowups == 0
+                    ? 'All caught up'
+                    : 'Immediate action needed',
                 icon: Icons.warning_amber_rounded,
                 color: CrmColors.dangerRed,
                 onTap: () => p.openFollowups(filterTab: 'overdue'),
+                actionLabel: m.overdueFollowups > 0 ? 'Set to 0' : null,
+                actionOnTap: m.overdueFollowups > 0
+                    ? () => _confirmRescheduleOverdue(
+                        context,
+                        p,
+                        m.overdueFollowups,
+                      )
+                    : null,
               ),
               _KpiTileData(
                 label: 'ACTIVE RFQS',
@@ -1269,6 +1279,8 @@ class _KpiTileData {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+  final String? actionLabel;
+  final VoidCallback? actionOnTap;
 
   const _KpiTileData({
     required this.label,
@@ -1277,6 +1289,8 @@ class _KpiTileData {
     required this.icon,
     required this.color,
     required this.onTap,
+    this.actionLabel,
+    this.actionOnTap,
   });
 }
 
@@ -1326,15 +1340,48 @@ class _KpiTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              data.value,
-              style: const TextStyle(
-                color: CrmColors.textPrimary,
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    data.value,
+                    style: const TextStyle(
+                      color: CrmColors.textPrimary,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (data.actionLabel != null && data.actionOnTap != null)
+                  InkWell(
+                    onTap: data.actionOnTap,
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: data.color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: data.color.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Text(
+                        data.actionLabel!,
+                        style: TextStyle(
+                          color: data.color,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 2),
             Text(

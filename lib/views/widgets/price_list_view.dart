@@ -28,10 +28,13 @@ class _PriceListViewState extends State<PriceListView> {
     final decreasedCount = prices.where((x) => x.changeAmount < 0).length;
     final stableCount = prices.where((x) => x.changeAmount == 0).length;
     final avgPrice = prices.isNotEmpty
-        ? (prices.map((x) => x.currentPrice).reduce((a, b) => a + b) / prices.length).toStringAsFixed(0)
+        ? (prices.map((x) => x.currentPrice).reduce((a, b) => a + b) /
+                  prices.length)
+              .toStringAsFixed(0)
         : '0';
 
-    final activeWeekLabel = prices.isNotEmpty && prices.first.validity.isNotEmpty
+    final activeWeekLabel =
+        prices.isNotEmpty && prices.first.validity.isNotEmpty
         ? prices.first.validity
         : 'Week ${DateTime.now().toLocal().toString().split(' ')[0]}';
 
@@ -71,7 +74,11 @@ class _PriceListViewState extends State<PriceListView> {
                         color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.currency_rupee_rounded, color: Colors.white, size: 28),
+                      child: const Icon(
+                        Icons.currency_rupee_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -93,7 +100,10 @@ class _PriceListViewState extends State<PriceListView> {
                                 ),
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFCCFBF1),
                                   borderRadius: BorderRadius.circular(20),
@@ -101,10 +111,16 @@ class _PriceListViewState extends State<PriceListView> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.verified_rounded, size: 13, color: Color(0xFF0F766E)),
+                                    const Icon(
+                                      Icons.verified_rounded,
+                                      size: 13,
+                                      color: Color(0xFF0F766E),
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      activeWeekLabel.isNotEmpty ? activeWeekLabel : 'Daily Spot Rate',
+                                      activeWeekLabel.isNotEmpty
+                                          ? activeWeekLabel
+                                          : 'Daily Spot Rate',
                                       style: const TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -115,7 +131,10 @@ class _PriceListViewState extends State<PriceListView> {
                                 ),
                               ),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFEF3C7),
                                   borderRadius: BorderRadius.circular(20),
@@ -123,7 +142,11 @@ class _PriceListViewState extends State<PriceListView> {
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.currency_rupee_rounded, size: 12, color: Color(0xFF92400E)),
+                                    Icon(
+                                      Icons.currency_rupee_rounded,
+                                      size: 12,
+                                      color: Color(0xFF92400E),
+                                    ),
                                     SizedBox(width: 3),
                                     Text(
                                       'Ex-Factory Rate',
@@ -141,7 +164,10 @@ class _PriceListViewState extends State<PriceListView> {
                           const SizedBox(height: 6),
                           const Text(
                             'Weekly Ex-Factory (Mahuva) price tracking in Indian Rupees (₹ / kg) with real-time Cloud history sync and 1-click PDF quotations.',
-                            style: TextStyle(color: Color(0xFFCCFBF1), fontSize: 13),
+                            style: TextStyle(
+                              color: Color(0xFFCCFBF1),
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
@@ -165,18 +191,30 @@ class _PriceListViewState extends State<PriceListView> {
                         } catch (e) {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Error generating PDF: $e')),
+                              SnackBar(
+                                content: Text('Error generating PDF: $e'),
+                              ),
                             );
                           }
                         }
                       },
                       icon: const Icon(Icons.picture_as_pdf_rounded, size: 16),
-                      label: const Text('Download PDF Price List', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Download PDF Price List',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFDE047), // Vibrant Gold
+                        backgroundColor: const Color(
+                          0xFFFDE047,
+                        ), // Vibrant Gold
                         foregroundColor: const Color(0xFF0F172A),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         elevation: 0,
                       ),
                     ),
@@ -189,36 +227,72 @@ class _PriceListViewState extends State<PriceListView> {
                         );
                       },
                       icon: const Icon(Icons.menu_book_rounded, size: 16),
-                      label: const Text('47 HSN Catalog', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        '47 HSN Catalog',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFFFDE047), width: 1.2),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        side: const BorderSide(
+                          color: Color(0xFFFDE047),
+                          width: 1.2,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                     // Update Weekly Prices Button
                     OutlinedButton.icon(
-                      onPressed: () => _showWeeklyUpdateDialog(context, p, prices, activeWeekLabel),
+                      onPressed: () => _showWeeklyUpdateDialog(
+                        context,
+                        p,
+                        prices,
+                        activeWeekLabel,
+                      ),
                       icon: const Icon(Icons.edit_calendar_rounded, size: 16),
-                      label: const Text('Update Weekly Prices', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Update Weekly Prices',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
                         side: const BorderSide(color: Colors.white, width: 1.2),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                     // Add Product Button
                     OutlinedButton.icon(
-                      onPressed: () => _showAddProductDialog(context, p, activeWeekLabel),
+                      onPressed: () =>
+                          _showAddProductDialog(context, p, activeWeekLabel),
                       icon: const Icon(Icons.add_rounded, size: 16),
-                      label: const Text('Add Product', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Add Product',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFFCCFBF1),
-                        side: const BorderSide(color: Color(0xFF5EEAD4), width: 1.2),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        side: const BorderSide(
+                          color: Color(0xFF5EEAD4),
+                          width: 1.2,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                     // Sync / Reset 24 Products Button
@@ -227,10 +301,15 @@ class _PriceListViewState extends State<PriceListView> {
                         final confirm = await showDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             title: const Row(
                               children: [
-                                Icon(Icons.currency_rupee_rounded, color: Color(0xFF0F766E)),
+                                Icon(
+                                  Icons.currency_rupee_rounded,
+                                  color: Color(0xFF0F766E),
+                                ),
                                 SizedBox(width: 8),
                                 Text('Sync 24 Products (₹ / kg)'),
                               ],
@@ -239,9 +318,15 @@ class _PriceListViewState extends State<PriceListView> {
                               'This will load all 24 official products with Sorted (Export Quality) & Unsorted (Commercial) Flakes across White Onion, Red Onion, Pink Onion, and Garlic in Indian Rupees (₹ / kg) and sync them to your Cloud database.\n\nDo you want to proceed?',
                             ),
                             actions: [
-                              TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(false),
+                                child: const Text('Cancel'),
+                              ),
                               ElevatedButton(
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E), foregroundColor: Colors.white),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF0F766E),
+                                  foregroundColor: Colors.white,
+                                ),
                                 onPressed: () => Navigator.of(ctx).pop(true),
                                 child: const Text('Sync Now'),
                               ),
@@ -253,28 +338,52 @@ class _PriceListViewState extends State<PriceListView> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('✅ Successfully loaded all 24 products in ₹ / kg!'),
+                                content: Text(
+                                  '✅ Successfully loaded all 24 products in ₹ / kg!',
+                                ),
                                 backgroundColor: Color(0xFF15803D),
                               ),
                             );
                           }
                         }
                       },
-                      icon: const Icon(Icons.currency_rupee_rounded, size: 15, color: Color(0xFFCCFBF1)),
-                      label: const Text('Sync 24 Items (₹)', style: TextStyle(color: Color(0xFFCCFBF1), fontWeight: FontWeight.bold, fontSize: 12)),
+                      icon: const Icon(
+                        Icons.currency_rupee_rounded,
+                        size: 15,
+                        color: Color(0xFFCCFBF1),
+                      ),
+                      label: const Text(
+                        'Sync 24 Items (₹)',
+                        style: TextStyle(
+                          color: Color(0xFFCCFBF1),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                       style: TextButton.styleFrom(
                         backgroundColor: Colors.white.withValues(alpha: 0.12),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                     // Refresh Button
                     IconButton(
                       tooltip: 'Refresh Prices',
-                      icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                       style: IconButton.styleFrom(
                         backgroundColor: Colors.white.withValues(alpha: 0.1),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.all(10),
                       ),
                       onPressed: () => p.loadPrices(forceRefresh: true),
@@ -330,7 +439,11 @@ class _PriceListViewState extends State<PriceListView> {
                     color: const Color(0xFFFDE68A),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.currency_rupee_rounded, color: Color(0xFFB45309), size: 20),
+                  child: const Icon(
+                    Icons.currency_rupee_rounded,
+                    color: Color(0xFFB45309),
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -340,11 +453,19 @@ class _PriceListViewState extends State<PriceListView> {
                       children: [
                         TextSpan(
                           text: 'NOTE: ',
-                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5, color: Color(0xFF78350F)),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13.5,
+                            color: Color(0xFF78350F),
+                          ),
                         ),
                         TextSpan(
-                          text: 'Due to daily raw material market fluctuations, all prices are quoted on a daily spot basis (Ex-Factory Mahuva in ₹ / kg) and are subject to final reconfirmation at the time of order booking. Customized packaging is available as per buyer requirement.',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                          text:
+                              'Due to daily raw material market fluctuations, all prices are quoted on a daily spot basis (Ex-Factory Mahuva in ₹ / kg) and are subject to final reconfirmation at the time of order booking. Customized packaging is available as per buyer requirement.',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF92400E),
+                          ),
                         ),
                       ],
                     ),
@@ -356,44 +477,75 @@ class _PriceListViewState extends State<PriceListView> {
           const SizedBox(height: 16),
 
           // ─── STATS CARDS ─────────────────────────────────────────────────
-          Row(
-            children: [
-              _buildStatCard(
-                icon: Icons.inventory_2_outlined,
-                iconColor: const Color(0xFF0F766E),
-                bgColor: const Color(0xFFF0FDFA),
-                title: 'TOTAL PRODUCTS',
-                value: '${prices.length}',
-                subtitle: 'Ex-Factory catalog',
-              ),
-              const SizedBox(width: 14),
-              _buildStatCard(
-                icon: Icons.currency_rupee_rounded,
-                iconColor: const Color(0xFF2563EB),
-                bgColor: const Color(0xFFEFF6FF),
-                title: 'AVERAGE FACTORY RATE',
-                value: '₹$avgPrice',
-                subtitle: '₹ / kg Ex-Factory Mahuva',
-              ),
-              const SizedBox(width: 14),
-              _buildStatCard(
-                icon: Icons.trending_up_rounded,
-                iconColor: const Color(0xFF16A34A),
-                bgColor: const Color(0xFFF0FDF4),
-                title: 'PRICE MOVEMENTS',
-                value: '$increasedCount ↑  $decreasedCount ↓',
-                subtitle: '$stableCount products stable',
-              ),
-              const SizedBox(width: 14),
-              _buildStatCard(
-                icon: Icons.history_edu_rounded,
-                iconColor: const Color(0xFF8B2C69),
-                bgColor: const Color(0xFFFDF4FF),
-                title: 'HISTORY ARCHIVE',
-                value: '${history.length}',
-                subtitle: 'Weekly price logs saved',
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final statCards = [
+                _buildStatCard(
+                  icon: Icons.inventory_2_outlined,
+                  iconColor: const Color(0xFF0F766E),
+                  bgColor: const Color(0xFFF0FDFA),
+                  title: 'TOTAL PRODUCTS',
+                  value: '${prices.length}',
+                  subtitle: 'Ex-Factory catalog',
+                ),
+                _buildStatCard(
+                  icon: Icons.currency_rupee_rounded,
+                  iconColor: const Color(0xFF2563EB),
+                  bgColor: const Color(0xFFEFF6FF),
+                  title: 'AVERAGE FACTORY RATE',
+                  value: '₹$avgPrice',
+                  subtitle: '₹ / kg Ex-Factory Mahuva',
+                ),
+                _buildStatCard(
+                  icon: Icons.trending_up_rounded,
+                  iconColor: const Color(0xFF16A34A),
+                  bgColor: const Color(0xFFF0FDF4),
+                  title: 'PRICE MOVEMENTS',
+                  value: '$increasedCount ↑  $decreasedCount ↓',
+                  subtitle: '$stableCount products stable',
+                ),
+                _buildStatCard(
+                  icon: Icons.history_edu_rounded,
+                  iconColor: const Color(0xFF8B2C69),
+                  bgColor: const Color(0xFFFDF4FF),
+                  title: 'HISTORY ARCHIVE',
+                  value: '${history.length}',
+                  subtitle: 'Weekly price logs saved',
+                ),
+              ];
+              if (constraints.maxWidth >= 900) {
+                return Row(
+                  children: [
+                    statCards[0],
+                    const SizedBox(width: 14),
+                    statCards[1],
+                    const SizedBox(width: 14),
+                    statCards[2],
+                    const SizedBox(width: 14),
+                    statCards[3],
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      statCards[0],
+                      const SizedBox(width: 10),
+                      statCards[1],
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      statCards[2],
+                      const SizedBox(width: 10),
+                      statCards[3],
+                    ],
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
 
@@ -409,8 +561,9 @@ class _PriceListViewState extends State<PriceListView> {
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
                 padding: const EdgeInsets.all(4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
                   children: [
                     _buildToggleBtn(
                       title: 'Current Price List',
@@ -431,51 +584,112 @@ class _PriceListViewState extends State<PriceListView> {
                 ),
               );
 
+              final sourceBanner = Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: const Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'PRODUCT MASTER:',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF0F294A),
+                      ),
+                    ),
+                    Text(
+                      'Own-Manufactured: Dehydrated White/Red/Pink Onion, Dehydrated Garlic, Crispy Fried Onion',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0F294A),
+                      ),
+                    ),
+                    Text(
+                      'Sourced/Trader: Cumin, Coriander, Fennel, Turmeric, Sesame, Dry Ginger, Moringa, Kasuri Methi & Approved Products',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0F766E),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
               final categoryFilter = Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: [
-                  'All',
-                  'White Onion',
-                  'Red Onion',
-                  'Pink Onion',
-                  'Garlic',
-                ].map((cat) {
-                  final isSel = p.priceCategoryFilter.toLowerCase() == cat.toLowerCase();
-                  return ChoiceChip(
-                    label: Text(
-                      cat == 'All' ? 'All (${prices.length})' : cat,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
-                        color: isSel ? Colors.white : const Color(0xFF475569),
-                      ),
-                    ),
-                    selected: isSel,
-                    selectedColor: const Color(0xFF0F766E),
-                    backgroundColor: Colors.white,
-                    side: BorderSide(
-                      color: isSel ? const Color(0xFF0F766E) : const Color(0xFFCBD5E1),
-                    ),
-                    onSelected: (_) => p.setPriceCategoryFilter(cat),
-                  );
-                }).toList(),
+                children:
+                    [
+                      'All',
+                      'White Onion',
+                      'Red Onion',
+                      'Pink Onion',
+                      'Garlic',
+                    ].map((cat) {
+                      final isSel =
+                          p.priceCategoryFilter.toLowerCase() ==
+                          cat.toLowerCase();
+                      return ChoiceChip(
+                        label: Text(
+                          cat == 'All' ? 'All (${prices.length})' : cat,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: isSel
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                            color: isSel
+                                ? Colors.white
+                                : const Color(0xFF475569),
+                          ),
+                        ),
+                        selected: isSel,
+                        selectedColor: const Color(0xFF0F766E),
+                        backgroundColor: Colors.white,
+                        side: BorderSide(
+                          color: isSel
+                              ? const Color(0xFF0F766E)
+                              : const Color(0xFFCBD5E1),
+                        ),
+                        onSelected: (_) => p.setPriceCategoryFilter(cat),
+                      );
+                    }).toList(),
               );
 
               if (isWide) {
-                return Row(
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    viewToggle,
-                    if (!_showHistoryView) ...[
-                      const Spacer(),
-                      categoryFilter,
-                    ],
+                    sourceBanner,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        viewToggle,
+                        if (!_showHistoryView) ...[
+                          const Spacer(),
+                          categoryFilter,
+                        ],
+                      ],
+                    ),
                   ],
                 );
               } else {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    sourceBanner,
+                    const SizedBox(height: 12),
                     viewToggle,
                     if (!_showHistoryView) ...[
                       const SizedBox(height: 12),
@@ -538,16 +752,27 @@ class _PriceListViewState extends State<PriceListView> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF64748B),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A),
+                    ),
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: Color(0xFF94A3B8),
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -589,15 +814,22 @@ class _PriceListViewState extends State<PriceListView> {
             Icon(
               icon,
               size: 16,
-              color: isActive ? const Color(0xFF0F766E) : const Color(0xFF64748B),
+              color: isActive
+                  ? const Color(0xFF0F766E)
+                  : const Color(0xFF64748B),
             ),
             const SizedBox(width: 6),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                color: isActive ? const Color(0xFF0F766E) : const Color(0xFF64748B),
+            Flexible(
+              child: Text(
+                title,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                  color: isActive
+                      ? const Color(0xFF0F766E)
+                      : const Color(0xFF64748B),
+                ),
               ),
             ),
           ],
@@ -654,13 +886,35 @@ class _PriceListViewState extends State<PriceListView> {
             child: const Row(
               children: [
                 SizedBox(width: 36, child: Text('SR', style: _headerStyle)),
-                Expanded(flex: 3, child: Text('PRODUCT NAME & SPEC', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('PACKAGING', style: _headerStyle)),
+                Expanded(
+                  flex: 3,
+                  child: Text('PRODUCT NAME & SPEC', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text('PACKAGING', style: _headerStyle),
+                ),
                 Expanded(flex: 1, child: Text('MOQ', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('EX-FACTORY RATE (₹/KG)', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('PREV WEEK', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('WEEKLY CHANGE', style: _headerStyle)),
-                SizedBox(width: 90, child: Text('ACTION', textAlign: TextAlign.right, style: _headerStyle)),
+                Expanded(
+                  flex: 2,
+                  child: Text('EX-FACTORY RATE (₹/KG)', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text('PREV WEEK', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text('WEEKLY CHANGE', style: _headerStyle),
+                ),
+                SizedBox(
+                  width: 90,
+                  child: Text(
+                    'ACTION',
+                    textAlign: TextAlign.right,
+                    style: _headerStyle,
+                  ),
+                ),
               ],
             ),
           ),
@@ -669,15 +923,21 @@ class _PriceListViewState extends State<PriceListView> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: prices.length,
-            separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            separatorBuilder: (context, index) =>
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
             itemBuilder: (context, index) {
               final item = prices[index];
               final isIncreased = item.changeAmount > 0;
               final isDecreased = item.changeAmount < 0;
-              final sym = item.currencySymbol.isNotEmpty ? item.currencySymbol : '₹';
+              final sym = item.currencySymbol.isNotEmpty
+                  ? item.currencySymbol
+                  : '₹';
 
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 13,
+                ),
                 color: index.isEven ? Colors.white : const Color(0xFFFCFDFD),
                 child: Row(
                   children: [
@@ -686,7 +946,11 @@ class _PriceListViewState extends State<PriceListView> {
                       width: 36,
                       child: Text(
                         '${index + 1}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF94A3B8),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     // Product & Category
@@ -707,9 +971,14 @@ class _PriceListViewState extends State<PriceListView> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: _getCategoryColor(item.category).withValues(alpha: 0.1),
+                                  color: _getCategoryColor(
+                                    item.category,
+                                  ).withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
@@ -725,7 +994,10 @@ class _PriceListViewState extends State<PriceListView> {
                                 const SizedBox(width: 6),
                                 Text(
                                   item.grade,
-                                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF64748B),
+                                  ),
                                 ),
                               ],
                             ],
@@ -737,8 +1009,13 @@ class _PriceListViewState extends State<PriceListView> {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        item.packing.isNotEmpty ? item.packing : '14/20/25 kg Bag',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF334155)),
+                        item.packing.isNotEmpty
+                            ? item.packing
+                            : '14/20/25 kg Bag',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF334155),
+                        ),
                       ),
                     ),
                     // MOQ
@@ -746,7 +1023,10 @@ class _PriceListViewState extends State<PriceListView> {
                       flex: 1,
                       child: Text(
                         item.moq.isNotEmpty ? item.moq : '1 FCL',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
                     ),
                     // Current Price
@@ -756,7 +1036,9 @@ class _PriceListViewState extends State<PriceListView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            item.currentPrice > 0 ? '$sym${item.currentPrice.toStringAsFixed(0)}' : 'On Request',
+                            item.currentPrice > 0
+                                ? '$sym${item.currentPrice.toStringAsFixed(0)}'
+                                : 'On Request',
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
@@ -765,7 +1047,10 @@ class _PriceListViewState extends State<PriceListView> {
                           ),
                           Text(
                             item.currency,
-                            style: const TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8)),
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              color: Color(0xFF94A3B8),
+                            ),
                           ),
                         ],
                       ),
@@ -774,24 +1059,36 @@ class _PriceListViewState extends State<PriceListView> {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        item.prevPrice > 0 ? '$sym${item.prevPrice.toStringAsFixed(0)}' : '-',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        item.prevPrice > 0
+                            ? '$sym${item.prevPrice.toStringAsFixed(0)}'
+                            : '-',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
                       ),
                     ),
                     // Weekly Change Trend Badge
                     Expanded(
                       flex: 2,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: isIncreased
                               ? const Color(0xFFF0FDF4)
-                              : (isDecreased ? const Color(0xFFFEF2F2) : const Color(0xFFF1F5F9)),
+                              : (isDecreased
+                                    ? const Color(0xFFFEF2F2)
+                                    : const Color(0xFFF1F5F9)),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isIncreased
                                 ? const Color(0xFFBBF7D0)
-                                : (isDecreased ? const Color(0xFFFECACA) : const Color(0xFFE2E8F0)),
+                                : (isDecreased
+                                      ? const Color(0xFFFECACA)
+                                      : const Color(0xFFE2E8F0)),
                           ),
                         ),
                         child: Row(
@@ -800,25 +1097,31 @@ class _PriceListViewState extends State<PriceListView> {
                             Icon(
                               isIncreased
                                   ? Icons.arrow_upward_rounded
-                                  : (isDecreased ? Icons.arrow_downward_rounded : Icons.remove_rounded),
+                                  : (isDecreased
+                                        ? Icons.arrow_downward_rounded
+                                        : Icons.remove_rounded),
                               size: 13,
                               color: isIncreased
                                   ? const Color(0xFF16A34A)
-                                  : (isDecreased ? const Color(0xFFDC2626) : const Color(0xFF64748B)),
+                                  : (isDecreased
+                                        ? const Color(0xFFDC2626)
+                                        : const Color(0xFF64748B)),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               isIncreased
                                   ? '+$sym${item.changeAmount.toStringAsFixed(0)} (${item.changePercent})'
                                   : (isDecreased
-                                      ? '-$sym${item.changeAmount.abs().toStringAsFixed(0)} (${item.changePercent})'
-                                      : 'Stable'),
+                                        ? '-$sym${item.changeAmount.abs().toStringAsFixed(0)} (${item.changePercent})'
+                                        : 'Stable'),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: isIncreased
                                     ? const Color(0xFF16A34A)
-                                    : (isDecreased ? const Color(0xFFDC2626) : const Color(0xFF64748B)),
+                                    : (isDecreased
+                                          ? const Color(0xFFDC2626)
+                                          : const Color(0xFF64748B)),
                               ),
                             ),
                           ],
@@ -833,18 +1136,32 @@ class _PriceListViewState extends State<PriceListView> {
                         children: [
                           IconButton(
                             tooltip: 'Edit Product',
-                            icon: const Icon(Icons.edit_outlined, size: 16, color: Color(0xFF0F766E)),
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              size: 16,
+                              color: Color(0xFF0F766E),
+                            ),
                             padding: const EdgeInsets.all(6),
                             constraints: const BoxConstraints(),
-                            onPressed: () => _showSingleEditDialog(context, p, item, weekLabel),
+                            onPressed: () => _showSingleEditDialog(
+                              context,
+                              p,
+                              item,
+                              weekLabel,
+                            ),
                           ),
                           const SizedBox(width: 4),
                           IconButton(
                             tooltip: 'Delete Product',
-                            icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Color(0xFFEF4444)),
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
+                              color: Color(0xFFEF4444),
+                            ),
                             padding: const EdgeInsets.all(6),
                             constraints: const BoxConstraints(),
-                            onPressed: () => _confirmDeleteProduct(context, p, item),
+                            onPressed: () =>
+                                _confirmDeleteProduct(context, p, item),
                           ),
                         ],
                       ),
@@ -880,7 +1197,10 @@ class _PriceListViewState extends State<PriceListView> {
             SizedBox(height: 12),
             Text(
               'No price history records found yet.',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF334155)),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF334155),
+              ),
             ),
             SizedBox(height: 4),
             Text(
@@ -894,7 +1214,13 @@ class _PriceListViewState extends State<PriceListView> {
 
     final filteredHistory = _selectedHistoryProductFilter == 'All'
         ? history
-        : history.where((h) => h.name.toLowerCase().contains(_selectedHistoryProductFilter.toLowerCase())).toList();
+        : history
+              .where(
+                (h) => h.name.toLowerCase().contains(
+                  _selectedHistoryProductFilter.toLowerCase(),
+                ),
+              )
+              .toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -910,14 +1236,25 @@ class _PriceListViewState extends State<PriceListView> {
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-                const Icon(Icons.show_chart_rounded, color: Color(0xFF0F766E), size: 20),
+                const Icon(
+                  Icons.show_chart_rounded,
+                  color: Color(0xFF0F766E),
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 const Text(
                   'Historical Weekly Price Snapshots',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
                 const Spacer(),
-                const Text('Filter by Product: ', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                const Text(
+                  'Filter by Product: ',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -929,11 +1266,21 @@ class _PriceListViewState extends State<PriceListView> {
                     child: DropdownButton<String>(
                       value: _selectedHistoryProductFilter,
                       items: [
-                        const DropdownMenuItem(value: 'All', child: Text('All Products')),
-                        ...prices.map((p) => DropdownMenuItem(value: p.name, child: Text(p.name))),
+                        const DropdownMenuItem(
+                          value: 'All',
+                          child: Text('All Products'),
+                        ),
+                        ...prices.map(
+                          (p) => DropdownMenuItem(
+                            value: p.name,
+                            child: Text(p.name),
+                          ),
+                        ),
                       ],
                       onChanged: (val) {
-                        if (val != null) setState(() => _selectedHistoryProductFilter = val);
+                        if (val != null) {
+                          setState(() => _selectedHistoryProductFilter = val);
+                        }
                       },
                     ),
                   ),
@@ -948,12 +1295,27 @@ class _PriceListViewState extends State<PriceListView> {
             color: const Color(0xFFF8FAFC),
             child: const Row(
               children: [
-                Expanded(flex: 2, child: Text('RECORDED DATE', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('WEEK LABEL', style: _headerStyle)),
-                Expanded(flex: 3, child: Text('PRODUCT & GRADE', style: _headerStyle)),
+                Expanded(
+                  flex: 2,
+                  child: Text('RECORDED DATE', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text('WEEK LABEL', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Text('PRODUCT & GRADE', style: _headerStyle),
+                ),
                 Expanded(flex: 2, child: Text('PACKING', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('PRICE RECORDED', style: _headerStyle)),
-                Expanded(flex: 2, child: Text('CHANGE DIFF', style: _headerStyle)),
+                Expanded(
+                  flex: 2,
+                  child: Text('PRICE RECORDED', style: _headerStyle),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Text('CHANGE DIFF', style: _headerStyle),
+                ),
               ],
             ),
           ),
@@ -961,34 +1323,84 @@ class _PriceListViewState extends State<PriceListView> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: filteredHistory.length,
-            separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            separatorBuilder: (context, index) =>
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
             itemBuilder: (context, index) {
               final h = filteredHistory[index];
               final isPos = h.changeAmount > 0;
               final isNeg = h.changeAmount < 0;
 
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
-                    Expanded(flex: 2, child: Text(h.recordedAt, style: const TextStyle(fontSize: 12, color: Color(0xFF475569)))),
-                    Expanded(flex: 2, child: Text(h.weekLabel, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F766E)))),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        h.recordedAt,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        h.weekLabel,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F766E),
+                        ),
+                      ),
+                    ),
                     Expanded(
                       flex: 3,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(h.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                          if (h.grade.isNotEmpty) Text(h.grade, style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+                          Text(
+                            h.name,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          if (h.grade.isNotEmpty)
+                            Text(
+                              h.grade,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                    Expanded(flex: 2, child: Text(h.packing, style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)))),
+                    Expanded(
+                      flex: 2,
+                      child: Text(
+                        h.packing,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
                     Expanded(
                       flex: 2,
                       child: Text(
                         '${h.currency.contains('₹') || h.currency.toUpperCase().contains('INR') ? '₹' : (h.currency.contains(r'$') || h.currency.toUpperCase().contains('USD') ? r'$' : '')}${h.price.toStringAsFixed(0)} ${h.currency}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
                     ),
                     Expanded(
@@ -996,11 +1408,17 @@ class _PriceListViewState extends State<PriceListView> {
                       child: Text(
                         isPos
                             ? '+${h.currency.contains('₹') || h.currency.toUpperCase().contains('INR') ? '₹' : r'$'}${h.changeAmount.toStringAsFixed(0)} (${h.changePercent})'
-                            : (isNeg ? '-${h.currency.contains('₹') || h.currency.toUpperCase().contains('INR') ? '₹' : r'$'}${h.changeAmount.abs().toStringAsFixed(0)} (${h.changePercent})' : '0.0%'),
+                            : (isNeg
+                                  ? '-${h.currency.contains('₹') || h.currency.toUpperCase().contains('INR') ? '₹' : r'$'}${h.changeAmount.abs().toStringAsFixed(0)} (${h.changePercent})'
+                                  : '0.0%'),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isPos ? const Color(0xFF16A34A) : (isNeg ? const Color(0xFFDC2626) : const Color(0xFF64748B)),
+                          color: isPos
+                              ? const Color(0xFF16A34A)
+                              : (isNeg
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFF64748B)),
                         ),
                       ),
                     ),
@@ -1037,10 +1455,14 @@ class _PriceListViewState extends State<PriceListView> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Container(
                 width: 780,
-                constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.85,
+                ),
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,7 +1476,11 @@ class _PriceListViewState extends State<PriceListView> {
                             color: const Color(0xFFF0FDFA),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.edit_calendar_rounded, color: Color(0xFF0F766E), size: 24),
+                          child: const Icon(
+                            Icons.edit_calendar_rounded,
+                            color: Color(0xFF0F766E),
+                            size: 24,
+                          ),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -1063,25 +1489,38 @@ class _PriceListViewState extends State<PriceListView> {
                             children: const [
                               Text(
                                 'Update Weekly Ex-Factory Rates (₹ / kg)',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0F172A),
+                                ),
                               ),
                               Text(
                                 'Enter new factory rates for each product. Previous rates will automatically be archived.',
-                                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF64748B),
+                                ),
                               ),
                             ],
                           ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(ctx).pop(),
-                          icon: const Icon(Icons.close, color: Color(0xFF64748B)),
+                          icon: const Icon(
+                            Icons.close,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 14),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(8),
@@ -1089,12 +1528,20 @@ class _PriceListViewState extends State<PriceListView> {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.currency_rupee_rounded, color: Color(0xFFB45309), size: 16),
+                          Icon(
+                            Icons.currency_rupee_rounded,
+                            color: Color(0xFFB45309),
+                            size: 16,
+                          ),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'NOTE: All prices are Ex-Factory rates (Mahuva, Gujarat) and valid for 7 days only.',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF92400E),
+                              ),
                             ),
                           ),
                         ],
@@ -1111,8 +1558,13 @@ class _PriceListViewState extends State<PriceListView> {
                             decoration: InputDecoration(
                               labelText: 'Week Identifier / Validity',
                               hintText: 'e.g., Week 37 (08-Sep to 14-Sep 2026)',
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                             ),
                           ),
                         ),
@@ -1124,7 +1576,8 @@ class _PriceListViewState extends State<PriceListView> {
                     Expanded(
                       child: ListView.separated(
                         itemCount: currentPrices.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                        separatorBuilder: (context, index) =>
+                            const Divider(height: 1, color: Color(0xFFF1F5F9)),
                         itemBuilder: (context, idx) {
                           final prod = currentPrices[idx];
                           final ctrl = controllers[prod.id]!;
@@ -1135,15 +1588,34 @@ class _PriceListViewState extends State<PriceListView> {
                               children: [
                                 SizedBox(
                                   width: 32,
-                                  child: Text('${idx + 1}', style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+                                  child: Text(
+                                    '${idx + 1}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF94A3B8),
+                                    ),
+                                  ),
                                 ),
                                 Expanded(
                                   flex: 3,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text(prod.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                      Text('${prod.grade} • ${prod.packing}', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                                      Text(
+                                        prod.name,
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${prod.grade} • ${prod.packing}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -1152,7 +1624,10 @@ class _PriceListViewState extends State<PriceListView> {
                                   flex: 1,
                                   child: Text(
                                     'Prev: ${prod.currencySymbol.isNotEmpty ? prod.currencySymbol : '₹'}${prod.currentPrice.toStringAsFixed(0)}',
-                                    style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF64748B),
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 16),
@@ -1162,11 +1637,18 @@ class _PriceListViewState extends State<PriceListView> {
                                     controller: ctrl,
                                     keyboardType: TextInputType.number,
                                     decoration: InputDecoration(
-                                      prefixText: '${prod.currencySymbol.isNotEmpty ? prod.currencySymbol : '₹'} ',
+                                      prefixText:
+                                          '${prod.currencySymbol.isNotEmpty ? prod.currencySymbol : '₹'} ',
                                       suffixText: prod.currency,
                                       labelText: 'New Rate',
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 8,
+                                          ),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1191,14 +1673,21 @@ class _PriceListViewState extends State<PriceListView> {
                           onPressed: () async {
                             final updatedList = <ProductPrice>[];
                             for (var prod in currentPrices) {
-                              final ctrlVal = controllers[prod.id]?.text.trim() ?? '';
-                              final newPrice = double.tryParse(ctrlVal) ?? prod.currentPrice;
-                              updatedList.add(prod.copyWith(
-                                currentPrice: newPrice,
-                                prevPrice: prod.currentPrice,
-                                validity: weekCtrl.text.trim(),
-                                lastUpdated: DateTime.now().toLocal().toString().split(' ')[0],
-                              ));
+                              final ctrlVal =
+                                  controllers[prod.id]?.text.trim() ?? '';
+                              final newPrice =
+                                  double.tryParse(ctrlVal) ?? prod.currentPrice;
+                              updatedList.add(
+                                prod.copyWith(
+                                  currentPrice: newPrice,
+                                  prevPrice: prod.currentPrice,
+                                  validity: weekCtrl.text.trim(),
+                                  lastUpdated: DateTime.now()
+                                      .toLocal()
+                                      .toString()
+                                      .split(' ')[0],
+                                ),
+                              );
                             }
 
                             Navigator.of(ctx).pop();
@@ -1211,21 +1700,34 @@ class _PriceListViewState extends State<PriceListView> {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(success
-                                      ? '✅ Weekly prices updated and saved to Cloud!'
-                                      : '⚠️ Updated locally. Saved to offline cache.'),
+                                  content: Text(
+                                    success
+                                        ? '✅ Weekly prices updated and saved to Cloud!'
+                                        : '⚠️ Updated locally. Saved to offline cache.',
+                                  ),
                                   backgroundColor: const Color(0xFF0F766E),
                                 ),
                               );
                             }
                           },
-                          icon: const Icon(Icons.cloud_upload_rounded, size: 18),
-                          label: const Text('Publish & Save Snapshot', style: TextStyle(fontWeight: FontWeight.bold)),
+                          icon: const Icon(
+                            Icons.cloud_upload_rounded,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Publish & Save Snapshot',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF0F766E),
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
                         ),
                       ],
@@ -1247,7 +1749,9 @@ class _PriceListViewState extends State<PriceListView> {
     ProductPrice item,
     String weekLabel,
   ) {
-    final priceCtrl = TextEditingController(text: item.currentPrice.toStringAsFixed(0));
+    final priceCtrl = TextEditingController(
+      text: item.currentPrice.toStringAsFixed(0),
+    );
     final specCtrl = TextEditingController(text: item.grade);
     final packingCtrl = TextEditingController(text: item.packing);
     final moqCtrl = TextEditingController(text: item.moq);
@@ -1256,7 +1760,10 @@ class _PriceListViewState extends State<PriceListView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Edit ${item.name}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text(
+          'Edit ${item.name}',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1265,13 +1772,16 @@ class _PriceListViewState extends State<PriceListView> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'Price (${item.currency})',
-                prefixText: '${item.currencySymbol.isNotEmpty ? item.currencySymbol : '₹'} ',
+                prefixText:
+                    '${item.currencySymbol.isNotEmpty ? item.currencySymbol : '₹'} ',
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: specCtrl,
-              decoration: const InputDecoration(labelText: 'Grade / Specification'),
+              decoration: const InputDecoration(
+                labelText: 'Grade / Specification',
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -1286,11 +1796,18 @@ class _PriceListViewState extends State<PriceListView> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0F766E),
+              foregroundColor: Colors.white,
+            ),
             onPressed: () {
-              final newPrice = double.tryParse(priceCtrl.text.trim()) ?? item.currentPrice;
+              final newPrice =
+                  double.tryParse(priceCtrl.text.trim()) ?? item.currentPrice;
               final updated = item.copyWith(
                 currentPrice: newPrice,
                 prevPrice: item.currentPrice,
@@ -1303,7 +1820,9 @@ class _PriceListViewState extends State<PriceListView> {
               Navigator.of(ctx).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('✅ Price for ${item.name} saved and synced to Cloud!'),
+                  content: Text(
+                    '✅ Price for ${item.name} saved and synced to Cloud!',
+                  ),
                   backgroundColor: const Color(0xFF15803D),
                 ),
               );
@@ -1316,7 +1835,11 @@ class _PriceListViewState extends State<PriceListView> {
   }
 
   // ─── ADD NEW PRODUCT DIALOG ──────────────────────────────────────────────
-  void _showAddProductDialog(BuildContext context, BuyerProvider p, String weekLabel) {
+  void _showAddProductDialog(
+    BuildContext context,
+    BuyerProvider p,
+    String weekLabel,
+  ) {
     final nameCtrl = TextEditingController();
     String selectedCategory = 'White Onion';
     final specCtrl = TextEditingController(text: 'Export Quality');
@@ -1328,12 +1851,17 @@ class _PriceListViewState extends State<PriceListView> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           title: const Row(
             children: [
               Icon(Icons.add_circle_outline_rounded, color: Color(0xFF0F766E)),
               SizedBox(width: 8),
-              Text('Add New Product', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                'Add New Product',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
             ],
           ),
           content: SingleChildScrollView(
@@ -1342,22 +1870,36 @@ class _PriceListViewState extends State<PriceListView> {
               children: [
                 TextField(
                   controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Product Name *', hintText: 'e.g. White Onion Flakes (Sorted)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Product Name *',
+                    hintText: 'e.g. White Onion Flakes (Sorted)',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: selectedCategory,
+                  initialValue: selectedCategory,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: const [
-                    DropdownMenuItem(value: 'White Onion', child: Text('White Onion')),
-                    DropdownMenuItem(value: 'Red Onion', child: Text('Red Onion')),
-                    DropdownMenuItem(value: 'Pink Onion', child: Text('Pink Onion')),
+                    DropdownMenuItem(
+                      value: 'White Onion',
+                      child: Text('White Onion'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Red Onion',
+                      child: Text('Red Onion'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Pink Onion',
+                      child: Text('Pink Onion'),
+                    ),
                     DropdownMenuItem(value: 'Garlic', child: Text('Garlic')),
                     DropdownMenuItem(value: 'Spices', child: Text('Spices')),
                     DropdownMenuItem(value: 'General', child: Text('General')),
                   ],
                   onChanged: (val) {
-                    if (val != null) setDialogState(() => selectedCategory = val);
+                    if (val != null) {
+                      setDialogState(() => selectedCategory = val);
+                    }
                   },
                 ),
                 const SizedBox(height: 12),
@@ -1373,31 +1915,50 @@ class _PriceListViewState extends State<PriceListView> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: specCtrl,
-                  decoration: const InputDecoration(labelText: 'Grade / Specification', hintText: 'e.g. A-Grade (Optical Sorted)'),
+                  decoration: const InputDecoration(
+                    labelText: 'Grade / Specification',
+                    hintText: 'e.g. A-Grade (Optical Sorted)',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: packingCtrl,
-                  decoration: const InputDecoration(labelText: 'Packaging', hintText: 'e.g. 14 kg Bag or 25 kg Bag'),
+                  decoration: const InputDecoration(
+                    labelText: 'Packaging',
+                    hintText: 'e.g. 14 kg Bag or 25 kg Bag',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: moqCtrl,
-                  decoration: const InputDecoration(labelText: 'MOQ', hintText: 'e.g. 1000 kg'),
+                  decoration: const InputDecoration(
+                    labelText: 'MOQ',
+                    hintText: 'e.g. 1000 kg',
+                  ),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E), foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0F766E),
+                foregroundColor: Colors.white,
+              ),
               onPressed: () {
                 final name = nameCtrl.text.trim();
                 final price = double.tryParse(priceCtrl.text.trim()) ?? 0;
                 if (name.isEmpty || price <= 0) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter a valid product name and rate.')),
+                    const SnackBar(
+                      content: Text(
+                        'Please enter a valid product name and rate.',
+                      ),
+                    ),
                   );
                   return;
                 }
@@ -1406,19 +1967,26 @@ class _PriceListViewState extends State<PriceListView> {
                 if (selectedCategory == 'Red Onion') prefix = 'RO';
                 if (selectedCategory == 'Pink Onion') prefix = 'PO';
                 if (selectedCategory == 'Garlic') prefix = 'GA';
-                final newId = '$prefix-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
+                final newId =
+                    '$prefix-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
                 final newProduct = ProductPrice(
                   id: newId,
                   category: selectedCategory,
                   name: name,
                   grade: specCtrl.text.trim(),
-                  packing: packingCtrl.text.trim().isNotEmpty ? packingCtrl.text.trim() : '20 kg Bag',
+                  packing: packingCtrl.text.trim().isNotEmpty
+                      ? packingCtrl.text.trim()
+                      : '20 kg Bag',
                   currency: '₹ / kg',
                   currentPrice: price,
                   prevPrice: price,
-                  moq: moqCtrl.text.trim().isNotEmpty ? moqCtrl.text.trim() : '1000 kg',
+                  moq: moqCtrl.text.trim().isNotEmpty
+                      ? moqCtrl.text.trim()
+                      : '1000 kg',
                   validity: weekLabel,
-                  lastUpdated: DateTime.now().toLocal().toString().split(' ')[0],
+                  lastUpdated: DateTime.now().toLocal().toString().split(
+                    ' ',
+                  )[0],
                 );
                 p.saveProductPrice(newProduct, weekLabel: weekLabel);
                 Navigator.of(ctx).pop();
@@ -1438,7 +2006,11 @@ class _PriceListViewState extends State<PriceListView> {
   }
 
   // ─── CONFIRM DELETE PRODUCT DIALOG ───────────────────────────────────────
-  void _confirmDeleteProduct(BuildContext context, BuyerProvider p, ProductPrice item) {
+  void _confirmDeleteProduct(
+    BuildContext context,
+    BuyerProvider p,
+    ProductPrice item,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1447,16 +2019,30 @@ class _PriceListViewState extends State<PriceListView> {
           children: [
             const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626)),
             const SizedBox(width: 8),
-            Expanded(child: Text('Delete ${item.name}?', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+            Expanded(
+              child: Text(
+                'Delete ${item.name}?',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
           ],
         ),
         content: Text(
           'Are you sure you want to remove "${item.name}" from the active price catalog?\n\nThis will remove it from future quotations.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFDC2626), foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+            ),
             onPressed: () {
               p.deleteProductPrice(item.id);
               Navigator.of(ctx).pop();

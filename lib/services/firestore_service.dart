@@ -1,8 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/buyer.dart';
+import '../models/crm_activity.dart';
+import '../models/crm_settings.dart';
 import '../models/expo.dart';
+import '../models/planner_task.dart';
 import '../models/product_price.dart';
+import '../models/quotation_order.dart';
+import '../models/rfq_item.dart';
 
 class FirestoreService {
   static final FirestoreService _instance = FirestoreService._internal();
@@ -11,11 +16,15 @@ class FirestoreService {
 
   FirebaseFirestore get _db => FirebaseFirestore.instance;
 
-  // Collection references
-  CollectionReference<Map<String, dynamic>> get _buyersCol => _db.collection('buyers');
-  CollectionReference<Map<String, dynamic>> get _exposCol => _db.collection('expos');
-  CollectionReference<Map<String, dynamic>> get _pricesCol => _db.collection('prices');
-  CollectionReference<Map<String, dynamic>> get _historyCol => _db.collection('price_history');
+  // Collection references (buyers, expos, prices, price_history)
+  CollectionReference<Map<String, dynamic>> get _buyersCol =>
+      _db.collection('buyers');
+  CollectionReference<Map<String, dynamic>> get _exposCol =>
+      _db.collection('expos');
+  CollectionReference<Map<String, dynamic>> get _pricesCol =>
+      _db.collection('prices');
+  CollectionReference<Map<String, dynamic>> get _historyCol =>
+      _db.collection('price_history');
 
   // ===========================================================================
   // 1. BUYERS CRUD & REALTIME STREAMS
@@ -34,7 +43,9 @@ class FirestoreService {
   Future<List<Buyer>> fetchBuyers() async {
     try {
       final snapshot = await _buyersCol.get();
-      final list = snapshot.docs.map((doc) => Buyer.fromJson(doc.data())).toList();
+      final list = snapshot.docs
+          .map((doc) => Buyer.fromJson(doc.data()))
+          .toList();
       list.sort((a, b) => a.srNo.compareTo(b.srNo));
       return list;
     } catch (e) {
@@ -45,7 +56,9 @@ class FirestoreService {
 
   Future<bool> saveBuyer(Buyer buyer) async {
     try {
-      final docId = buyer.id.isNotEmpty ? buyer.id : Buyer.formatBuyerId(buyer.srNo);
+      final docId = buyer.id.isNotEmpty
+          ? buyer.id
+          : Buyer.formatBuyerId(buyer.srNo);
       await _buyersCol.doc(docId).set(buyer.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
@@ -71,7 +84,9 @@ class FirestoreService {
       const int batchSize = 400;
       for (int i = 0; i < buyers.length; i += batchSize) {
         final batch = _db.batch();
-        final end = (i + batchSize < buyers.length) ? i + batchSize : buyers.length;
+        final end = (i + batchSize < buyers.length)
+            ? i + batchSize
+            : buyers.length;
         for (int j = i; j < end; j++) {
           final b = buyers[j];
           final docId = b.id.isNotEmpty ? b.id : Buyer.formatBuyerId(b.srNo);
@@ -147,14 +162,18 @@ class FirestoreService {
 
   Stream<List<ProductPrice>> streamPrices() {
     return _pricesCol.snapshots().map((snapshot) {
-      return snapshot.docs.map((doc) => ProductPrice.fromJson(doc.data())).toList();
+      return snapshot.docs
+          .map((doc) => ProductPrice.fromJson(doc.data()))
+          .toList();
     });
   }
 
   Future<List<ProductPrice>> fetchPrices() async {
     try {
       final snapshot = await _pricesCol.get();
-      return snapshot.docs.map((doc) => ProductPrice.fromJson(doc.data())).toList();
+      return snapshot.docs
+          .map((doc) => ProductPrice.fromJson(doc.data()))
+          .toList();
     } catch (e) {
       debugPrint('FirestoreService: fetchPrices error: $e');
       return [];
@@ -163,7 +182,9 @@ class FirestoreService {
 
   Future<bool> savePrice(ProductPrice price) async {
     try {
-      await _pricesCol.doc(price.id).set(price.toJson(), SetOptions(merge: true));
+      await _pricesCol
+          .doc(price.id)
+          .set(price.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
       debugPrint('FirestoreService: savePrice error: $e');
@@ -198,8 +219,12 @@ class FirestoreService {
 
   Future<List<PriceHistoryItem>> fetchPriceHistory() async {
     try {
-      final snapshot = await _historyCol.orderBy('recordedAt', descending: true).get();
-      return snapshot.docs.map((doc) => PriceHistoryItem.fromJson(doc.data())).toList();
+      final snapshot = await _historyCol
+          .orderBy('recordedAt', descending: true)
+          .get();
+      return snapshot.docs
+          .map((doc) => PriceHistoryItem.fromJson(doc.data()))
+          .toList();
     } catch (e) {
       debugPrint('FirestoreService: fetchPriceHistory error: $e');
       return [];
@@ -208,7 +233,9 @@ class FirestoreService {
 
   Future<bool> savePriceHistory(PriceHistoryItem item) async {
     try {
-      final docId = item.historyId.isNotEmpty ? item.historyId : '${item.productId}_${item.recordedAt}';
+      final docId = item.historyId.isNotEmpty
+          ? item.historyId
+          : '${item.productId}_${item.recordedAt}';
       await _historyCol.doc(docId).set(item.toJson(), SetOptions(merge: true));
       return true;
     } catch (e) {
@@ -223,11 +250,19 @@ class FirestoreService {
       const int batchSize = 400;
       for (int i = 0; i < items.length; i += batchSize) {
         final batch = _db.batch();
-        final end = (i + batchSize < items.length) ? i + batchSize : items.length;
+        final end = (i + batchSize < items.length)
+            ? i + batchSize
+            : items.length;
         for (int j = i; j < end; j++) {
           final item = items[j];
-          final docId = item.historyId.isNotEmpty ? item.historyId : '${item.productId}_${item.recordedAt}';
-          batch.set(_historyCol.doc(docId), item.toJson(), SetOptions(merge: true));
+          final docId = item.historyId.isNotEmpty
+              ? item.historyId
+              : '${item.productId}_${item.recordedAt}';
+          batch.set(
+            _historyCol.doc(docId),
+            item.toJson(),
+            SetOptions(merge: true),
+          );
           count++;
         }
         await batch.commit();
@@ -236,5 +271,146 @@ class FirestoreService {
       debugPrint('FirestoreService: batchSavePriceHistory error: $e');
     }
     return count;
+  }
+
+  // ===========================================================================
+  // 4. SHARED ADDITIVE COLLECTION HELPERS & CRM MODULE COLLECTIONS
+  // ===========================================================================
+
+  Future<List<T>> _fetchCollection<T>(
+    String collectionName,
+    T Function(Map<String, dynamic> json) fromJson, {
+    String? orderByField,
+    bool descending = true,
+    int limitCount = 500,
+  }) async {
+    try {
+      Query<Map<String, dynamic>> query = _db.collection(collectionName);
+      if (orderByField != null) {
+        query = query.orderBy(orderByField, descending: descending);
+      }
+      final snapshot = await query.limit(limitCount).get();
+      return snapshot.docs.map((doc) => fromJson(doc.data())).toList();
+    } catch (e) {
+      debugPrint(
+        'FirestoreService: _fetchCollection($collectionName) error: $e',
+      );
+      return [];
+    }
+  }
+
+  Future<bool> _saveDoc(
+    String collectionName,
+    String docId,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      await _db
+          .collection(collectionName)
+          .doc(docId)
+          .set(data, SetOptions(merge: true));
+      return true;
+    } catch (e) {
+      debugPrint(
+        'FirestoreService: _saveDoc($collectionName/$docId) error: $e',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> _deleteDoc(String collectionName, String docId) async {
+    try {
+      await _db.collection(collectionName).doc(docId).delete();
+      return true;
+    } catch (e) {
+      debugPrint(
+        'FirestoreService: _deleteDoc($collectionName/$docId) error: $e',
+      );
+      return false;
+    }
+  }
+
+  // Activities
+  Future<List<CrmActivity>> fetchActivities({int limit = 500}) =>
+      _fetchCollection(
+        'activities',
+        CrmActivity.fromJson,
+        orderByField: 'date',
+        descending: true,
+        limitCount: limit,
+      );
+
+  Future<bool> saveActivity(CrmActivity activity) =>
+      _saveDoc('activities', activity.id, activity.toJson());
+
+  Future<bool> deleteActivity(String id) => _deleteDoc('activities', id);
+
+  // RFQs
+  Future<List<RfqItem>> fetchRfqs({int limit = 500}) => _fetchCollection(
+    'rfqs',
+    RfqItem.fromJson,
+    orderByField: 'createdAt',
+    descending: true,
+    limitCount: limit,
+  );
+
+  Future<bool> saveRfq(RfqItem rfq) => _saveDoc('rfqs', rfq.id, rfq.toJson());
+
+  Future<bool> deleteRfq(String id) => _deleteDoc('rfqs', id);
+
+  // Quotations & Orders
+  Future<List<QuotationOrder>> fetchQuotations({int limit = 500}) =>
+      _fetchCollection(
+        'quotations',
+        QuotationOrder.fromJson,
+        orderByField: 'quoteDate',
+        descending: true,
+        limitCount: limit,
+      );
+
+  Future<bool> saveQuotation(QuotationOrder quote) =>
+      _saveDoc('quotations', quote.id, quote.toJson());
+
+  Future<bool> deleteQuotation(String id) => _deleteDoc('quotations', id);
+
+  // Planner Tasks
+  Future<List<PlannerTask>> fetchPlannerTasks({int limit = 500}) =>
+      _fetchCollection(
+        'planner_tasks',
+        PlannerTask.fromJson,
+        orderByField: 'scheduledDate',
+        descending: true,
+        limitCount: limit,
+      );
+
+  Future<bool> savePlannerTask(PlannerTask task) =>
+      _saveDoc('planner_tasks', task.id, task.toJson());
+
+  Future<bool> deletePlannerTask(String id) => _deleteDoc('planner_tasks', id);
+
+  // Settings
+  Future<CrmSettings?> fetchSettings() async {
+    try {
+      final doc = await _db.collection('crm_settings').doc('default').get();
+      if (!doc.exists || doc.data() == null) return null;
+      return CrmSettings.fromJson(doc.data()!);
+    } catch (e) {
+      debugPrint('FirestoreService: fetchSettings error: $e');
+      return null;
+    }
+  }
+
+  Future<bool> saveSettings(CrmSettings settings) =>
+      _saveDoc('crm_settings', 'default', settings.toJson());
+
+  /// Verifies Firestore read connectivity without mutating any data.
+  Future<bool> checkConnection() async {
+    try {
+      await _buyersCol.limit(1).get();
+      return true;
+    } catch (e) {
+      debugPrint('FirestoreService: checkConnection error: $e');
+      return false;
+    }
   }
 }

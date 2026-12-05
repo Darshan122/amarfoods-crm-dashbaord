@@ -1,18 +1,998 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../../models/buyer.dart';
+import '../../models/planner_task.dart';
 import '../../providers/buyer_provider.dart';
+import '../../utils/crm_theme.dart';
+import '../../utils/ist_schedule.dart';
+import '../buyer_dialog.dart';
 import 'email_work_section.dart';
 
-/// DailyWorkAreaView
-///
-/// Thin wrapper — delegates all UI to the shared [EmailWorkSection] widget.
-/// EmailWorkSection reads live data directly from Cloud database via [BuyerProvider].
-class DailyWorkAreaView extends StatelessWidget {
+/// Tasks & Planner module:
+/// 1) IST Daily Schedule Planner (10 AM–1 PM International, 1–2 PM Lunch Blocked, 2–7 PM Domestic)
+/// 2) Follow-Up Execution Queue (Overdue, Due Today, Upcoming, Completed + Outreach Email/LinkedIn Queue)
+class DailyWorkAreaView extends StatefulWidget {
   final BuyerProvider provider;
 
   const DailyWorkAreaView({super.key, required this.provider});
 
   @override
+  State<DailyWorkAreaView> createState() => _DailyWorkAreaViewState();
+}
+
+class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
+  int _sectionIndex =
+      0; // 0: Schedule Planner, 1: Outreach Queue (EmailWorkSection)
+  String _selectedDate = IstSchedule.todayKey();
+
+  @override
   Widget build(BuildContext context) {
-    return EmailWorkSection(provider: provider);
+    final p = widget.provider;
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(bottom: BorderSide(color: CrmColors.border)),
+          ),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _ModePill(
+                    label: 'IST Schedule Planner',
+                    icon: Icons.schedule_rounded,
+                    isActive: _sectionIndex == 0,
+                    onTap: () => setState(() => _sectionIndex = 0),
+                  ),
+                  _ModePill(
+                    label:
+                        'Outreach & Follow-Up Queue (${p.overdueBuyers.length + p.followupTodayBuyers.length})',
+                    icon: Icons.mark_email_read_outlined,
+                    isActive: _sectionIndex == 1,
+                    onTap: () => setState(() => _sectionIndex = 1),
+                  ),
+                ],
+              ),
+              if (_sectionIndex == 0)
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: CrmColors.navy,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () => _showScheduleTaskDialog(context, p),
+                  icon: const Icon(Icons.add_task_rounded, size: 16),
+                  label: const Text(
+                    'Schedule Task',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _sectionIndex == 1
+              ? EmailWorkSection(provider: p)
+              : _buildPlannerBody(context, p),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlannerBody(BuildContext context, BuyerProvider p) {
+    final istNow = IstSchedule.nowIst();
+    final activeBlock = IstSchedule.blockForTime(istNow);
+    final tasksForDate =
+        p.plannerTasks.where((t) => t.scheduledDate == _selectedDate).toList()
+          ..sort(
+            (a, b) => (a.startHour * 60 + a.startMinute).compareTo(
+              b.startHour * 60 + b.startMinute,
+            ),
+          );
+
+    final intlTasks = tasksForDate
+        .where((t) => t.marketType == 'International')
+        .toList();
+    final domTasks = tasksForDate
+        .where((t) => t.marketType == 'Domestic')
+        .toList();
+
+    final completedCount = tasksForDate.where((t) => t.isCompleted).length;
+    final pendingCount = tasksForDate.where((t) => !t.isCompleted).length;
+    final productiveMinutes = IstSchedule.calculateProductiveMinutes(
+      tasksForDate.map(
+        (t) => (hour: t.startHour, durationMinutes: t.durationMinutes),
+      ),
+    );
+
+    final m = p.metrics;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: CrmColors.border),
+            ),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 12,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.access_time_filled_rounded,
+                          color: CrmColors.navy,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            'Active Block: ${IstSchedule.blockLabel(activeBlock)}',
+                            style: const TextStyle(
+                              color: CrmColors.navy,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Timezone: Asia/Kolkata (IST) • Now ${DateFormat('dd MMM yyyy, hh:mm a').format(istNow)}',
+                      style: const TextStyle(
+                        color: CrmColors.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    _PlannerStatPill(
+                      label: 'Completed',
+                      value: '$completedCount',
+                      color: CrmColors.domesticGreen,
+                    ),
+                    _PlannerStatPill(
+                      label: 'Pending',
+                      value: '$pendingCount',
+                      color: CrmColors.warningAmber,
+                    ),
+                    _PlannerStatPill(
+                      label: 'Productive Planned',
+                      value: '${(productiveMinutes / 60).toStringAsFixed(1)}h',
+                      color: CrmColors.navy,
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final initial =
+                            DateTime.tryParse(_selectedDate) ?? istNow;
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: initial,
+                          firstDate: DateTime(2024),
+                          lastDate: DateTime(2030),
+                        );
+                        if (picked != null) {
+                          setState(
+                            () => _selectedDate = DateFormat(
+                              'yyyy-MM-dd',
+                            ).format(picked),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.calendar_today_rounded, size: 14),
+                      label: Text(_selectedDate),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          _ScheduleBlockCard(
+            title: '10:00 AM – 1:00 PM IST  •  International Sales',
+            subtitle:
+                'Export buyer outreach, RFQs, and follow-ups (Blue Block)',
+            accentColor: CrmColors.internationalBlue,
+            bgColor: CrmColors.internationalBg,
+            isActiveNow: activeBlock == WorkingBlock.internationalSales,
+            tasks: intlTasks,
+            onAddTask: () => _showScheduleTaskDialog(
+              context,
+              p,
+              defaultMarket: 'International',
+            ),
+            onToggleTask: p.togglePlannerTaskStatus,
+            onDeleteTask: p.deletePlannerTask,
+          ),
+          const SizedBox(height: 14),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF1F5F9),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: activeBlock == WorkingBlock.lunchBreak
+                    ? CrmColors.warningAmber
+                    : const Color(0xFFCBD5E1),
+                width: activeBlock == WorkingBlock.lunchBreak ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.restaurant_rounded,
+                  color: CrmColors.lunchSlate,
+                  size: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            '1:00 PM – 2:00 PM IST  •  Lunch Break',
+                            style: TextStyle(
+                              color: CrmColors.textPrimary,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: CrmColors.lunchSlate.withValues(
+                                alpha: 0.14,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'BLOCKED • 0 PRODUCTIVE HRS',
+                              style: TextStyle(
+                                color: CrmColors.lunchSlate,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Normal sales tasks cannot be scheduled during lunch break and lunch is excluded from productive time.',
+                        style: TextStyle(
+                          color: CrmColors.textMuted,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          _ScheduleBlockCard(
+            title: '2:00 PM – 7:00 PM IST  •  Domestic Sales',
+            subtitle:
+                'Indian masala, namkeen, spice & processor accounts (Green Block)',
+            accentColor: CrmColors.domesticGreen,
+            bgColor: CrmColors.domesticBg,
+            isActiveNow: activeBlock == WorkingBlock.domesticSales,
+            tasks: domTasks,
+            onAddTask: () =>
+                _showScheduleTaskDialog(context, p, defaultMarket: 'Domestic'),
+            onToggleTask: p.togglePlannerTaskStatus,
+            onDeleteTask: p.deletePlannerTask,
+          ),
+          const SizedBox(height: 22),
+
+          _buildQuickFollowupSummary(
+            context,
+            p,
+            m.overdueFollowupList,
+            m.dueTodayFollowupList,
+            m.upcomingFollowupList,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickFollowupSummary(
+    BuildContext context,
+    BuyerProvider p,
+    List<Buyer> overdue,
+    List<Buyer> dueToday,
+    List<Buyer> upcoming,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: CrmColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.playlist_add_check_rounded,
+                color: CrmColors.navy,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Scheduled Follow-Ups Overview',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: CrmColors.textPrimary,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _sectionIndex = 1),
+                child: const Text('Outreach Queue →'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              _PlannerStatPill(
+                label: 'Overdue',
+                value: '${overdue.length}',
+                color: CrmColors.dangerRed,
+              ),
+              _PlannerStatPill(
+                label: 'Due Today',
+                value: '${dueToday.length}',
+                color: CrmColors.warningAmber,
+              ),
+              _PlannerStatPill(
+                label: 'Upcoming',
+                value: '${upcoming.length}',
+                color: CrmColors.internationalBlue,
+              ),
+            ],
+          ),
+          if (upcoming.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Next Upcoming Follow-Ups:',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: CrmColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            ...upcoming
+                .take(5)
+                .map(
+                  (b) => ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      b.isDomestic
+                          ? Icons.storefront_rounded
+                          : Icons.public_rounded,
+                      size: 16,
+                      color: b.isDomestic
+                          ? CrmColors.domesticGreen
+                          : CrmColors.internationalBlue,
+                    ),
+                    title: Text(
+                      '${b.company} (${b.primaryProduct})',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      '${b.primaryContactName} • Due: ${b.nextDueDate} • Priority: ${b.priority}',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      onPressed: () => showDialog(
+                        context: context,
+                        builder: (_) => BuyerDialog(
+                          buyer: b,
+                          existingBuyers: p.buyers,
+                          onSave: (u) => p.saveBuyer(u),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showScheduleTaskDialog(
+    BuildContext context,
+    BuyerProvider p, {
+    String defaultMarket = 'International',
+  }) async {
+    final titleCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    String market = defaultMarket;
+    int selectedHour = IstSchedule.defaultHourForMarket(market);
+    int selectedMinute = 0;
+    int durationMins = 30;
+    String priority = 'Medium';
+    Buyer? selectedBuyer;
+    String? errorMsg;
+
+    List<int> allowedHoursFor(String mkt) =>
+        mkt == 'Domestic' ? [14, 15, 16, 17, 18] : [10, 11, 12];
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDState) {
+          final allowedHours = allowedHoursFor(market);
+          if (!allowedHours.contains(selectedHour)) {
+            selectedHour = allowedHours.first;
+          }
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            title: const Text(
+              'Schedule Task (Asia/Kolkata IST)',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
+            content: SizedBox(
+              width: 460,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: titleCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Task Title *',
+                        hintText: 'e.g., Follow up with EU Onion Importer',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: market,
+                            decoration: const InputDecoration(
+                              labelText: 'Sales Block',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'International',
+                                child: Text('International (10 AM–1 PM)'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'Domestic',
+                                child: Text('Domestic (2 PM–7 PM)'),
+                              ),
+                            ],
+                            onChanged: (v) {
+                              if (v != null) {
+                                setDState(() {
+                                  market = v;
+                                  selectedHour =
+                                      IstSchedule.defaultHourForMarket(v);
+                                  errorMsg = null;
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: priority,
+                            decoration: const InputDecoration(
+                              labelText: 'Priority',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: Buyer.priorityOptions
+                                .map(
+                                  (pr) => DropdownMenuItem(
+                                    value: pr,
+                                    child: Text(pr),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) {
+                              if (v != null) setDState(() => priority = v);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            initialValue: selectedHour,
+                            decoration: const InputDecoration(
+                              labelText: 'Start Hour (IST)',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: allowedHours
+                                .map(
+                                  (h) => DropdownMenuItem(
+                                    value: h,
+                                    child: Text(
+                                      IstSchedule.formatSlotTime(h, 0),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) {
+                              if (v != null) setDState(() => selectedHour = v);
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            initialValue: selectedMinute,
+                            decoration: const InputDecoration(
+                              labelText: 'Minute',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [0, 15, 30, 45]
+                                .map(
+                                  (m) => DropdownMenuItem(
+                                    value: m,
+                                    child: Text(
+                                      ':${m.toString().padLeft(2, '0')}',
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) {
+                              if (v != null) {
+                                setDState(() => selectedMinute = v);
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            initialValue: durationMins,
+                            decoration: const InputDecoration(
+                              labelText: 'Duration',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [15, 30, 45, 60]
+                                .map(
+                                  (d) => DropdownMenuItem(
+                                    value: d,
+                                    child: Text('$d min'),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (v) {
+                              if (v != null) setDState(() => durationMins = v);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<Buyer?>(
+                      initialValue: selectedBuyer,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Link Company (Optional)',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: [
+                        const DropdownMenuItem<Buyer?>(
+                          value: null,
+                          child: Text('None'),
+                        ),
+                        ...p.buyers
+                            .where((b) => b.marketType == market)
+                            .take(60)
+                            .map(
+                              (b) => DropdownMenuItem<Buyer?>(
+                                value: b,
+                                child: Text(
+                                  b.company,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                      ],
+                      onChanged: (v) => setDState(() => selectedBuyer = v),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: notesCtrl,
+                      maxLines: 2,
+                      decoration: const InputDecoration(
+                        labelText: 'Notes',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    if (errorMsg != null) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        errorMsg!,
+                        style: const TextStyle(
+                          color: CrmColors.dangerRed,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CrmColors.navy,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  if (titleCtrl.text.trim().isEmpty) {
+                    setDState(() => errorMsg = 'Please enter a task title.');
+                    return;
+                  }
+                  final err = await p.savePlannerTask(
+                    PlannerTask(
+                      id: '',
+                      title: titleCtrl.text.trim(),
+                      buyerId: selectedBuyer?.id ?? '',
+                      companyName: selectedBuyer?.company ?? '',
+                      marketType: market,
+                      scheduledDate: _selectedDate,
+                      startHour: selectedHour,
+                      startMinute: selectedMinute,
+                      durationMinutes: durationMins,
+                      priority: priority,
+                      notes: notesCtrl.text.trim(),
+                    ),
+                  );
+                  if (err != null) {
+                    setDState(() => errorMsg = err);
+                    return;
+                  }
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('Save Task'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    titleCtrl.dispose();
+    notesCtrl.dispose();
+  }
+}
+
+class _ScheduleBlockCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Color accentColor;
+  final Color bgColor;
+  final bool isActiveNow;
+  final List<PlannerTask> tasks;
+  final VoidCallback onAddTask;
+  final Future<void> Function(String id) onToggleTask;
+  final Future<void> Function(String id) onDeleteTask;
+
+  const _ScheduleBlockCard({
+    required this.title,
+    required this.subtitle,
+    required this.accentColor,
+    required this.bgColor,
+    required this.isActiveNow,
+    required this.tasks,
+    required this.onAddTask,
+    required this.onToggleTask,
+    required this.onDeleteTask,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isActiveNow ? accentColor : CrmColors.border,
+          width: isActiveNow ? 1.8 : 1,
+        ),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(13),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.schedule_rounded, color: accentColor, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                color: accentColor,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                          ),
+                          if (isActiveNow) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accentColor,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'ACTIVE NOW',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          color: CrmColors.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: onAddTask,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: accentColor,
+                    side: BorderSide(color: accentColor),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 15),
+                  label: const Text(
+                    'Add Task',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (tasks.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Text(
+                'No tasks scheduled in this block.',
+                style: TextStyle(color: CrmColors.textMuted, fontSize: 12.5),
+              ),
+            )
+          else
+            ...tasks.map(
+              (t) => ListTile(
+                leading: Checkbox(
+                  value: t.isCompleted,
+                  activeColor: accentColor,
+                  onChanged: (_) => onToggleTask(t.id),
+                ),
+                title: Text(
+                  t.title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    decoration: t.isCompleted
+                        ? TextDecoration.lineThrough
+                        : null,
+                    color: t.isCompleted
+                        ? CrmColors.textMuted
+                        : CrmColors.textPrimary,
+                  ),
+                ),
+                subtitle: Text(
+                  '${t.formattedTime} (${t.durationMinutes} min)${t.companyName.isNotEmpty ? ' • ${t.companyName}' : ''} • Priority: ${t.priority}',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: CrmColors.textMuted,
+                  ),
+                ),
+                trailing: IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 18,
+                    color: CrmColors.dangerRed,
+                  ),
+                  onPressed: () => onDeleteTask(t.id),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModePill extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _ModePill({
+    required this.label,
+    required this.icon,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive ? CrmColors.navy : CrmColors.canvas,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isActive ? CrmColors.navy : CrmColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 15,
+              color: isActive ? Colors.white : CrmColors.textSecondary,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: isActive ? Colors.white : CrmColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlannerStatPill extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _PlannerStatPill({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        '$label: $value',
+        style: TextStyle(
+          color: color,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
   }
 }

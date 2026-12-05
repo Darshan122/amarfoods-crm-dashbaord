@@ -60,14 +60,15 @@ class _BuyerCRMAppState extends State<BuyerCRMApp> {
       listenable: _buyerProvider,
       builder: (context, _) {
         return MaterialApp(
-          title: 'Amar Foods - Buyer Follow-up CRM',
+          title: 'Amar Foods - B2B Sales & Importer CRM',
           debugShowCheckedModeBanner: false,
           scrollBehavior: AppScrollBehavior(),
           theme: ThemeData.light().copyWith(
-            scaffoldBackgroundColor: const Color(0xFFF4F5F8),
+            scaffoldBackgroundColor: const Color(0xFFF4F7FB),
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF96387D),
-              secondary: Color(0xFF009647),
+              primary: Color(0xFF0F294A), // Navy Blue foundation
+              secondary: Color(0xFF059669), // Green Domestic accent
+              tertiary: Color(0xFF2563EB), // Blue International accent
               surface: Colors.white,
             ),
             textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),

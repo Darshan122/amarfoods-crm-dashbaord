@@ -2,7 +2,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:js' as js;
+import 'web_helper.dart';
 
 import 'template_service.dart';
 import '../models/email_template.dart';
@@ -20,7 +20,7 @@ class UrlUtils {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('open', [target, '_blank']);
+        webOpenUrl(target);
       } catch (e) {
         debugPrint('UrlUtils: Web JS open failed, trying url_launcher: $e');
         final uri = Uri.parse(target);
@@ -45,7 +45,7 @@ class UrlUtils {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('open', [emailLaunchUri.toString(), '_blank']);
+        webOpenUrl(emailLaunchUri.toString());
       } catch (e) {
         debugPrint('UrlUtils: Web JS mailto failed, trying url_launcher: $e');
         if (await canLaunchUrl(emailLaunchUri)) {
@@ -86,7 +86,7 @@ class UrlUtils {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('open', [url, '_blank']);
+        webOpenUrl(url);
       } catch (e) {
         launchURL(url);
       }

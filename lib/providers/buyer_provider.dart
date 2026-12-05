@@ -4,24 +4,58 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/buyer.dart';
+import '../models/crm_activity.dart';
+import '../models/crm_settings.dart';
 import '../models/expo.dart';
+import '../models/planner_task.dart';
 import '../models/product_price.dart';
+import '../models/quotation_order.dart';
+import '../models/rfq_item.dart';
 import '../services/api_service.dart';
 import '../services/firestore_service.dart';
+import '../utils/dashboard_metrics.dart';
+import '../utils/ist_schedule.dart';
 
-enum MainTab { dailyWorkArea, allImporters, analytics, emailTemplates, exposVisited, priceList }
+enum MainTab {
+  dashboard,
+  dailyWorkArea,
+  allImporters,
+  contacts,
+  activityLog,
+  rfqs,
+  quotations,
+  analytics,
+  emailTemplates,
+  exposVisited,
+  priceList,
+  reports,
+  settings,
+}
 
 class BuyerProvider extends ChangeNotifier {
   final ApiService _apiService = ApiService();
   final FirestoreService _firestoreService = FirestoreService();
 
   List<Buyer> _buyers = [];
+  List<CrmActivity> _activities = [];
+  List<RfqItem> _rfqs = [];
+  List<QuotationOrder> _quotations = [];
+  List<PlannerTask> _plannerTasks = [];
+  CrmSettings _settings = const CrmSettings();
+
   bool _isLoading = false;
+  bool? _firestoreConnected;
   String _searchQuery = '';
   String _statusFilter = 'All Statuses';
   String _replyFilter = 'All Replies';
   String _marketFilter = 'All'; // 'All', 'International', 'Domestic'
-  MainTab _activeTab = MainTab.allImporters;
+  String _extraBuyerFilter = 'All'; // 'All' | 'Qualified' | 'Lost' | 'NewThisMonth' | 'Contacted' | 'Replied'
+  String _followupViewFilter = 'overdue'; // 'overdue' | 'due_today' | 'upcoming' | 'completed'
+  String _rfqStatusFilter = 'All'; // 'All' | 'Active' | 'Quoted' | 'Won' | 'Lost'
+  String _quotationStatusFilter = 'All'; // 'All' | 'Open' | 'Won' | 'Lost'
+  MainTab _activeTab = MainTab.dashboard;
+
+  DashboardMetrics? _metricsCache;
 
   final Set<String> _selectedBuyerIds = {};
   String? _errorMessage;
@@ -45,22 +79,59 @@ class BuyerProvider extends ChangeNotifier {
 
   DateTime? _lastLoadMoreTime;
 
-  BuyerProvider() {
-    loadBuyers();
-    loadExpos();
-    loadPrices();
-    loadPriceHistory();
-    loadCalculatorSettings();
+  BuyerProvider({bool autoLoad = true}) {
+    if (autoLoad) {
+      loadAllData();
+    }
+  }
+
+  Future<void> loadAllData({bool forceRefresh = false}) async {
+    await loadSettings();
+    await Future.wait([
+      loadBuyers(forceRefresh: forceRefresh),
+      loadExpos(forceRefresh: forceRefresh),
+      loadPrices(forceRefresh: forceRefresh),
+      loadPriceHistory(),
+      loadActivities(),
+      loadRfqs(),
+      loadQuotations(),
+      loadPlannerTasks(),
+      loadCalculatorSettings(),
+    ]);
   }
 
   // Getters
   List<Buyer> get buyers => _buyers;
+  List<CrmActivity> get activities => _activities;
+  List<RfqItem> get rfqs => _rfqs;
+  List<QuotationOrder> get quotations => _quotations;
+  List<PlannerTask> get plannerTasks => _plannerTasks;
+  CrmSettings get settings => _settings;
   bool get isLoading => _isLoading;
+  bool? get firestoreConnected => _firestoreConnected;
   String get searchQuery => _searchQuery;
   String get statusFilter => _statusFilter;
   String get replyFilter => _replyFilter;
   String get marketFilter => _marketFilter;
+  String get extraBuyerFilter => _extraBuyerFilter;
+  String get followupViewFilter => _followupViewFilter;
+  String get rfqStatusFilter => _rfqStatusFilter;
+  String get quotationStatusFilter => _quotationStatusFilter;
   MainTab get activeTab => _activeTab;
+
+  DashboardMetrics get metrics {
+    return _metricsCache ??= DashboardMetrics.compute(
+      buyers: _buyers,
+      rfqs: _rfqs,
+      quotations: _quotations,
+      activities: _activities,
+      usdToInrRate: _settings.usdToInrRate,
+    );
+  }
+
+  void _invalidateMetrics() {
+    _metricsCache = null;
+  }
   int get displayedCount => _displayedCount;
   Set<String> get selectedBuyerIds => _selectedBuyerIds;
   String? get errorMessage => _errorMessage;
@@ -412,44 +483,47 @@ class BuyerProvider extends ChangeNotifier {
         debugPrint('BuyerProvider: Firestore fetchBuyers note: $e');
       }
 
-      if (firestoreBuyers.isNotEmpty && !forceRefresh) {
+    if (firestoreBuyers.isNotEmpty && !forceRefresh) {
         _buyers = firestoreBuyers;
+        _firestoreConnected = true;
       } else {
-        // Fall back to Google Sheet / local cache
-        final remote = await _apiService.fetchBuyers(forceRefresh: forceRefresh);
-        if (remote.isNotEmpty) {
-          final local = await _loadLocalBuyers();
-          List<Buyer> merged = List<Buyer>.from(remote);
-          for (final localBuyer in local) {
-            bool foundInRemote = remote.any((r) => r.srNo == localBuyer.srNo || r.company.trim().toLowerCase() == localBuyer.company.trim().toLowerCase());
-            if (!foundInRemote && localBuyer.company.trim().isNotEmpty) {
-              merged.add(localBuyer);
+        // Optional fallback to local cache (and Google Sheet only if legacy sync enabled)
+        if (_settings.enableLegacySheetSync) {
+          final remote = await _apiService.fetchBuyers(forceRefresh: forceRefresh);
+          if (remote.isNotEmpty) {
+            final local = await _loadLocalBuyers();
+            List<Buyer> merged = List<Buyer>.from(remote);
+            for (final localBuyer in local) {
+              bool foundInRemote = remote.any((r) =>
+                  r.srNo == localBuyer.srNo ||
+                  r.company.trim().toLowerCase() == localBuyer.company.trim().toLowerCase());
+              if (!foundInRemote && localBuyer.company.trim().isNotEmpty) {
+                merged.add(localBuyer);
+              }
             }
+            _buyers = _deduplicateBuyers(merged);
+          } else {
+            final local = await _loadLocalBuyers();
+            _buyers = _deduplicateBuyers(local);
           }
-          _buyers = _deduplicateBuyers(merged);
+        } else if (firestoreBuyers.isNotEmpty) {
+          _buyers = firestoreBuyers;
+          _firestoreConnected = true;
         } else {
           final local = await _loadLocalBuyers();
           _buyers = _deduplicateBuyers(local);
         }
 
-        // AUTO-MIGRATE: If Firestore is empty but we have buyers, upload them to Firestore!
+        // AUTO-MIGRATE: If Firestore is empty but we have local buyers, upload them to Firestore!
         if (firestoreBuyers.isEmpty && _buyers.isNotEmpty) {
           debugPrint('BuyerProvider: Auto-migrating ${_buyers.length} buyers to Firestore...');
-          _firestoreService.batchSaveBuyers(_buyers);
+          await _firestoreService.batchSaveBuyers(_buyers);
         }
       }
 
+      // Sort by srNo without mutating existing permanent document IDs!
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
-      for (int i = 0; i < _buyers.length; i++) {
-        final seq = i + 1;
-        if (_buyers[i].srNo != seq) {
-          _buyers[i] = _buyers[i].copyWith(
-            srNo: seq,
-            id: Buyer.formatBuyerId(seq),
-          );
-        }
-      }
-
+      _invalidateMetrics();
       await _saveLocalBuyers();
       _rebuildCaches();
     } catch (e) {
@@ -529,13 +603,36 @@ class BuyerProvider extends ChangeNotifier {
       if (_marketFilter != 'All') {
         if (b.marketType.toLowerCase() != _marketFilter.toLowerCase()) continue;
       }
+      if (_extraBuyerFilter != 'All') {
+        switch (_extraBuyerFilter) {
+          case 'Qualified':
+            if (!b.isQualifiedLead) continue;
+            break;
+          case 'Lost':
+            if (!b.isLostLead) continue;
+            break;
+          case 'NewThisMonth':
+            final nowIst = IstSchedule.nowIst();
+            final mKey = DateFormat('yyyy-MM').format(nowIst);
+            final dt = Buyer.parseDate(b.createdAt.isNotEmpty ? b.createdAt : b.connectionDate);
+            if (dt == null || DateFormat('yyyy-MM').format(dt) != mKey) continue;
+            break;
+          case 'Contacted':
+            if (!b.isContacted) continue;
+            break;
+          case 'Replied':
+            if (!b.hasReply) continue;
+            break;
+          case 'DecisionMakers':
+            if (b.contacts.isEmpty) continue;
+            break;
+        }
+      }
 
-      // Use actual srNo from Google Sheet — do NOT re-number
       _filteredCache.add(b);
 
       // Category logic for Daily Work Area
-      bool isConverted = b.clientReply.toLowerCase() == 'yes' ||
-          b.status.toLowerCase() == 'converted';
+      bool isConverted = b.isWonOrConverted || b.isLostLead;
 
       bool isFollowupCandidate = b.followupCount > 0 ||
           b.firstEmailDate.trim().isNotEmpty ||
@@ -742,17 +839,94 @@ class BuyerProvider extends ChangeNotifier {
 
   // Metrics
   int get totalBuyersCount => _buyers.length;
-  int get maxSrNo => _buyers.length;
-  int get dueTodayCount => _buyers.where((b) => b.isDueToday() && b.clientReply.toLowerCase() != 'yes').length;
+  int get maxSrNo => _buyers.isEmpty
+      ? 0
+      : _buyers.map((b) => b.srNo).reduce((a, b) => a > b ? a : b);
+  int get dueTodayCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
   int get firstEmailCount => _buyers.where((b) => (b.followupCount == 0 && b.firstEmailDate.trim().isEmpty) || b.status == 'New' || b.status == 'First Email Pending').length;
-  int get todayFollowupCount => _buyers.where((b) {
-    bool isConverted = b.clientReply.toLowerCase() == 'yes' || b.status.toLowerCase() == 'converted';
-    return !isConverted && b.isDueToday();
-  }).length;
+  int get todayFollowupCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
   int get activeFollowupCount => _buyers.where((b) => b.followupCount > 0 || b.firstEmailDate.trim().isNotEmpty || b.status.contains('Follow-Up')).length;
   int get convertedCount => _buyers.where((b) => b.clientReply.toLowerCase() == 'yes' || b.status == 'Converted').length;
   int get internationalCount => _buyers.where((b) => b.marketType.toLowerCase() == 'international').length;
   int get domesticCount => _buyers.where((b) => b.marketType.toLowerCase() == 'domestic').length;
+
+  void setExtraBuyerFilter(String filter) {
+    if (_extraBuyerFilter == filter) return;
+    _extraBuyerFilter = filter;
+    _rebuildCaches();
+    notifyListeners();
+  }
+
+  void setFollowupViewFilter(String filter) {
+    _followupViewFilter = filter;
+    notifyListeners();
+  }
+
+  void setRfqStatusFilter(String filter) {
+    _rfqStatusFilter = filter;
+    notifyListeners();
+  }
+
+  void setQuotationStatusFilter(String filter) {
+    _quotationStatusFilter = filter;
+    notifyListeners();
+  }
+
+  void resetCompanyFilters() {
+    _statusFilter = 'All Statuses';
+    _replyFilter = 'All Replies';
+    _extraBuyerFilter = 'All';
+    _searchQuery = '';
+    _rebuildCaches();
+    notifyListeners();
+  }
+
+  /// Navigates to Company Database with optional clickable metric filters.
+  void openCompanyDatabase({
+    String? market,
+    String status = 'All Statuses',
+    String reply = 'All Replies',
+    String extraFilter = 'All',
+  }) {
+    _activeTab = MainTab.allImporters;
+    if (market != null) _marketFilter = market;
+    _statusFilter = status;
+    _replyFilter = reply;
+    _extraBuyerFilter = extraFilter;
+    _searchQuery = '';
+    _rebuildCaches();
+    notifyListeners();
+  }
+
+  /// Navigates to Follow-ups / Tasks & Planner filtered to overdue/due_today/upcoming/completed.
+  void openFollowups({String filterTab = 'overdue', String? market}) {
+    _activeTab = MainTab.dailyWorkArea;
+    if (market != null) _marketFilter = market;
+    _followupViewFilter = filterTab;
+    _searchQuery = '';
+    _rebuildCaches();
+    notifyListeners();
+  }
+
+  void openRfqs({String statusFilter = 'Active', String? market}) {
+    _activeTab = MainTab.rfqs;
+    if (market != null) _marketFilter = market;
+    _rfqStatusFilter = statusFilter;
+    notifyListeners();
+  }
+
+  void openQuotations({String statusFilter = 'Open', String? market}) {
+    _activeTab = MainTab.quotations;
+    if (market != null) _marketFilter = market;
+    _quotationStatusFilter = statusFilter;
+    notifyListeners();
+  }
+
+  void openContacts({String? market}) {
+    _activeTab = MainTab.contacts;
+    if (market != null) _marketFilter = market;
+    notifyListeners();
+  }
 
   void setSearchQuery(String query) {
     _searchDebounce?.cancel();
@@ -843,8 +1017,9 @@ class BuyerProvider extends ChangeNotifier {
     if (index < 0) return false;
 
     final existing = _buyers[index];
-    final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    final nextDueStr = Buyer.calculateNextDueDate(DateTime.now());
+    final todayIst = IstSchedule.todayIst();
+    final todayStr = DateFormat('yyyy-MM-dd').format(todayIst);
+    final nextDueStr = Buyer.calculateNextDueDate(todayIst);
 
     final bool isInitialEmail = existing.firstEmailDate.trim().isEmpty;
     final int updatedCount = isInitialEmail ? 1 : existing.followupCount + 1;
@@ -852,17 +1027,37 @@ class BuyerProvider extends ChangeNotifier {
     final updated = existing.copyWith(
       firstEmailDate: isInitialEmail ? todayStr : existing.firstEmailDate,
       lastEmailDate: todayStr,
+      lastContactDate: todayStr,
       nextDueDate: nextDueStr,
       followupCount: updatedCount,
       status: isInitialEmail ? 'First Email Sent' : 'Follow-Up $updatedCount Sent',
     );
 
     _buyers[index] = updated;
+    _invalidateMetrics();
     _rebuildCaches(preservePage: true);
     await _saveLocalBuyers();
     notifyListeners();
 
-    await _apiService.saveBuyer(updated);
+    await _firestoreService.saveBuyer(updated);
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.saveBuyer(updated);
+    }
+
+    // Auto-log outreach in Activity Log
+    await addActivity(CrmActivity(
+      id: 'ACT-${DateTime.now().millisecondsSinceEpoch}-${existing.id}',
+      buyerId: existing.id,
+      companyName: existing.company,
+      marketType: existing.marketType,
+      type: existing.connectionMethod.toLowerCase().contains('linkedin') ? 'LinkedIn' : 'Email',
+      outcome: 'Sent',
+      date: todayStr,
+      contactPerson: existing.primaryContactName,
+      product: existing.primaryProduct,
+      notes: isInitialEmail ? 'First outreach sent' : 'Follow-Up #$updatedCount sent',
+      createdAt: IstSchedule.nowIst().toIso8601String(),
+    ));
     return true;
   }
 
@@ -874,11 +1069,15 @@ class BuyerProvider extends ChangeNotifier {
       _buyers.add(oldBuyer);
     }
     _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
+    _invalidateMetrics();
     _rebuildCaches(preservePage: true);
     await _saveLocalBuyers();
     notifyListeners();
 
-    bool res = await _apiService.saveBuyer(oldBuyer);
+    bool res = await _firestoreService.saveBuyer(oldBuyer);
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.saveBuyer(oldBuyer);
+    }
     return res;
   }
 
@@ -988,30 +1187,35 @@ class BuyerProvider extends ChangeNotifier {
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
       _rebuildCaches(preservePage: true);
     } else {
-      // New buyer — assign next sequential srNo (total count + 1).
-      final nextSrNo = _buyers.length + 1;
+      // New buyer — assign next monotonic srNo (never collides with deleted IDs).
+      final nextSrNo = maxSrNo + 1;
       targetBuyer = buyer.copyWith(
         id: Buyer.formatBuyerId(nextSrNo),
         srNo: nextSrNo,
+        createdAt: buyer.createdAt.isNotEmpty
+            ? buyer.createdAt
+            : IstSchedule.todayKey(),
       );
       _buyers.add(targetBuyer);
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
       _rebuildCaches(preservePage: false);
       _currentPage = totalPages;
     }
+    _invalidateMetrics();
     await _saveLocalBuyers();
     notifyListeners();
 
-    // 1. Direct real-time save to Firebase Firestore
-    _firestoreService.saveBuyer(targetBuyer);
+    // 1. Primary save to Firebase Firestore
+    bool res = await _firestoreService.saveBuyer(targetBuyer);
 
-    // 2. Background fallback to Google Sheet
-    bool res = await _apiService.saveBuyer(targetBuyer);
+    // 2. Optional legacy Google Sheet sync only when explicitly enabled
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.saveBuyer(targetBuyer);
+    }
     return res;
   }
 
   Future<bool> deleteBuyer(String id) async {
-    // Find the buyer by id to get its srNo (our true primary key).
     final match = _buyers.where((b) => b.id == id).toList();
     if (match.isEmpty) return false;
     final srNoToDelete = match.first.srNo;
@@ -1019,27 +1223,17 @@ class BuyerProvider extends ChangeNotifier {
     _buyers.removeWhere((b) => b.id == id || b.srNo == srNoToDelete);
     _selectedBuyerIds.remove(id);
 
-    // Re-sequence remaining buyers so Sr. No. and Total Count stay 100% in sync
-    for (int i = 0; i < _buyers.length; i++) {
-      final seq = i + 1;
-      if (_buyers[i].srNo != seq) {
-        _buyers[i] = _buyers[i].copyWith(
-          srNo: seq,
-          id: Buyer.formatBuyerId(seq),
-        );
-      }
-    }
-
+    // Preserve existing permanent Firestore document IDs (do NOT renumber AF-xxxxx).
+    _invalidateMetrics();
     _rebuildCaches(preservePage: true);
     await _saveLocalBuyers();
     notifyListeners();
 
-    // 1. Delete from Firestore
-    _firestoreService.deleteBuyer(id);
+    bool res = await _firestoreService.deleteBuyer(id);
 
-    // 2. Background fallback to Google Sheet
-    bool res = await _apiService.deleteBuyerBySrNo(srNoToDelete);
-    _apiService.renumberBuyersOnSheet();
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.deleteBuyerBySrNo(srNoToDelete);
+    }
     return res;
   }
 
@@ -1370,6 +1564,295 @@ class BuyerProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Error saving calculator settings: $e');
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // ADDITIVE CRM MODULES: ACTIVITIES, RFQS, QUOTATIONS, PLANNER TASKS, SETTINGS
+  // ---------------------------------------------------------------------------
+  static const String _localActivitiesKey = 'amar_crm_local_activities_v1';
+  static const String _localRfqsKey = 'amar_crm_local_rfqs_v1';
+  static const String _localQuotationsKey = 'amar_crm_local_quotations_v1';
+  static const String _localTasksKey = 'amar_crm_local_tasks_v1';
+  static const String _localSettingsKey = 'amar_crm_local_settings_v1';
+
+  Future<void> _saveLocalJsonList(String key, List<Map<String, dynamic>> items) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(key, jsonEncode(items));
+    } catch (e) {
+      debugPrint('BuyerProvider: Error saving $key: $e');
+    }
+  }
+
+  Future<List<T>> _loadLocalJsonList<T>(
+    String key,
+    T Function(Map<String, dynamic>) fromJson,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(key);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as List;
+        return decoded
+            .map((e) => fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('BuyerProvider: Error loading $key: $e');
+    }
+    return [];
+  }
+
+  Future<void> loadActivities() async {
+    final remote = await _firestoreService.fetchActivities();
+    if (remote.isNotEmpty) {
+      _activities = remote;
+      await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+    } else {
+      _activities = await _loadLocalJsonList(_localActivitiesKey, CrmActivity.fromJson);
+    }
+    _invalidateMetrics();
+    notifyListeners();
+  }
+
+  Future<bool> addActivity(CrmActivity activity) async {
+    final withId = activity.id.isEmpty
+        ? CrmActivity(
+            id: 'ACT-${DateTime.now().millisecondsSinceEpoch}',
+            buyerId: activity.buyerId,
+            companyName: activity.companyName,
+            marketType: activity.marketType,
+            type: activity.type,
+            outcome: activity.outcome,
+            date: activity.date.isNotEmpty ? activity.date : IstSchedule.todayKey(),
+            contactPerson: activity.contactPerson,
+            product: activity.product,
+            notes: activity.notes,
+            createdAt: IstSchedule.nowIst().toIso8601String(),
+          )
+        : activity;
+    _activities.insert(0, withId);
+
+    // Update linked buyer callsMade / lastContactDate / reply if applicable
+    if (withId.buyerId.isNotEmpty) {
+      final bIdx = _buyers.indexWhere((b) => b.id == withId.buyerId);
+      if (bIdx >= 0) {
+        final existing = _buyers[bIdx];
+        final isCall = withId.type.toLowerCase() == 'call';
+        final isReplied = withId.outcome.toLowerCase() == 'replied' ||
+            withId.outcome.toLowerCase() == 'interested';
+        final updatedBuyer = existing.copyWith(
+          callsMade: isCall ? existing.callsMade + 1 : existing.callsMade,
+          lastContactDate: withId.date,
+          clientReply: isReplied ? 'Yes' : existing.clientReply,
+          status: isReplied ? 'Replied' : existing.status,
+        );
+        _buyers[bIdx] = updatedBuyer;
+        _rebuildCaches(preservePage: true);
+        await _saveLocalBuyers();
+        await _firestoreService.saveBuyer(updatedBuyer);
+      }
+    }
+
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.saveActivity(withId);
+  }
+
+  Future<bool> deleteActivity(String id) async {
+    _activities.removeWhere((a) => a.id == id);
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.deleteActivity(id);
+  }
+
+  Future<void> loadRfqs() async {
+    final remote = await _firestoreService.fetchRfqs();
+    if (remote.isNotEmpty) {
+      _rfqs = remote;
+      await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+    } else {
+      _rfqs = await _loadLocalJsonList(_localRfqsKey, RfqItem.fromJson);
+    }
+    _invalidateMetrics();
+    notifyListeners();
+  }
+
+  Future<bool> saveRfq(RfqItem rfq) async {
+    final target = rfq.id.isEmpty
+        ? rfq.copyWith(
+            id: 'RFQ-${DateTime.now().millisecondsSinceEpoch}',
+            createdAt: rfq.createdAt.isNotEmpty ? rfq.createdAt : IstSchedule.todayKey(),
+          )
+        : rfq;
+    final idx = _rfqs.indexWhere((r) => r.id == target.id);
+    if (idx >= 0) {
+      _rfqs[idx] = target;
+    } else {
+      _rfqs.insert(0, target);
+    }
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.saveRfq(target);
+  }
+
+  Future<bool> deleteRfq(String id) async {
+    _rfqs.removeWhere((r) => r.id == id);
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.deleteRfq(id);
+  }
+
+  Future<void> loadQuotations() async {
+    final remote = await _firestoreService.fetchQuotations();
+    if (remote.isNotEmpty) {
+      _quotations = remote;
+      await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+    } else {
+      _quotations = await _loadLocalJsonList(_localQuotationsKey, QuotationOrder.fromJson);
+    }
+    _invalidateMetrics();
+    notifyListeners();
+  }
+
+  Future<bool> saveQuotation(QuotationOrder quote) async {
+    final computedInr = quote.inrValue > 0
+        ? quote.inrValue
+        : (quote.currency.toUpperCase() == 'USD'
+            ? quote.amount * _settings.usdToInrRate
+            : quote.amount);
+    final target = (quote.id.isEmpty
+            ? quote.copyWith(
+                id: 'QT-${DateTime.now().millisecondsSinceEpoch}',
+                quoteDate: quote.quoteDate.isNotEmpty ? quote.quoteDate : IstSchedule.todayKey(),
+              )
+            : quote)
+        .copyWith(inrValue: computedInr);
+
+    final idx = _quotations.indexWhere((q) => q.id == target.id);
+    if (idx >= 0) {
+      _quotations[idx] = target;
+    } else {
+      _quotations.insert(0, target);
+    }
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.saveQuotation(target);
+  }
+
+  Future<bool> deleteQuotation(String id) async {
+    _quotations.removeWhere((q) => q.id == id);
+    _invalidateMetrics();
+    await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+    notifyListeners();
+    return _firestoreService.deleteQuotation(id);
+  }
+
+  Future<void> loadPlannerTasks() async {
+    final remote = await _firestoreService.fetchPlannerTasks();
+    if (remote.isNotEmpty) {
+      _plannerTasks = remote;
+      await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    } else {
+      _plannerTasks = await _loadLocalJsonList(_localTasksKey, PlannerTask.fromJson);
+    }
+    notifyListeners();
+  }
+
+  /// Schedules or updates a planner task, enforcing Asia/Kolkata work blocks and blocking lunch.
+  Future<String?> savePlannerTask(PlannerTask task) async {
+    final validationError = IstSchedule.validateTaskSlot(
+      marketType: task.marketType,
+      hour: task.startHour,
+      minute: task.startMinute,
+    );
+    if (validationError != null) {
+      return validationError;
+    }
+
+    final target = task.id.isEmpty
+        ? task.copyWith(
+            id: 'TSK-${DateTime.now().millisecondsSinceEpoch}',
+            scheduledDate: task.scheduledDate.isNotEmpty
+                ? task.scheduledDate
+                : IstSchedule.todayKey(),
+          )
+        : task;
+    final idx = _plannerTasks.indexWhere((t) => t.id == target.id);
+    if (idx >= 0) {
+      _plannerTasks[idx] = target;
+    } else {
+      _plannerTasks.insert(0, target);
+    }
+    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    notifyListeners();
+    await _firestoreService.savePlannerTask(target);
+    return null;
+  }
+
+  Future<void> togglePlannerTaskStatus(String taskId) async {
+    final idx = _plannerTasks.indexWhere((t) => t.id == taskId);
+    if (idx < 0) return;
+    final current = _plannerTasks[idx];
+    final next = current.copyWith(
+      status: current.isCompleted ? 'Pending' : 'Completed',
+    );
+    _plannerTasks[idx] = next;
+    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    notifyListeners();
+    await _firestoreService.savePlannerTask(next);
+  }
+
+  Future<void> deletePlannerTask(String taskId) async {
+    _plannerTasks.removeWhere((t) => t.id == taskId);
+    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    notifyListeners();
+    await _firestoreService.deletePlannerTask(taskId);
+  }
+
+  Future<void> loadSettings() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final localRaw = prefs.getString(_localSettingsKey);
+      if (localRaw != null && localRaw.isNotEmpty) {
+        _settings = CrmSettings.fromJson(
+          Map<String, dynamic>.from(jsonDecode(localRaw) as Map),
+        );
+      }
+      final remote = await _firestoreService.fetchSettings();
+      if (remote != null) {
+        _settings = remote;
+        _firestoreConnected = true;
+        await prefs.setString(_localSettingsKey, jsonEncode(_settings.toJson()));
+      }
+      _invalidateMetrics();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('BuyerProvider: loadSettings error: $e');
+    }
+  }
+
+  Future<bool> saveSettings(CrmSettings updated) async {
+    _settings = updated;
+    _invalidateMetrics();
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_localSettingsKey, jsonEncode(updated.toJson()));
+    } catch (_) {}
+    return _firestoreService.saveSettings(updated);
+  }
+
+  Future<bool> checkFirestoreConnection() async {
+    final ok = await _firestoreService.checkConnection();
+    _firestoreConnected = ok;
+    notifyListeners();
+    return ok;
   }
 
   @override

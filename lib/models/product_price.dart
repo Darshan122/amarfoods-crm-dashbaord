@@ -1,3 +1,5 @@
+import 'product_catalog.dart';
+
 class ProductPrice {
   final String id;
   final String category;
@@ -11,6 +13,7 @@ class ProductPrice {
   final String validity;
   final String remarks;
   final String lastUpdated;
+  final ProductSourceType sourceType;
 
   ProductPrice({
     required this.id,
@@ -25,7 +28,14 @@ class ProductPrice {
     this.validity = '',
     this.remarks = '',
     this.lastUpdated = '',
-  });
+    ProductSourceType? sourceType,
+  }) : sourceType =
+           sourceType ??
+           AmarFoodsCatalog.classifyProductName('$category $name');
+
+  bool get isOwnManufactured => sourceType == ProductSourceType.ownManufactured;
+  String get sourceLabel =>
+      isOwnManufactured ? 'Own-Manufactured' : 'Sourced / Trader';
 
   double get changeAmount => currentPrice - prevPrice;
 
@@ -42,7 +52,9 @@ class ProductPrice {
   }
 
   String get currencySymbol {
-    if (currency.contains(r'$') || currency.toUpperCase().contains('USD')) return r'$';
+    if (currency.contains(r'$') || currency.toUpperCase().contains('USD')) {
+      return r'$';
+    }
     return '₹';
   }
 
@@ -59,6 +71,7 @@ class ProductPrice {
     String? validity,
     String? remarks,
     String? lastUpdated,
+    ProductSourceType? sourceType,
   }) {
     return ProductPrice(
       id: id ?? this.id,
@@ -73,6 +86,7 @@ class ProductPrice {
       validity: validity ?? this.validity,
       remarks: remarks ?? this.remarks,
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      sourceType: sourceType ?? this.sourceType,
     );
   }
 
@@ -90,6 +104,7 @@ class ProductPrice {
       'validity': validity,
       'remarks': remarks,
       'lastUpdated': lastUpdated,
+      'sourceType': sourceLabel,
     };
   }
 
@@ -97,13 +112,25 @@ class ProductPrice {
     double parseNum(dynamic val) {
       if (val == null) return 0.0;
       if (val is num) return val.toDouble();
-      return double.tryParse(val.toString().replaceAll(RegExp(r'[^\d.-]'), '')) ?? 0.0;
+      return double.tryParse(
+            val.toString().replaceAll(RegExp(r'[^\d.-]'), ''),
+          ) ??
+          0.0;
     }
+
+    final cat = json['category']?.toString().trim() ?? 'General';
+    final prodName = json['name']?.toString().trim() ?? '';
+    final rawSource = json['sourceType']?.toString().toLowerCase() ?? '';
+    final resolvedSource = rawSource.contains('sourced')
+        ? ProductSourceType.sourcedTrader
+        : (rawSource.contains('own')
+              ? ProductSourceType.ownManufactured
+              : AmarFoodsCatalog.classifyProductName('$cat $prodName'));
 
     return ProductPrice(
       id: json['id']?.toString().trim() ?? '',
-      category: json['category']?.toString().trim() ?? 'General',
-      name: json['name']?.toString().trim() ?? '',
+      category: cat,
+      name: prodName,
       grade: json['grade']?.toString().trim() ?? '',
       packing: json['packing']?.toString().trim() ?? '',
       currency: json['currency']?.toString().trim() ?? 'USD / MT',
@@ -113,6 +140,7 @@ class ProductPrice {
       validity: json['validity']?.toString().trim() ?? '',
       remarks: json['remarks']?.toString().trim() ?? '',
       lastUpdated: json['lastUpdated']?.toString().trim() ?? '',
+      sourceType: resolvedSource,
     );
   }
 }
@@ -150,7 +178,10 @@ class PriceHistoryItem {
     double parseNum(dynamic val) {
       if (val == null) return 0.0;
       if (val is num) return val.toDouble();
-      return double.tryParse(val.toString().replaceAll(RegExp(r'[^\d.-]'), '')) ?? 0.0;
+      return double.tryParse(
+            val.toString().replaceAll(RegExp(r'[^\d.-]'), ''),
+          ) ??
+          0.0;
     }
 
     return PriceHistoryItem(

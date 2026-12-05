@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buyer_crm_app/models/buyer.dart';
-import 'package:buyer_crm_app/models/buyer_contact.dart';
 
 void main() {
   test('Parses legacy corrupted contacts string from screenshot perfectly', () {

@@ -1,5 +1,9 @@
+/// Distinguishes Amar Foods own-manufactured dehydrated alliums/fried onions
+/// from sourced/traded spices, seeds, herbs, and specialty powders.
+enum ProductSourceType { ownManufactured, sourcedTrader }
+
 /// Official Export Product Catalog for Amar Foods
-/// Contains all 47 commercial dehydrated alliums, vegetable powders, spices & seeds with HSN codes.
+/// Contains all commercial dehydrated alliums, vegetable powders, spices & seeds with HSN codes.
 class CatalogProduct {
   final int srNo;
   final String id;
@@ -8,6 +12,7 @@ class CatalogProduct {
   final String category;
   final String standardPacking;
   final String description;
+  final ProductSourceType sourceType;
 
   const CatalogProduct({
     required this.srNo,
@@ -17,7 +22,20 @@ class CatalogProduct {
     required this.category,
     this.standardPacking = '20 kg / 25 kg Bag',
     this.description = '',
-  });
+    ProductSourceType? sourceType,
+  }) : sourceType =
+           sourceType ??
+           ((category == 'Dehydrated White Onion' ||
+                   category == 'Dehydrated Red Onion' ||
+                   category == 'Dehydrated Pink Onion' ||
+                   category == 'Dehydrated Garlic' ||
+                   category == 'Specialty Onion')
+               ? ProductSourceType.ownManufactured
+               : ProductSourceType.sourcedTrader);
+
+  bool get isOwnManufactured => sourceType == ProductSourceType.ownManufactured;
+  String get sourceLabel =>
+      isOwnManufactured ? 'Own-Manufactured' : 'Sourced / Trader';
 
   Map<String, dynamic> toJson() => {
     'srNo': srNo,
@@ -27,6 +45,7 @@ class CatalogProduct {
     'category': category,
     'standardPacking': standardPacking,
     'description': description,
+    'sourceType': sourceLabel,
   };
 
   factory CatalogProduct.fromJson(Map<String, dynamic> json) => CatalogProduct(
@@ -37,6 +56,10 @@ class CatalogProduct {
     category: json['category'] ?? 'General',
     standardPacking: json['standardPacking'] ?? '20 kg Bag',
     description: json['description'] ?? '',
+    sourceType:
+        json['sourceType']?.toString().toLowerCase().contains('sourced') == true
+        ? ProductSourceType.sourcedTrader
+        : null,
   );
 }
 
@@ -460,7 +483,8 @@ class AmarFoodsCatalog {
       hsnCode: '07122000*',
       category: 'Specialty Onion',
       standardPacking: '20 kg Bag',
-      description: 'Gently Roasted Dehydrated Flakes & Granules (Rich Roasted Aroma)',
+      description:
+          'Gently Roasted Dehydrated Flakes & Granules (Rich Roasted Aroma)',
     ),
     CatalogProduct(
       srNo: 46,
@@ -480,10 +504,50 @@ class AmarFoodsCatalog {
       standardPacking: '25 kg / 50 kg Paper Bag',
       description: 'Auto-Sortex Mechanically Hulled 99.98% Purity',
     ),
+    CatalogProduct(
+      srNo: 48,
+      id: 'AF-48',
+      name: 'Whole Fennel Seeds (Saunf)',
+      hsnCode: '09096119',
+      category: 'Whole Spices',
+      standardPacking: '25 kg / 50 kg PP Bag',
+      description: 'Singapore / Europe Quality Machine Cleaned Green Fennel',
+      sourceType: ProductSourceType.sourcedTrader,
+    ),
+    CatalogProduct(
+      srNo: 49,
+      id: 'AF-49',
+      name: 'Pure Fennel Powder (Saunf Powder)',
+      hsnCode: '09096210',
+      category: 'Ground Spices',
+      standardPacking: '25 kg Bag',
+      description: 'Freshly Ground Aromatic Sweet Fennel Powder',
+      sourceType: ProductSourceType.sourcedTrader,
+    ),
   ];
 
+  static List<CatalogProduct> get ownManufacturedProducts =>
+      products.where((p) => p.isOwnManufactured).toList();
+
+  static List<CatalogProduct> get sourcedTraderProducts =>
+      products.where((p) => !p.isOwnManufactured).toList();
+
+  static ProductSourceType classifyProductName(String productName) {
+    final lower = productName.toLowerCase();
+    if (lower.contains('white onion') ||
+        lower.contains('red onion') ||
+        lower.contains('pink onion') ||
+        lower.contains('garlic') ||
+        lower.contains('fried onion') ||
+        lower.contains('birista') ||
+        lower.contains('toasted dehydrated onion')) {
+      return ProductSourceType.ownManufactured;
+    }
+    return ProductSourceType.sourcedTrader;
+  }
+
   static List<String> get categories => [
-    'All (47)',
+    'All (${products.length})',
     'Dehydrated White Onion',
     'Dehydrated Garlic',
     'Dehydrated Red Onion',
@@ -501,12 +565,15 @@ class AmarFoodsCatalog {
   static List<CatalogProduct> search(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return products;
-    return products.where((p) =>
-      p.name.toLowerCase().contains(q) ||
-      p.hsnCode.toLowerCase().contains(q) ||
-      p.category.toLowerCase().contains(q) ||
-      p.description.toLowerCase().contains(q)
-    ).toList();
+    return products
+        .where(
+          (p) =>
+              p.name.toLowerCase().contains(q) ||
+              p.hsnCode.toLowerCase().contains(q) ||
+              p.category.toLowerCase().contains(q) ||
+              p.description.toLowerCase().contains(q),
+        )
+        .toList();
   }
 
   static List<CatalogProduct> filterByCategory(String cat) {
@@ -523,7 +590,9 @@ class AmarFoodsCatalog {
     final buffer = StringBuffer();
     buffer.writeln('📋 *AMAR FOODS — OFFICIAL PRODUCT RANGE & HSN CODES:*');
     for (final p in list) {
-      buffer.writeln('• ${p.srNo}. ${p.name} (HSN: ${p.hsnCode}) — ${p.standardPacking}');
+      buffer.writeln(
+        '• ${p.srNo}. ${p.name} (HSN: ${p.hsnCode}) — ${p.standardPacking}',
+      );
     }
     return buffer.toString();
   }

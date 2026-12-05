@@ -19,13 +19,20 @@ class CatalogDirectoryDialog extends StatefulWidget {
 
 class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
   String _searchQuery = '';
-  String _selectedCategory = 'All (47)';
+  String _selectedCategory = 'All (${AmarFoodsCatalog.products.length})';
+  String _sourceFilter = 'All'; // 'All' | 'Own-Manufactured' | 'Sourced / Trader'
 
   @override
   Widget build(BuildContext context) {
     List<CatalogProduct> items = AmarFoodsCatalog.products;
 
-    if (_selectedCategory != 'All (47)') {
+    if (_sourceFilter == 'Own-Manufactured') {
+      items = items.where((p) => p.isOwnManufactured).toList();
+    } else if (_sourceFilter == 'Sourced / Trader') {
+      items = items.where((p) => !p.isOwnManufactured).toList();
+    }
+
+    if (!_selectedCategory.startsWith('All')) {
       items = items.where((p) => p.category == _selectedCategory).toList();
     }
 
@@ -160,6 +167,39 @@ class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
             ),
             const SizedBox(height: 12),
 
+            // Source Type Toggle (Own-Manufactured vs Sourced / Trader)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                'All',
+                'Own-Manufactured',
+                'Sourced / Trader',
+              ].map((src) {
+                final isSel = _sourceFilter == src;
+                return ChoiceChip(
+                  label: Text(
+                    src == 'All'
+                        ? 'All Products (${AmarFoodsCatalog.products.length})'
+                        : src == 'Own-Manufactured'
+                            ? 'Own-Manufactured (${AmarFoodsCatalog.ownManufacturedProducts.length})'
+                            : 'Sourced / Trader (${AmarFoodsCatalog.sourcedTraderProducts.length})',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: isSel ? FontWeight.bold : FontWeight.w600,
+                      color: isSel ? Colors.white : const Color(0xFF334155),
+                    ),
+                  ),
+                  selected: isSel,
+                  selectedColor: src == 'Own-Manufactured'
+                      ? const Color(0xFF0F294A)
+                      : const Color(0xFF0F766E),
+                  onSelected: (_) => setState(() => _sourceFilter = src),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 10),
+
             // Category Filter Chips
             SizedBox(
               height: 36,
@@ -221,15 +261,40 @@ class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
                                 ),
                                 const SizedBox(width: 8),
 
-                                // Product Name & Description
+                                // Product Name & Description + Source Badge
                                 Expanded(
                                   flex: 4,
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        p.name,
-                                        style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A), fontSize: 13),
+                                      Wrap(
+                                        spacing: 6,
+                                        crossAxisAlignment: WrapCrossAlignment.center,
+                                        children: [
+                                          Text(
+                                            p.name,
+                                            style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A), fontSize: 13),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                            decoration: BoxDecoration(
+                                              color: p.isOwnManufactured
+                                                  ? const Color(0xFF0F294A).withValues(alpha: 0.1)
+                                                  : const Color(0xFF0F766E).withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: Text(
+                                              p.sourceLabel,
+                                              style: TextStyle(
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: p.isOwnManufactured
+                                                    ? const Color(0xFF0F294A)
+                                                    : const Color(0xFF0F766E),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       if (p.description.isNotEmpty)
                                         Text(

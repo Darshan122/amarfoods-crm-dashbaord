@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
-import 'dart:js' as js;
+import 'web_helper.dart';
 import '../models/buyer.dart';
 import '../models/expo.dart';
 import '../models/product_price.dart';
@@ -370,25 +370,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        // 1. Direct POST fetch with text/plain body (no-cors)
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-
-        // 2. Secondary GET via XHR
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: deleteBuyerBySrNo($srNo) sent via POST & GET');
         return true;
       } catch (e) {
@@ -422,22 +405,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl);
         return true;
       } catch (e) {
         debugPrint('ApiService: Web renumberBuyersOnSheet error: $e');
@@ -478,31 +447,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        // 1. POST via no-cors fetch (Apps Script standard — fire and forget)
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-
-        // 2. GET via XHR with full payload — more reliable as it follows redirects
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-            // Retry once after 3 seconds if GET fails
-            setTimeout(function() {
-              var xhr2 = new XMLHttpRequest();
-              xhr2.open("GET", "$getUrl", true);
-              xhr2.send();
-            }, 3000);
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl, retryAfter3s: true);
         debugPrint('ApiService: updateBuyerOnSheet sent via POST + GET with retry for ${buyer.company}');
         return true;
       } catch (e) {
@@ -546,15 +492,7 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': body,
-          }),
-        ]);
+        webSendAppsScriptPost(targetScriptUrl, body);
         return true;
       } catch (e) {
         debugPrint('Web batchUpdateBuyers error: $e');
@@ -630,25 +568,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        // 1. Direct POST fetch with text/plain body (no-cors) - standard for web-to-Apps-Script
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-
-        // 2. Secondary GET via XHR
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: saveExpoOnSheet sent via POST & GET');
         return true;
       } catch (e) {
@@ -682,22 +603,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: deleteExpoFromSheet sent via POST & GET');
         return true;
       } catch (e) {
@@ -782,30 +689,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        // 1. POST via no-cors (fire and forget)
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': payloadJson,
-          }),
-        ]);
-
-        // 2. GET via XHR with retry after 3s (more reliable)
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-            setTimeout(function() {
-              var xhr2 = new XMLHttpRequest();
-              xhr2.open("GET", "$getUrl", true);
-              xhr2.send();
-            }, 3000);
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, payloadJson);
+        webSendAppsScriptGet(getUrl, retryAfter3s: true);
         debugPrint('ApiService: saveProductPrice(${price.id}) sent via POST + GET with retry');
         return true;
       } catch (e) {
@@ -847,23 +732,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': postBody,
-          }),
-        ]);
-
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, postBody);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: deleteProductPrice($productId) sent via POST & GET');
         return true;
       } catch (e) {
@@ -905,23 +775,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': payloadJson,
-          }),
-        ]);
-
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, payloadJson);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: saveWeeklyPrices sent via POST & GET');
         return true;
       } catch (e) {
@@ -958,10 +813,10 @@ class ApiService {
     final Map<String, dynamic> payload = {
       'action': 'updateFobCifInputs',
       'usdRate': usdRate,
-      if (destinationPort != null) 'destinationPort': destinationPort,
-      if (freight != null) 'freight40': freight,
-      if (insurance != null) 'insurance': insurance,
-      if (margin != null) 'margin': margin,
+      'destinationPort': ?destinationPort,
+      'freight40': ?freight,
+      'insurance': ?insurance,
+      'margin': ?margin,
     };
 
     final String payloadJson = json.encode(payload);
@@ -974,23 +829,8 @@ class ApiService {
 
     if (kIsWeb) {
       try {
-        js.context.callMethod('fetch', [
-          targetScriptUrl,
-          js.JsObject.jsify({
-            'method': 'POST',
-            'mode': 'no-cors',
-            'headers': {'Content-Type': 'text/plain;charset=utf-8'},
-            'body': payloadJson,
-          }),
-        ]);
-
-        js.context.callMethod('eval', ['''
-          (function() {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "$getUrl", true);
-            xhr.send();
-          })();
-        ''']);
+        webSendAppsScriptPost(targetScriptUrl, payloadJson);
+        webSendAppsScriptGet(getUrl);
         debugPrint('ApiService: syncCalculatorInputs(usdRate: $usdRate) sent via POST & GET');
         return true;
       } catch (e) {

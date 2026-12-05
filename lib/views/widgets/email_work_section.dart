@@ -937,17 +937,17 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                       decoration: BoxDecoration(
                         color: buyer.marketType.toLowerCase() == 'domestic'
-                            ? const Color(0xFFEA580C).withValues(alpha: 0.1)
-                            : const Color(0xFF3B82F6).withValues(alpha: 0.1),
+                            ? const Color(0xFF059669).withValues(alpha: 0.1)
+                            : const Color(0xFF2563EB).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        buyer.marketType.toLowerCase() == 'domestic' ? '🇮🇳 Dom' : '🌍 Intl',
+                        buyer.marketType.toLowerCase() == 'domestic' ? 'Dom' : 'Intl',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
                           color: buyer.marketType.toLowerCase() == 'domestic'
-                              ? const Color(0xFFEA580C)
+                              ? const Color(0xFF059669)
                               : const Color(0xFF2563EB),
                         ),
                       ),
@@ -1185,24 +1185,24 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                     : '1-Click: Mark as Sent (If already sent in Outlook)',
                 child: InkWell(
                   onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
                     await p.markEmailSent(buyer.id, targetBuyer: buyer);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Row(
-                            children: [
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(child: Text('✅ Marked "${buyer.company}" as Sent & Scheduled Follow-up in 7 days')),
-                            ],
-                          ),
-                          backgroundColor: const Color(0xFF0F172A),
-                          duration: const Duration(seconds: 3),
-                          behavior: SnackBarBehavior.floating,
-                          width: 420,
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Row(
+                          children: [
+                            const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text('✅ Marked "${buyer.company}" as Sent & Scheduled Follow-up in 7 days')),
+                          ],
                         ),
-                      );
-                    }
+                        backgroundColor: const Color(0xFF0F172A),
+                        duration: const Duration(seconds: 3),
+                        behavior: SnackBarBehavior.floating,
+                        width: 420,
+                      ),
+                    );
                   },
                   borderRadius: BorderRadius.circular(8),
                   child: Container(

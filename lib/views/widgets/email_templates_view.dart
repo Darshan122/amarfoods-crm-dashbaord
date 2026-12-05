@@ -476,12 +476,12 @@ class _EmailTemplatesViewState extends State<EmailTemplatesView> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
                     await _templateService.resetToDefaults();
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Restored all templates to default!')),
-                      );
-                    }
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Restored all templates to default!')),
+                    );
                   },
                   icon: const Icon(Icons.restart_alt_rounded, size: 18),
                   label: const Text('Reset Defaults', style: TextStyle(fontWeight: FontWeight.bold)),

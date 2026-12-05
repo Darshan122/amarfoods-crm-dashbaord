@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/buyer.dart';
 import '../models/buyer_contact.dart';
+import '../models/product_catalog.dart';
+import '../utils/ist_schedule.dart';
 
 class _ContactEntry {
   final String id;
@@ -54,16 +56,25 @@ class _BuyerDialogState extends State<BuyerDialog> {
   final List<TextEditingController> _phoneCtrls = [];
   late TextEditingController _followUpDateCtrl;
   late TextEditingController _notesCtrl;
+  late TextEditingController _countryCtrl;
+  late TextEditingController _stateCtrl;
+  late TextEditingController _cityCtrl;
+  late TextEditingController _clusterCtrl;
+  late TextEditingController _callsCtrl;
   final List<_ContactEntry> _contactEntries = [];
 
   String _connectionType = 'Email';
   String _status = 'New';
   String _clientReply = 'Pending';
   String _marketType = 'International';
+  String _buyerCategory = '';
+  String _priority = 'Medium';
+  bool _qualified = false;
+  final List<String> _interestedProducts = [];
 
-  final List<String> _connectionTypes = ['Email', 'WhatsApp', 'LinkedIn', 'Viber', 'Web Form', 'Social Media'];
-  final List<String> _statuses = ['New', 'Contacted', 'First Email Sent', 'Follow-Up Sent', 'Replied', 'Hold'];
-  final List<String> _clientReplies = ['Pending', 'Hold', 'Yes', 'No'];
+  final List<String> _connectionTypes = ['Email', 'WhatsApp', 'LinkedIn', 'Phone Call', 'Viber', 'Web Form', 'Social Media'];
+  final List<String> _statuses = ['New', 'Contacted', 'First Email Sent', 'Follow-Up Sent', 'Qualified', 'Interested', 'Replied', 'Converted', 'Hold', 'Lost'];
+  final List<String> _clientReplies = ['Pending', 'Hold', 'Yes', 'No', 'No Interest'];
   final List<String> _marketTypes = ['International', 'Domestic'];
 
   @override
@@ -122,6 +133,17 @@ class _BuyerDialogState extends State<BuyerDialog> {
     }
     _followUpDateCtrl = TextEditingController(text: dateVal);
     _notesCtrl = TextEditingController(text: b?.notesWithoutContacts ?? '');
+    _countryCtrl = TextEditingController(text: b?.country ?? '');
+    _stateCtrl = TextEditingController(text: b?.state ?? '');
+    _cityCtrl = TextEditingController(text: b?.city ?? '');
+    _clusterCtrl = TextEditingController(text: b?.industrialCluster ?? '');
+    _callsCtrl = TextEditingController(text: (b?.callsMade ?? 0).toString());
+    _buyerCategory = b?.buyerCategory ?? '';
+    _priority = Buyer.priorityOptions.contains(b?.priority) ? b!.priority : 'Medium';
+    _qualified = b?.qualified ?? false;
+    if (b != null) {
+      _interestedProducts.addAll(b.interestedProducts);
+    }
 
     final initialContacts = b?.contacts ?? [];
     final isFallbackSingle = initialContacts.length == 1 &&
@@ -208,6 +230,11 @@ class _BuyerDialogState extends State<BuyerDialog> {
     }
     _followUpDateCtrl.dispose();
     _notesCtrl.dispose();
+    _countryCtrl.dispose();
+    _stateCtrl.dispose();
+    _cityCtrl.dispose();
+    _clusterCtrl.dispose();
+    _callsCtrl.dispose();
     for (var ce in _contactEntries) {
       ce.dispose();
     }
@@ -507,7 +534,17 @@ class _BuyerDialogState extends State<BuyerDialog> {
                               DropdownMenuItem(value: 'Domestic', child: Text('🇮🇳 Domestic (India)')),
                             ],
                             onChanged: (val) {
-                              if (val != null) setState(() => _marketType = val);
+                              if (val != null) {
+                                setState(() {
+                                  _marketType = val;
+                                  final allowed = val == 'Domestic'
+                                      ? Buyer.domesticCategories
+                                      : Buyer.internationalCategories;
+                                  if (!allowed.contains(_buyerCategory)) {
+                                    _buyerCategory = '';
+                                  }
+                                });
+                              }
                             },
                           ),
                         ),
@@ -525,6 +562,180 @@ class _BuyerDialogState extends State<BuyerDialog> {
                               if (val != null) setState(() => _connectionType = val);
                             },
                           ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // ROW 3b: Market-Specific Location & Category Fields
+                      if (_marketType == 'International')
+                        _buildFormPair(
+                          isMobile,
+                          _buildLabeledField(
+                            label: 'Country (International)',
+                            child: TextFormField(
+                              controller: _countryCtrl,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration('e.g., Germany, USA, Vietnam, UAE'),
+                            ),
+                          ),
+                          _buildLabeledField(
+                            label: 'International Buyer Category',
+                            child: DropdownButtonFormField<String>(
+                              initialValue: Buyer.internationalCategories.contains(_buyerCategory) ? _buyerCategory : null,
+                              hint: const Text('Select category', style: TextStyle(fontSize: 13)),
+                              dropdownColor: Colors.white,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration(''),
+                              items: Buyer.internationalCategories
+                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                                  .toList(),
+                              onChanged: (val) => setState(() => _buyerCategory = val ?? ''),
+                            ),
+                          ),
+                        )
+                      else ...[
+                        _buildFormPair(
+                          isMobile,
+                          _buildLabeledField(
+                            label: 'Indian State (Domestic)',
+                            child: TextFormField(
+                              controller: _stateCtrl,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration('e.g., Gujarat, Maharashtra, Rajasthan'),
+                            ),
+                          ),
+                          _buildLabeledField(
+                            label: 'City',
+                            child: TextFormField(
+                              controller: _cityCtrl,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration('e.g., Ahmedabad, Unjha, Indore'),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        _buildFormPair(
+                          isMobile,
+                          _buildLabeledField(
+                            label: 'Industrial Cluster / Hub',
+                            child: TextFormField(
+                              controller: _clusterCtrl,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration('e.g., Unjha Spice Hub, Naroda GIDC'),
+                            ),
+                          ),
+                          _buildLabeledField(
+                            label: 'Domestic Buyer Category',
+                            child: DropdownButtonFormField<String>(
+                              initialValue: Buyer.domesticCategories.contains(_buyerCategory) ? _buyerCategory : null,
+                              hint: const Text('Select category', style: TextStyle(fontSize: 13)),
+                              dropdownColor: Colors.white,
+                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                              decoration: _inputDecoration(''),
+                              items: Buyer.domesticCategories
+                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                                  .toList(),
+                              onChanged: (val) => setState(() => _buyerCategory = val ?? ''),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
+
+                      // ROW 3c: Priority | Calls Made | Qualified Flag
+                      _buildFormPair(
+                        isMobile,
+                        _buildLabeledField(
+                          label: 'Priority',
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _priority,
+                            dropdownColor: Colors.white,
+                            style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                            decoration: _inputDecoration(''),
+                            items: Buyer.priorityOptions
+                                .map((pr) => DropdownMenuItem(value: pr, child: Text(pr)))
+                                .toList(),
+                            onChanged: (val) {
+                              if (val != null) setState(() => _priority = val);
+                            },
+                          ),
+                        ),
+                        _buildLabeledField(
+                          label: 'Calls Made & Qualification',
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 90,
+                                child: TextFormField(
+                                  controller: _callsCtrl,
+                                  keyboardType: TextInputType.number,
+                                  style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
+                                  decoration: _inputDecoration('0'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  dense: true,
+                                  title: const Text('Qualified Lead', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                  value: _qualified,
+                                  onChanged: (v) => setState(() => _qualified = v ?? false),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Interested Products Quick Selector
+                      _buildLabeledField(
+                        label: 'Interested Products (Own-Manufactured & Sourced)',
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            'Dehydrated White Onion',
+                            'Dehydrated Red Onion',
+                            'Dehydrated Pink Onion',
+                            'Dehydrated Garlic',
+                            'Crispy Fried Onion',
+                            'Cumin',
+                            'Coriander',
+                            'Fennel',
+                            'Turmeric',
+                            'Sesame',
+                            'Dry Ginger',
+                            'Moringa',
+                            'Kasuri Methi',
+                          ].map((prod) {
+                            final isSel = _interestedProducts.contains(prod);
+                            final isOwn = AmarFoodsCatalog.classifyProductName(prod) ==
+                                ProductSourceType.ownManufactured;
+                            return FilterChip(
+                              label: Text(
+                                prod,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                                  color: isSel ? Colors.white : const Color(0xFF334155),
+                                ),
+                              ),
+                              selected: isSel,
+                              selectedColor: isOwn ? const Color(0xFF0F294A) : const Color(0xFF0F766E),
+                              backgroundColor: const Color(0xFFF8FAFC),
+                              onSelected: (checked) {
+                                setState(() {
+                                  if (checked) {
+                                    _interestedProducts.add(prod);
+                                  } else {
+                                    _interestedProducts.remove(prod);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -687,7 +898,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
       email: emailStr,
       phone: phoneStr,
       connectionMethod: _connectionType,
-      connectionDate: widget.buyer?.connectionDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+      connectionDate: widget.buyer?.connectionDate ?? IstSchedule.todayKey(),
       firstEmailDate: widget.buyer?.firstEmailDate ?? '',
       nextDueDate: standardDate,
       clientReply: _clientReply,
@@ -697,6 +908,18 @@ class _BuyerDialogState extends State<BuyerDialog> {
       nextAction: widget.buyer?.nextAction ?? 'Follow-Up',
       notes: notesWithContacts,
       marketType: _marketType,
+      country: _marketType == 'International' ? _countryCtrl.text.trim() : '',
+      state: _marketType == 'Domestic' ? _stateCtrl.text.trim() : '',
+      city: _marketType == 'Domestic' ? _cityCtrl.text.trim() : '',
+      industrialCluster: _marketType == 'Domestic' ? _clusterCtrl.text.trim() : '',
+      buyerCategory: _buyerCategory,
+      interestedProducts: List<String>.from(_interestedProducts),
+      priority: _priority,
+      qualified: _qualified,
+      callsMade: int.tryParse(_callsCtrl.text.trim()) ?? (widget.buyer?.callsMade ?? 0),
+      lastContactDate: widget.buyer?.lastContactDate ?? '',
+      lostReason: widget.buyer?.lostReason ?? '',
+      createdAt: widget.buyer?.createdAt ?? IstSchedule.todayKey(),
     );
 
     Buyer? duplicate;

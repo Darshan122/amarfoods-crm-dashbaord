@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import '../utils/ist_schedule.dart';
 import 'buyer_contact.dart';
 
 class Buyer {
@@ -21,6 +22,43 @@ class Buyer {
   final String notes; // Col 15: Notes
   final String marketType; // 'International' or 'Domestic'
 
+  // Structured market, pipeline & follow-up fields (additive, backward-compatible)
+  final String country; // International: target country
+  final String state; // Domestic: Indian state
+  final String city; // Domestic: city
+  final String industrialCluster; // Domestic: industrial cluster/GIDC
+  final String buyerCategory; // Segment-specific category
+  final List<String> interestedProducts; // Product names from Product Master
+  final String priority; // 'High' | 'Medium' | 'Low'
+  final bool qualified; // Qualified lead flag
+  final int callsMade; // Domestic/Intl call counter
+  final String lastContactDate; // yyyy-MM-dd
+  final String lostReason; // Optional reason when lost
+  final String createdAt; // yyyy-MM-dd
+
+  static const List<String> internationalCategories = [
+    'Importer',
+    'Distributor',
+    'Food Manufacturer',
+    'Ingredient Buyer',
+    'Seasoning Manufacturer',
+    'Merchant Exporter',
+    'Sourcing Agent',
+  ];
+
+  static const List<String> domesticCategories = [
+    'Masala Manufacturer',
+    'Spice Manufacturer',
+    'Namkeen Manufacturer',
+    'Snack Manufacturer',
+    'Food Processor',
+    'Ingredient Distributor',
+    'Wholesaler',
+    'Merchant Exporter',
+  ];
+
+  static const List<String> priorityOptions = ['High', 'Medium', 'Low'];
+
   Buyer({
     required this.id,
     this.srNo = 1,
@@ -39,6 +77,18 @@ class Buyer {
     this.nextAction = 'Follow-Up',
     required this.notes,
     this.marketType = 'International',
+    this.country = '',
+    this.state = '',
+    this.city = '',
+    this.industrialCluster = '',
+    this.buyerCategory = '',
+    this.interestedProducts = const [],
+    this.priority = 'Medium',
+    this.qualified = false,
+    this.callsMade = 0,
+    this.lastContactDate = '',
+    this.lostReason = '',
+    this.createdAt = '',
   });
 
   static String formatBuyerId(int number) {
@@ -50,15 +100,35 @@ class Buyer {
     final formattedId = rawId.startsWith('AF-') ? rawId : formatBuyerId(index);
 
     String rawWebsite = '';
-    for (var k in ['Importer Website', 'Website', 'website', 'importer_website', 'importerWebsite', 'Url', 'url', 'Link', 'link']) {
-      if (json[k] != null && json[k].toString().trim().isNotEmpty && json[k].toString().trim() != 'N/A') {
+    for (var k in [
+      'Importer Website',
+      'Website',
+      'website',
+      'importer_website',
+      'importerWebsite',
+      'Url',
+      'url',
+      'Link',
+      'link',
+    ]) {
+      if (json[k] != null &&
+          json[k].toString().trim().isNotEmpty &&
+          json[k].toString().trim() != 'N/A') {
         rawWebsite = json[k].toString().trim();
         break;
       }
     }
 
     String connDate = '';
-    for (var k in ['Connection Date', 'ConnectionDate', 'connection_date', 'Connection_Date', 'connectionDate', 'CONN_DATE', 'Date']) {
+    for (var k in [
+      'Connection Date',
+      'ConnectionDate',
+      'connection_date',
+      'Connection_Date',
+      'connectionDate',
+      'CONN_DATE',
+      'Date',
+    ]) {
       if (json[k] != null && json[k].toString().trim().isNotEmpty) {
         connDate = json[k].toString().trim();
         break;
@@ -66,7 +136,15 @@ class Buyer {
     }
 
     String rawMarket = 'International';
-    for (var k in ['Market Type', 'MarketType', 'market_type', 'Market', 'market', 'Region', 'region']) {
+    for (var k in [
+      'Market Type',
+      'MarketType',
+      'market_type',
+      'Market',
+      'market',
+      'Region',
+      'region',
+    ]) {
       if (json[k] != null && json[k].toString().trim().isNotEmpty) {
         final val = json[k].toString().trim();
         if (val.toLowerCase().contains('dom')) {
@@ -78,7 +156,8 @@ class Buyer {
       }
     }
 
-    String rawPhone = json['Phone']?.toString() ?? json['phone']?.toString() ?? '';
+    String rawPhone =
+        json['Phone']?.toString() ?? json['phone']?.toString() ?? '';
     if (rawPhone.startsWith("'")) rawPhone = rawPhone.substring(1).trim();
     final lowerPhone = rawPhone.toLowerCase();
     if (lowerPhone == '#error!' ||
@@ -92,24 +171,95 @@ class Buyer {
       rawPhone = '';
     }
 
+    final rawProducts =
+        json['interestedProducts'] ?? json['InterestedProducts'];
+    final List<String> parsedProducts = rawProducts is List
+        ? rawProducts
+              .map((e) => e.toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList()
+        : (rawProducts is String && rawProducts.trim().isNotEmpty
+              ? rawProducts
+                    .split(',')
+                    .map((e) => e.trim())
+                    .where((e) => e.isNotEmpty)
+                    .toList()
+              : <String>[]);
+
+    final rawCalls = json['callsMade'] ?? json['CallsMade'];
+    final parsedCalls = rawCalls is num
+        ? rawCalls.toInt()
+        : int.tryParse(rawCalls?.toString() ?? '0') ?? 0;
+
     return Buyer(
       id: formattedId,
       srNo: int.tryParse(json['SR_NO']?.toString() ?? '') ?? index,
-      company: json['Company']?.toString() ?? json['Importer Company']?.toString() ?? 'Importer #$index',
+      company:
+          json['Company']?.toString() ??
+          json['Importer Company']?.toString() ??
+          'Importer #$index',
       website: rawWebsite,
       email: json['Email']?.toString() ?? '',
       phone: rawPhone,
-      connectionMethod: json['ConnectionMethod']?.toString() ?? json['Connection Method']?.toString() ?? 'Email',
+      connectionMethod:
+          json['ConnectionMethod']?.toString() ??
+          json['Connection Method']?.toString() ??
+          'Email',
       connectionDate: connDate,
-      firstEmailDate: json['FirstEmailDate']?.toString() ?? json['First Email Date']?.toString() ?? '',
-      nextDueDate: json['FollowUpDate']?.toString() ?? json['Follow Up Date']?.toString() ?? '',
-      clientReply: json['ClientReply']?.toString() ?? json['Client Reply']?.toString() ?? 'Pending',
-      lastEmailDate: json['LastEmailDate']?.toString() ?? json['Last Email Date']?.toString() ?? '',
-      followupCount: int.tryParse(json['FollowupCount']?.toString() ?? json['Follow-Up Count']?.toString() ?? '0') ?? 0,
-      status: json['CurrentStatus']?.toString() ?? json['Current Status']?.toString() ?? json['Status']?.toString() ?? 'New',
-      nextAction: json['NextAction']?.toString() ?? json['Next Action']?.toString() ?? 'Follow-Up',
+      firstEmailDate:
+          json['FirstEmailDate']?.toString() ??
+          json['First Email Date']?.toString() ??
+          '',
+      nextDueDate:
+          json['FollowUpDate']?.toString() ??
+          json['Follow Up Date']?.toString() ??
+          '',
+      clientReply:
+          json['ClientReply']?.toString() ??
+          json['Client Reply']?.toString() ??
+          'Pending',
+      lastEmailDate:
+          json['LastEmailDate']?.toString() ??
+          json['Last Email Date']?.toString() ??
+          '',
+      followupCount:
+          int.tryParse(
+            json['FollowupCount']?.toString() ??
+                json['Follow-Up Count']?.toString() ??
+                '0',
+          ) ??
+          0,
+      status:
+          json['CurrentStatus']?.toString() ??
+          json['Current Status']?.toString() ??
+          json['Status']?.toString() ??
+          'New',
+      nextAction:
+          json['NextAction']?.toString() ??
+          json['Next Action']?.toString() ??
+          'Follow-Up',
       notes: json['Notes']?.toString() ?? '',
       marketType: rawMarket,
+      country: json['country']?.toString() ?? json['Country']?.toString() ?? '',
+      state: json['state']?.toString() ?? json['State']?.toString() ?? '',
+      city: json['city']?.toString() ?? json['City']?.toString() ?? '',
+      industrialCluster:
+          json['industrialCluster']?.toString() ??
+          json['IndustrialCluster']?.toString() ??
+          '',
+      buyerCategory:
+          json['buyerCategory']?.toString() ??
+          json['BuyerCategory']?.toString() ??
+          '',
+      interestedProducts: parsedProducts,
+      priority: json['priority']?.toString().isNotEmpty == true
+          ? json['priority'].toString()
+          : 'Medium',
+      qualified: json['qualified'] == true,
+      callsMade: parsedCalls,
+      lastContactDate: json['lastContactDate']?.toString() ?? '',
+      lostReason: json['lostReason']?.toString() ?? '',
+      createdAt: json['createdAt']?.toString() ?? connDate,
     );
   }
 
@@ -132,6 +282,19 @@ class Buyer {
       'Next Action': nextAction,
       'Notes': notes,
       'Market Type': marketType,
+      if (country.isNotEmpty) 'country': country,
+      if (state.isNotEmpty) 'state': state,
+      if (city.isNotEmpty) 'city': city,
+      if (industrialCluster.isNotEmpty) 'industrialCluster': industrialCluster,
+      if (buyerCategory.isNotEmpty) 'buyerCategory': buyerCategory,
+      if (interestedProducts.isNotEmpty)
+        'interestedProducts': interestedProducts,
+      'priority': priority,
+      'qualified': qualified,
+      'callsMade': callsMade,
+      if (lastContactDate.isNotEmpty) 'lastContactDate': lastContactDate,
+      if (lostReason.isNotEmpty) 'lostReason': lostReason,
+      if (createdAt.isNotEmpty) 'createdAt': createdAt,
     };
   }
 
@@ -153,6 +316,18 @@ class Buyer {
     String? nextAction,
     String? notes,
     String? marketType,
+    String? country,
+    String? state,
+    String? city,
+    String? industrialCluster,
+    String? buyerCategory,
+    List<String>? interestedProducts,
+    String? priority,
+    bool? qualified,
+    int? callsMade,
+    String? lastContactDate,
+    String? lostReason,
+    String? createdAt,
   }) {
     return Buyer(
       id: id ?? this.id,
@@ -172,6 +347,18 @@ class Buyer {
       nextAction: nextAction ?? this.nextAction,
       notes: notes ?? this.notes,
       marketType: marketType ?? this.marketType,
+      country: country ?? this.country,
+      state: state ?? this.state,
+      city: city ?? this.city,
+      industrialCluster: industrialCluster ?? this.industrialCluster,
+      buyerCategory: buyerCategory ?? this.buyerCategory,
+      interestedProducts: interestedProducts ?? this.interestedProducts,
+      priority: priority ?? this.priority,
+      qualified: qualified ?? this.qualified,
+      callsMade: callsMade ?? this.callsMade,
+      lastContactDate: lastContactDate ?? this.lastContactDate,
+      lostReason: lostReason ?? this.lostReason,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
@@ -212,30 +399,133 @@ class Buyer {
     return null;
   }
 
-  bool isDueToday() {
-    final reply = clientReply.toLowerCase();
-    if (reply == 'yes' || reply == 'converted') return false;
+  bool get isDomestic => marketType.toLowerCase().contains('dom');
+  bool get isInternational => !isDomestic;
+
+  String get effectiveLocation {
+    if (isInternational) return country.trim();
+    return [
+      city.trim(),
+      state.trim(),
+      industrialCluster.trim(),
+    ].where((e) => e.isNotEmpty).join(', ');
+  }
+
+  String get effectiveLastContactDate {
+    if (lastContactDate.trim().isNotEmpty) return lastContactDate.trim();
+    if (lastEmailDate.trim().isNotEmpty) return lastEmailDate.trim();
+    if (firstEmailDate.trim().isNotEmpty) return firstEmailDate.trim();
+    return connectionDate.trim();
+  }
+
+  String get primaryProduct => interestedProducts.isNotEmpty
+      ? interestedProducts.first
+      : 'Dehydrated Onion / Spices';
+
+  String get primaryContactName {
+    final c = contacts;
+    if (c.isNotEmpty && c.first.name.trim().isNotEmpty) {
+      return c.first.name.trim();
+    }
+    return email.isNotEmpty ? email.split(',').first.trim() : 'Primary Contact';
+  }
+
+  bool get isLostLead {
+    final s = status.toLowerCase();
+    final r = clientReply.toLowerCase();
+    return s == 'lost' ||
+        s == 'no interest' ||
+        s == 'not interested' ||
+        r == 'no interest' ||
+        r == 'no';
+  }
+
+  bool get isWonOrConverted {
+    final s = status.toLowerCase();
+    final r = clientReply.toLowerCase();
+    return s == 'converted' || s == 'won' || r == 'yes' || r == 'converted';
+  }
+
+  bool get isQualifiedLead {
+    if (qualified) return true;
+    final s = status.toLowerCase();
+    return isWonOrConverted ||
+        s == 'qualified' ||
+        s == 'interested' ||
+        s == 'replied';
+  }
+
+  bool get isContacted {
+    final s = status.toLowerCase();
+    return followupCount > 0 ||
+        callsMade > 0 ||
+        firstEmailDate.trim().isNotEmpty ||
+        lastEmailDate.trim().isNotEmpty ||
+        lastContactDate.trim().isNotEmpty ||
+        (s != 'new' && s != 'first email pending');
+  }
+
+  bool get hasReply {
+    final s = status.toLowerCase();
+    final r = clientReply.toLowerCase();
+    return r == 'yes' ||
+        s == 'replied' ||
+        s == 'interested' ||
+        s == 'converted';
+  }
+
+  bool isDueToday([DateTime? referenceUtc]) {
+    if (isWonOrConverted || isLostLead) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
     if (dueDate == null) return false;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = IstSchedule.todayIst(referenceUtc);
     return !dueDate.isAfter(today);
   }
 
-  bool isOverdue() {
-    final reply = clientReply.toLowerCase();
-    if (reply == 'yes' || reply == 'converted') return false;
-    if (nextDueDate.isEmpty) return false;
+  bool isStrictlyDueToday([DateTime? referenceUtc]) {
+    if (isWonOrConverted || isLostLead) return false;
+    if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
     if (dueDate == null) return false;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+    final today = IstSchedule.todayIst(referenceUtc);
+    return dueDate.year == today.year &&
+        dueDate.month == today.month &&
+        dueDate.day == today.day;
+  }
+
+  bool isOverdue([DateTime? referenceUtc]) {
+    if (isWonOrConverted || isLostLead) return false;
+    if (nextDueDate.trim().isEmpty) return false;
+
+    final dueDate = parseDate(nextDueDate);
+    if (dueDate == null) return false;
+
+    final today = IstSchedule.todayIst(referenceUtc);
     return dueDate.isBefore(today);
+  }
+
+  bool isUpcoming([DateTime? referenceUtc]) {
+    if (isWonOrConverted || isLostLead) return false;
+    if (nextDueDate.trim().isEmpty) return false;
+
+    final dueDate = parseDate(nextDueDate);
+    if (dueDate == null) return false;
+
+    final today = IstSchedule.todayIst(referenceUtc);
+    return dueDate.isAfter(today);
+  }
+
+  bool isCompletedFollowup([DateTime? referenceUtc]) {
+    if (isWonOrConverted || status.toLowerCase() == 'completed') return true;
+    final todayKey = IstSchedule.todayKey(referenceUtc);
+    return (lastEmailDate.trim() == todayKey ||
+            lastContactDate.trim() == todayKey) &&
+        isUpcoming(referenceUtc);
   }
 
   int get nextFollowupStep {
@@ -275,7 +565,8 @@ class Buyer {
   }
 
   String get actionButtonLabel {
-    if (clientReply.toLowerCase() == 'yes' || status.toLowerCase() == 'converted') {
+    if (clientReply.toLowerCase() == 'yes' ||
+        status.toLowerCase() == 'converted') {
       return 'Converted';
     }
     if (firstEmailDate.trim().isEmpty) {
@@ -301,7 +592,10 @@ class Buyer {
     final list = <BuyerContact>[];
 
     // 1. Primary format: <<<CONTACTS_START>>> ... <<<CONTACTS_END>>>
-    final blockMatch = RegExp(r'<<<CONTACTS_START>>>(.*?)<<<CONTACTS_END>>>', dotAll: true).firstMatch(notes);
+    final blockMatch = RegExp(
+      r'<<<CONTACTS_START>>>(.*?)<<<CONTACTS_END>>>',
+      dotAll: true,
+    ).firstMatch(notes);
     if (blockMatch != null) {
       final content = blockMatch.group(1)?.trim() ?? '';
       final lines = content.split('\n');
@@ -342,13 +636,21 @@ class Buyer {
       final parts = notes.split(RegExp(r'[;\n]'));
       for (var p in parts) {
         final trimmed = p.trim();
-        if (trimmed.contains('linkedin.com') && !trimmed.startsWith('<<<') && !trimmed.contains('[CONTACTS:')) {
+        if (trimmed.contains('linkedin.com') &&
+            !trimmed.startsWith('<<<') &&
+            !trimmed.contains('[CONTACTS:')) {
           final c = BuyerContact.parseCompact(trimmed);
           if (c.name.isNotEmpty || c.linkedInUrl.isNotEmpty) {
             // Avoid duplicate if already in list
-            final alreadyExists = list.any((existing) =>
-                (c.linkedInUrl.isNotEmpty && existing.linkedInUrl.isNotEmpty && existing.linkedInUrl == c.linkedInUrl) ||
-                (c.name.isNotEmpty && existing.name.isNotEmpty && existing.name.toLowerCase() == c.name.toLowerCase()));
+            final alreadyExists = list.any(
+              (existing) =>
+                  (c.linkedInUrl.isNotEmpty &&
+                      existing.linkedInUrl.isNotEmpty &&
+                      existing.linkedInUrl == c.linkedInUrl) ||
+                  (c.name.isNotEmpty &&
+                      existing.name.isNotEmpty &&
+                      existing.name.toLowerCase() == c.name.toLowerCase()),
+            );
             if (!alreadyExists) {
               list.add(c);
             }
@@ -359,22 +661,28 @@ class Buyer {
 
     // 4. Default fallback: If no explicit contacts, but website or connection is LinkedIn
     if (list.isEmpty) {
-      final isLinkedIn = connectionMethod.toLowerCase().contains('linkedin') ||
+      final isLinkedIn =
+          connectionMethod.toLowerCase().contains('linkedin') ||
           website.toLowerCase().contains('linkedin.com');
       if (isLinkedIn) {
-        list.add(BuyerContact(
-          name: company,
-          role: 'Procurement',
-          linkedInUrl: website.contains('linkedin') ? website : '',
-          status: followupCount > 0 ? 'Connect Sent' : 'Not Contacted',
-        ));
+        list.add(
+          BuyerContact(
+            name: company,
+            role: 'Procurement',
+            linkedInUrl: website.contains('linkedin') ? website : '',
+            status: followupCount > 0 ? 'Connect Sent' : 'Not Contacted',
+          ),
+        );
       }
     }
     return list;
   }
 
   /// Embeds multiple contacts cleanly into notes string (100% backward compatible with Sheet1 Column O)
-  static String embedContactsInNotes(String baseNotes, List<BuyerContact> contactsList) {
+  static String embedContactsInNotes(
+    String baseNotes,
+    List<BuyerContact> contactsList,
+  ) {
     String cleanNotes = _stripAllContactsFromNotes(baseNotes);
     if (contactsList.isEmpty) return cleanNotes;
 
@@ -394,7 +702,10 @@ class Buyer {
   static String _stripAllContactsFromNotes(String text) {
     var result = text;
     // Strip <<<CONTACTS_START>>> ... <<<CONTACTS_END>>>
-    result = result.replaceAll(RegExp(r'<<<CONTACTS_START>>>[\s\S]*?<<<CONTACTS_END>>>'), '');
+    result = result.replaceAll(
+      RegExp(r'<<<CONTACTS_START>>>[\s\S]*?<<<CONTACTS_END>>>'),
+      '',
+    );
 
     // Strip legacy [CONTACTS: ... ]
     if (result.contains('[CONTACTS:')) {
@@ -431,7 +742,9 @@ class Buyer {
     s = s.replaceAll(RegExp(r'[^a-z0-9\s]'), ' ');
     // Remove legal corporate suffixes (inc, ltd, llc, pvt, corp, co, etc.)
     s = s.replaceAll(
-      RegExp(r'\b(sole member co ltd|company limited|company ltd|pvt ltd|private limited|corp|corporation|inc|incorporated|ltd|limited|llc|pvt|co)\b'),
+      RegExp(
+        r'\b(sole member co ltd|company limited|company ltd|pvt ltd|private limited|corp|corporation|inc|incorporated|ltd|limited|llc|pvt|co)\b',
+      ),
       ' ',
     );
     // Collapse whitespace
@@ -443,7 +756,10 @@ class Buyer {
   static String normalizeDomain(String url) {
     String s = url.trim().toLowerCase();
     if (s.isEmpty || s == 'n/a' || s == '-' || s.contains('@')) return '';
-    s = s.replaceAll('https://', '').replaceAll('http://', '').replaceAll('www.', '');
+    s = s
+        .replaceAll('https://', '')
+        .replaceAll('http://', '')
+        .replaceAll('www.', '');
     // Strip trailing paths, queries, fragments
     s = s.split('/')[0].split('?')[0].split('#')[0].trim();
     if (s.length < 4 || !s.contains('.')) return '';
@@ -456,7 +772,11 @@ class Buyer {
     final split = emailField.split(RegExp(r'[,;/\s]+'));
     final List<String> results = [];
     for (var raw in split) {
-      final clean = raw.replaceAll('"', '').replaceAll("'", '').trim().toLowerCase();
+      final clean = raw
+          .replaceAll('"', '')
+          .replaceAll("'", '')
+          .trim()
+          .toLowerCase();
       if (clean.contains('@') &&
           !clean.startsWith('n/a') &&
           !clean.startsWith('-') &&
@@ -482,7 +802,10 @@ class Buyer {
     // 1. Normalized company name match (min 3 chars)
     final normA = normalizeCompany(company);
     final normB = normalizeCompany(other.company);
-    if (normA.isNotEmpty && normB.isNotEmpty && normA.length >= 3 && normB.length >= 3) {
+    if (normA.isNotEmpty &&
+        normB.isNotEmpty &&
+        normA.length >= 3 &&
+        normB.length >= 3) {
       if (normA == normB) return true;
     }
 
@@ -496,14 +819,20 @@ class Buyer {
     // 3. Website domain match (min 4 chars)
     final domA = normalizeDomain(website);
     final domB = normalizeDomain(other.website);
-    if (domA.isNotEmpty && domB.isNotEmpty && domA.length >= 4 && domB.length >= 4) {
+    if (domA.isNotEmpty &&
+        domB.isNotEmpty &&
+        domA.length >= 4 &&
+        domB.length >= 4) {
       if (domA == domB) return true;
     }
 
     // 4. Phone digits match (min 8 digits)
     final phA = cleanPhoneDigits(phone);
     final phB = cleanPhoneDigits(other.phone);
-    if (phA.isNotEmpty && phB.isNotEmpty && phA.length >= 8 && phB.length >= 8) {
+    if (phA.isNotEmpty &&
+        phB.isNotEmpty &&
+        phA.length >= 8 &&
+        phB.length >= 8) {
       if (phA == phB || phA.endsWith(phB) || phB.endsWith(phA)) return true;
     }
 
@@ -534,7 +863,9 @@ class Buyer {
 
     final phA = cleanPhoneDigits(phone);
     final phB = cleanPhoneDigits(other.phone);
-    if (phA.isNotEmpty && phB.isNotEmpty && (phA == phB || phA.endsWith(phB) || phB.endsWith(phA))) {
+    if (phA.isNotEmpty &&
+        phB.isNotEmpty &&
+        (phA == phB || phA.endsWith(phB) || phB.endsWith(phA))) {
       return 'Matching Phone Number (${other.phone})';
     }
 

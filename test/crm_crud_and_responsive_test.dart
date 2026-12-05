@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buyer_crm_app/models/buyer.dart';
+import 'package:buyer_crm_app/models/crm_activity.dart';
+import 'package:buyer_crm_app/models/planner_task.dart';
+import 'package:buyer_crm_app/models/quotation_order.dart';
+import 'package:buyer_crm_app/models/rfq_item.dart';
+import 'package:buyer_crm_app/providers/buyer_provider.dart';
+import 'package:buyer_crm_app/views/dashboard_view.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  group('CRM CRUD, Planner Enforcement & Responsive Layout Tests', () {
+    test(
+      'CRUD preserves permanent IDs on delete and blocks lunch tasks',
+      () async {
+        final p = BuyerProvider(autoLoad: false);
+        addTearDown(p.dispose);
+
+        await p.saveBuyer(
+          Buyer(
+            id: '',
+            srNo: 0,
+            company: 'Alpha Foods',
+            email: 'a@alpha.com',
+            connectionDate: '2026-12-01',
+            firstEmailDate: '',
+            nextDueDate: '2026-12-05',
+            lastEmailDate: '',
+            status: 'New',
+            notes: '',
+            marketType: 'International',
+            country: 'USA',
+          ),
+        );
+
+        await p.saveBuyer(
+          Buyer(
+            id: '',
+            srNo: 0,
+            company: 'Beta Masala',
+            email: 'b@beta.in',
+            connectionDate: '2026-12-02',
+            firstEmailDate: '',
+            nextDueDate: '2026-12-06',
+            lastEmailDate: '',
+            status: 'New',
+            notes: '',
+            marketType: 'Domestic',
+            state: 'Gujarat',
+          ),
+        );
+
+        expect(p.buyers.length, 2);
+        expect(p.buyers[0].id, 'AF-00001');
+        expect(p.buyers[1].id, 'AF-00002');
+
+        // Deleting AF-00001 must NOT renumber AF-00002!
+        await p.deleteBuyer('AF-00001');
+        expect(p.buyers.length, 1);
+        expect(p.buyers[0].id, 'AF-00002');
+        expect(p.maxSrNo, 2);
+
+        // Logging a domestic Call activity increments callsMade on AF-00002
+        await p.addActivity(
+          const CrmActivity(
+            id: '',
+            buyerId: 'AF-00002',
+            companyName: 'Beta Masala',
+            marketType: 'Domestic',
+            type: 'Call',
+            outcome: 'Connected',
+            date: '2026-12-05',
+          ),
+        );
+        expect(p.buyers[0].callsMade, 1);
+
+        // RFQ & Quotation CRUD
+        await p.saveRfq(
+          const RfqItem(
+            id: '',
+            buyerId: 'AF-00002',
+            companyName: 'Beta Masala',
+            marketType: 'Domestic',
+            productName: 'Dehydrated Red Onion',
+            quantity: 5,
+            createdAt: '2026-12-05',
+          ),
+        );
+        expect(p.rfqs.length, 1);
+
+        await p.saveQuotation(
+          const QuotationOrder(
+            id: '',
+            buyerId: 'AF-00002',
+            companyName: 'Beta Masala',
+            marketType: 'Domestic',
+            productName: 'Dehydrated Red Onion',
+            amount: 150000,
+            currency: 'INR',
+            status: 'Won',
+            quoteDate: '2026-12-05',
+          ),
+        );
+        expect(p.metrics.wonOrders, 1);
+        expect(p.metrics.confirmedSalesValueInr, 150000);
+
+        // Planner blocks lunch hour (13:00)
+        final lunchErr = await p.savePlannerTask(
+          const PlannerTask(
+            id: '',
+            title: 'Lunch Call',
+            marketType: 'Domestic',
+            scheduledDate: '2026-12-05',
+            startHour: 13,
+          ),
+        );
+        expect(lunchErr, isNotNull);
+        expect(p.plannerTasks, isEmpty);
+
+        // Planner accepts Domestic task at 14:30
+        final validErr = await p.savePlannerTask(
+          const PlannerTask(
+            id: '',
+            title: 'Call Beta Masala',
+            marketType: 'Domestic',
+            scheduledDate: '2026-12-05',
+            startHour: 14,
+            startMinute: 30,
+          ),
+        );
+        expect(validErr, isNull);
+        expect(p.plannerTasks.length, 1);
+      },
+    );
+
+    testWidgets(
+      'Renders cleanly across Desktop (1440x900) and Mobile (390x844) layouts',
+      (WidgetTester tester) async {
+        final p = BuyerProvider(autoLoad: false);
+        addTearDown(p.dispose);
+
+        // Desktop layout
+        tester.view.physicalSize = const Size(1440, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+
+        await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
+        await tester.pump();
+        expect(find.text('Executive Summary'), findsOneWidget);
+        expect(find.text('International Sales (Export)'), findsOneWidget);
+        expect(find.text('Domestic Sales (India)'), findsOneWidget);
+        expect(find.text('Tasks & Planner'), findsOneWidget);
+
+        // Switch to Tasks & Planner
+        await tester.tap(find.text('Tasks & Planner'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('10:00 AM – 1:00 PM IST  •  International Sales'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('1:00 PM – 2:00 PM IST  •  Lunch Break'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('2:00 PM – 7:00 PM IST  •  Domestic Sales'),
+          findsOneWidget,
+        );
+
+        // Mobile layout across key modules
+        tester.view.physicalSize = const Size(390, 844);
+        await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
+        await tester.pump();
+        expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+
+        p.setActiveTab(MainTab.dashboard);
+        await tester.pump();
+        expect(find.text('Executive Summary'), findsOneWidget);
+
+        p.setActiveTab(MainTab.allImporters);
+        await tester.pump();
+        expect(find.text('Company Database'), findsOneWidget);
+
+        p.setActiveTab(MainTab.priceList);
+        await tester.pump();
+        expect(find.text('Product Master & Price List'), findsOneWidget);
+      },
+    );
+  });
+}

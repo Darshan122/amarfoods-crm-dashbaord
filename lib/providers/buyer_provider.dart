@@ -1917,19 +1917,21 @@ class BuyerProvider extends ChangeNotifier {
   int get sampleFollowupAlertCount =>
       _samples.where((s) => s.needsFollowupNow).length;
 
-  /// Distinct saved Brokers / Process Houses / Suppliers for quick autocomplete.
+  /// Distinct saved Brokers / Process Houses / Suppliers across all sample lines.
   List<({String name, String type, String phone})> get distinctSampleSources {
     final seen = <String>{};
     final out = <({String name, String type, String phone})>[];
     for (final s in _samples) {
-      final key = s.sourcePartyName.trim().toLowerCase();
-      if (key.isEmpty || seen.contains(key)) continue;
-      seen.add(key);
-      out.add((
-        name: s.sourcePartyName.trim(),
-        type: s.sourceType,
-        phone: s.sourcePartyPhone.trim(),
-      ));
+      for (final item in s.effectiveItems) {
+        final key = item.supplierName.trim().toLowerCase();
+        if (key.isEmpty || seen.contains(key)) continue;
+        seen.add(key);
+        out.add((
+          name: item.supplierName.trim(),
+          type: item.sourceType,
+          phone: item.supplierPhone.trim(),
+        ));
+      }
     }
     return out;
   }
@@ -2013,9 +2015,33 @@ class BuyerProvider extends ChangeNotifier {
             trialDays: sample.trialFollowupDays,
           );
 
+    final normalizedItems = sample.effectiveItems;
+    final firstItem = normalizedItems.isNotEmpty ? normalizedItems.first : null;
+
     final target = sample.copyWith(
       id: isNew ? 'SMP-${DateTime.now().millisecondsSinceEpoch}' : sample.id,
       sampleCode: resolvedCode,
+      items: normalizedItems,
+      productName: firstItem != null
+          ? firstItem.productName
+          : sample.productName,
+      productSource: firstItem != null
+          ? firstItem.productSource
+          : sample.productSource,
+      sampleWeight: firstItem != null
+          ? firstItem.sampleWeight
+          : sample.sampleWeight,
+      sourceType: firstItem != null ? firstItem.sourceType : sample.sourceType,
+      sourcePartyName: firstItem != null
+          ? firstItem.supplierName
+          : sample.sourcePartyName,
+      sourcePartyPhone: firstItem != null
+          ? firstItem.supplierPhone
+          : sample.sourcePartyPhone,
+      sourceLotOrSpec: firstItem != null
+          ? firstItem.lotOrSpec
+          : sample.sourceLotOrSpec,
+      sourceRate: firstItem != null ? firstItem.rate : sample.sourceRate,
       takenDate: sample.takenDate.trim().isNotEmpty
           ? sample.takenDate.trim()
           : today,
@@ -2044,9 +2070,14 @@ class BuyerProvider extends ChangeNotifier {
     final ok = await _firestoreService.saveSample(target);
 
     if (logActivity && (isNew || previous?.stage != target.stage)) {
-      final sourceDesc = target.sourcePartyName.isNotEmpty
-          ? '${target.sourceType}: ${target.sourcePartyName}'
-          : target.sourceType;
+      final lineDesc = target.effectiveItems
+          .map(
+            (it) =>
+                '${it.productName} (${it.sampleWeight}'
+                '${it.rate.isNotEmpty ? ', Rate: ${it.rate}' : ''}'
+                '${it.supplierName.isNotEmpty ? ', From: ${it.supplierName}' : ''})',
+          )
+          .join(' | ');
       await addActivity(
         CrmActivity(
           id: '',
@@ -2057,9 +2088,9 @@ class BuyerProvider extends ChangeNotifier {
           outcome: target.stage,
           date: today,
           contactPerson: target.contactPerson,
-          product: target.productName,
+          product: target.productsHeadline,
           notes:
-              '${target.sampleCode} (${target.sampleWeight}) from $sourceDesc'
+              '${target.sampleCode}: $lineDesc'
               '${target.trackingNumber.isNotEmpty ? ' • AWB: ${target.trackingNumber}' : ''}',
         ),
       );

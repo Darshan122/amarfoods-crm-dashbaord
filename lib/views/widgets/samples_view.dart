@@ -9,8 +9,9 @@ import '../../utils/crm_theme.dart';
 import '../../utils/ist_schedule.dart';
 
 /// Sample Tracker Module:
-/// Tracks samples end-to-end: Broker / Process House / Factory source -> Buyer dispatch ->
-/// automatic courier transit & follow-up alerts (1d Gujarat, 4d Rest of India, 8d International).
+/// Tracks single or multi-product samples end-to-end:
+/// Manual Supplier / Broker / Process House source + per-product Rate ->
+/// Buyer dispatch -> courier transit SLA (1d Gujarat, 4d Rest of India, 8d International) -> Follow-up.
 class SamplesView extends StatefulWidget {
   final BuyerProvider provider;
   const SamplesView({super.key, required this.provider});
@@ -56,16 +57,20 @@ class _SamplesViewState extends State<SamplesView> {
       }
       if (_search.trim().isNotEmpty) {
         final q = _search.trim().toLowerCase();
-        final match =
+        final topMatch =
             s.sampleCode.toLowerCase().contains(q) ||
             s.companyName.toLowerCase().contains(q) ||
-            s.sourcePartyName.toLowerCase().contains(q) ||
-            s.sourceType.toLowerCase().contains(q) ||
-            s.productName.toLowerCase().contains(q) ||
-            s.sourceLotOrSpec.toLowerCase().contains(q) ||
             s.trackingNumber.toLowerCase().contains(q) ||
             s.destinationLocation.toLowerCase().contains(q);
-        if (!match) return false;
+        final lineMatch = s.effectiveItems.any(
+          (it) =>
+              it.productName.toLowerCase().contains(q) ||
+              it.supplierName.toLowerCase().contains(q) ||
+              it.sourceType.toLowerCase().contains(q) ||
+              it.rate.toLowerCase().contains(q) ||
+              it.lotOrSpec.toLowerCase().contains(q),
+        );
+        if (!topMatch && !lineMatch) return false;
       }
       return true;
     }).toList();
@@ -84,8 +89,8 @@ class _SamplesViewState extends State<SamplesView> {
       return a.nextFollowupDate.compareTo(b.nextFollowupDate);
     });
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -129,7 +134,7 @@ class _SamplesViewState extends State<SamplesView> {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Transit SLA: Gujarat = 1 Day (Next Day) • Rest of India = 4 Days • International = 8 Days',
+                            'Supports multi-product parcels, manual Supplier/Broker names & per-product rates • Transit SLA: Gujarat 1d • India 4d • Intl 8d',
                             style: TextStyle(
                               color: CrmColors.textMuted,
                               fontSize: 11.5,
@@ -227,7 +232,7 @@ class _SamplesViewState extends State<SamplesView> {
                   fillColor: Colors.white,
                   prefixIcon: const Icon(Icons.search_rounded, size: 18),
                   hintText:
-                      'Search sample code (SMP-0001), buyer, broker/process house, product, lot or AWB...',
+                      'Search sample code (SMP-0001), buyer, manual supplier/broker, product, rate, lot or AWB...',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(color: CrmColors.border),
@@ -244,7 +249,7 @@ class _SamplesViewState extends State<SamplesView> {
                   ButtonSegment(
                     value: 'by_source',
                     icon: Icon(Icons.factory_rounded, size: 15),
-                    label: Text('By Broker / House'),
+                    label: Text('By Supplier / Broker'),
                   ),
                   ButtonSegment(
                     value: 'due_only',
@@ -310,30 +315,32 @@ class _SamplesViewState extends State<SamplesView> {
           const SizedBox(height: 12),
 
           // Main Content
-          Expanded(
-            child: filtered.isEmpty
-                ? Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: CrmColors.border),
-                    ),
-                    padding: const EdgeInsets.all(24),
-                    child: const Text(
-                      'No sample records match this view. Click "Add / Send Sample" to log who gave the sample, who received it, and auto-schedule follow-up.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: CrmColors.textMuted),
-                    ),
-                  )
-                : _viewMode == 'by_source'
-                ? _buildBySourceList(context, p, filtered)
-                : ListView.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (ctx, i) =>
-                        _buildSampleCard(context, p, filtered[i]),
-                  ),
-          ),
+          if (filtered.isEmpty)
+            Container(
+              width: double.infinity,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: CrmColors.border),
+              ),
+              padding: const EdgeInsets.all(24),
+              child: const Text(
+                'No sample records match this view. Click "Add / Send Sample" to log products, per-product rates, manual supplier names, and buyer follow-up.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: CrmColors.textMuted),
+              ),
+            )
+          else if (_viewMode == 'by_source')
+            _buildBySourceList(context, p, filtered)
+          else
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filtered.length,
+              itemBuilder: (ctx, i) =>
+                  _buildSampleCard(context, p, filtered[i]),
+            ),
         ],
       ),
     );
@@ -344,25 +351,43 @@ class _SamplesViewState extends State<SamplesView> {
     BuyerProvider p,
     List<SampleDispatch> list,
   ) {
+    // Group by each unique supplier/broker across all multi-product lines
     final grouped = <String, List<SampleDispatch>>{};
+    final supplierPhones = <String, String>{};
+
     for (final s in list) {
-      final key = s.sourcePartyName.trim().isNotEmpty
-          ? '${s.sourceType}: ${s.sourcePartyName.trim()}'
-          : '${s.sourceType} (Unspecified Name)';
-      grouped.putIfAbsent(key, () => []).add(s);
+      final seenKeysForSample = <String>{};
+      final items = s.effectiveItems;
+      if (items.isEmpty) {
+        const key = 'Own Factory / Unspecified Supplier';
+        grouped.putIfAbsent(key, () => []).add(s);
+        continue;
+      }
+      for (final item in items) {
+        final key = item.supplierName.trim().isNotEmpty
+            ? '${item.sourceType}: ${item.supplierName.trim()}'
+            : '${item.sourceType} (Unspecified Supplier)';
+        if (seenKeysForSample.add(key)) {
+          grouped.putIfAbsent(key, () => []).add(s);
+        }
+        if (item.supplierPhone.trim().isNotEmpty &&
+            !supplierPhones.containsKey(key)) {
+          supplierPhones[key] = item.supplierPhone.trim();
+        }
+      }
     }
 
     final entries = grouped.entries.toList()
       ..sort((a, b) => b.value.length.compareTo(a.value.length));
 
     return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: entries.length,
       itemBuilder: (ctx, idx) {
         final entry = entries[idx];
         final samples = entry.value;
-        final phone = samples
-            .map((e) => e.sourcePartyPhone)
-            .firstWhere((e) => e.trim().isNotEmpty, orElse: () => '');
+        final phone = supplierPhones[entry.key] ?? '';
         final approved = samples.where((e) => e.stage == 'Approved').length;
 
         return Container(
@@ -402,7 +427,7 @@ class _SamplesViewState extends State<SamplesView> {
               spacing: 12,
               children: [
                 Text(
-                  '${samples.length} sample(s) • $approved approved',
+                  '${samples.length} sample parcel(s) • $approved approved',
                   style: const TextStyle(
                     fontSize: 12,
                     color: CrmColors.textSecondary,
@@ -421,7 +446,7 @@ class _SamplesViewState extends State<SamplesView> {
             ),
             trailing: phone.isNotEmpty
                 ? IconButton(
-                    tooltip: 'Call Broker / Process House',
+                    tooltip: 'Call Supplier / Broker',
                     icon: const Icon(
                       Icons.call_rounded,
                       color: CrmColors.domesticGreen,
@@ -454,6 +479,7 @@ class _SamplesViewState extends State<SamplesView> {
         : CrmColors.internationalBlue;
     final overdue = s.isOverdue();
     final dueToday = s.isDueToday();
+    final items = s.effectiveItems;
 
     Color stageColor = CrmColors.navy;
     if (s.stage == 'Approved') {
@@ -488,7 +514,7 @@ class _SamplesViewState extends State<SamplesView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: Sample Code, Product, Market, Stage
+          // Top row: Sample Code, Buyer, Products headline, Stage
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -517,7 +543,7 @@ class _SamplesViewState extends State<SamplesView> {
                       ),
                     ),
                     Text(
-                      '${s.productName} (${s.sampleWeight})',
+                      s.productsHeadline,
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
@@ -562,11 +588,11 @@ class _SamplesViewState extends State<SamplesView> {
           ),
           const SizedBox(height: 10),
 
-          // Source -> Buyer Chain Box
+          // Multi-product Lines (Supplier + Per-Product Rate) -> Sent To Buyer Box
           LayoutBuilder(
             builder: (ctx, c) {
-              final stack = c.maxWidth < 680;
-              final sourceCard = Container(
+              final stack = c.maxWidth < 720;
+              final productsListCard = Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
@@ -579,52 +605,31 @@ class _SamplesViewState extends State<SamplesView> {
                     Row(
                       children: [
                         const Icon(
-                          Icons.factory_rounded,
+                          Icons.inventory_2_rounded,
                           size: 14,
                           color: CrmColors.navy,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'TAKEN FROM (${s.sourceType.toUpperCase()})',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: CrmColors.textMuted,
+                        Expanded(
+                          child: Text(
+                            'PRODUCTS, SUPPLIERS & RATES (${items.length})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: CrmColors.textMuted,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      s.sourcePartyName.isNotEmpty
-                          ? s.sourcePartyName
-                          : 'Own Factory / Unspecified',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                        color: CrmColors.textPrimary,
-                      ),
-                    ),
-                    if (s.sourceLotOrSpec.isNotEmpty ||
-                        s.sourceRate.isNotEmpty ||
-                        s.sourcePartyPhone.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: Text(
-                          [
-                            if (s.sourceLotOrSpec.isNotEmpty)
-                              'Lot/Spec: ${s.sourceLotOrSpec}',
-                            if (s.sourceRate.isNotEmpty)
-                              'Rate: ${s.sourceRate}',
-                            if (s.sourcePartyPhone.isNotEmpty)
-                              'Ph: ${s.sourcePartyPhone}',
-                          ].join(' • '),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: CrmColors.textSecondary,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: 6),
+                    for (int idx = 0; idx < items.length; idx++) ...[
+                      if (idx > 0)
+                        const Divider(height: 10, color: CrmColors.border),
+                      _buildLineItemRow(items[idx], idx + 1),
+                    ],
                   ],
                 ),
               );
@@ -653,12 +658,16 @@ class _SamplesViewState extends State<SamplesView> {
                           color: marketColor,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'SENT TO BUYER (${s.estimatedTransitDays}D TRANSIT)',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: marketColor,
+                        Expanded(
+                          child: Text(
+                            'SENT TO BUYER (${s.estimatedTransitDays}D TRANSIT)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: marketColor,
+                            ),
                           ),
                         ),
                       ],
@@ -701,21 +710,26 @@ class _SamplesViewState extends State<SamplesView> {
               if (stack) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [sourceCard, const SizedBox(height: 8), sentToCard],
+                  children: [
+                    productsListCard,
+                    const SizedBox(height: 8),
+                    sentToCard,
+                  ],
                 );
               }
               return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: sourceCard),
+                  Expanded(flex: 3, child: productsListCard),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                     child: Icon(
                       Icons.arrow_forward_rounded,
                       size: 18,
                       color: CrmColors.textMuted,
                     ),
                   ),
-                  Expanded(child: sentToCard),
+                  Expanded(flex: 2, child: sentToCard),
                 ],
               );
             },
@@ -903,19 +917,76 @@ class _SamplesViewState extends State<SamplesView> {
                     style: TextStyle(fontSize: 11.5),
                   ),
                 ),
-              if (s.sourcePartyPhone.isNotEmpty)
-                OutlinedButton.icon(
-                  onPressed: () => UrlUtils.launchPhone(s.sourcePartyPhone),
-                  icon: const Icon(Icons.call_rounded, size: 14),
-                  label: const Text(
-                    'Call Broker/House',
-                    style: TextStyle(fontSize: 11.5),
-                  ),
-                ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildLineItemRow(SampleProductItem item, int rowNo) {
+    final supplierLabel = item.supplierName.trim().isNotEmpty
+        ? '${item.supplierName.trim()} (${item.sourceType})'
+        : '${item.sourceType} (Manual / Unspecified)';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              '$rowNo. ${item.productName}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
+                color: CrmColors.textPrimary,
+              ),
+            ),
+            _TagChip(text: item.sampleWeight, color: CrmColors.navy),
+            if (item.rate.trim().isNotEmpty)
+              _TagChip(
+                text: 'Rate: ${item.rate.trim()}',
+                color: CrmColors.domesticGreen,
+              ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Wrap(
+          spacing: 10,
+          runSpacing: 2,
+          children: [
+            Text(
+              'Supplier: $supplierLabel',
+              style: const TextStyle(
+                fontSize: 11,
+                color: CrmColors.textSecondary,
+              ),
+            ),
+            if (item.supplierPhone.trim().isNotEmpty)
+              InkWell(
+                onTap: () => UrlUtils.launchPhone(item.supplierPhone.trim()),
+                child: Text(
+                  '📞 ${item.supplierPhone.trim()}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: CrmColors.internationalBlue,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            if (item.lotOrSpec.trim().isNotEmpty)
+              Text(
+                'Lot/Spec: ${item.lotOrSpec.trim()}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: CrmColors.textMuted,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -925,10 +996,16 @@ class _SamplesViewState extends State<SamplesView> {
     SampleDispatch s,
   ) async {
     final amountCtrl = TextEditingController();
+    final itemLines = s.effectiveItems
+        .map(
+          (it) =>
+              '• ${it.productName} (${it.sampleWeight})'
+              '${it.rate.isNotEmpty ? ' | Sample Rate: ${it.rate}' : ''}'
+              '${it.supplierName.isNotEmpty ? ' | Supplier: ${it.supplierName}' : ''}',
+        )
+        .join('\n');
     final notesCtrl = TextEditingController(
-      text:
-          'Approved ${s.sampleCode} • Source: ${s.sourceType} (${s.sourcePartyName})'
-          '${s.sourceRate.isNotEmpty ? ' • Source Rate: ${s.sourceRate}' : ''}',
+      text: 'Approved ${s.sampleCode}\n$itemLines',
     );
     String currency = s.isDomestic ? 'INR' : 'USD';
 
@@ -938,7 +1015,7 @@ class _SamplesViewState extends State<SamplesView> {
         builder: (ctx, setDState) => AlertDialog(
           title: Text('Create Quotation for ${s.sampleCode}'),
           content: SizedBox(
-            width: 440,
+            width: 460,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -952,10 +1029,7 @@ class _SamplesViewState extends State<SamplesView> {
                     border: Border.all(color: CrmColors.border),
                   ),
                   child: Text(
-                    'Buyer: ${s.companyName}\n'
-                    'Product: ${s.productName}\n'
-                    'Sample Source: ${s.sourceType} — ${s.sourcePartyName}'
-                    '${s.sourceRate.isNotEmpty ? ' (Rate: ${s.sourceRate})' : ''}',
+                    'Buyer: ${s.companyName}\n$itemLines',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ),
@@ -996,9 +1070,10 @@ class _SamplesViewState extends State<SamplesView> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: notesCtrl,
-                  maxLines: 2,
+                  maxLines: 4,
                   decoration: const InputDecoration(
-                    labelText: 'Quote Notes (linked to sample source)',
+                    labelText:
+                        'Quote Notes (linked to products, rates & suppliers)',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1024,7 +1099,7 @@ class _SamplesViewState extends State<SamplesView> {
                     companyName: s.companyName,
                     marketType: s.marketType,
                     location: s.destinationLocation,
-                    productName: s.productName,
+                    productName: s.productsHeadline,
                     amount: val,
                     currency: currency,
                     status: 'Open',
@@ -1045,7 +1120,74 @@ class _SamplesViewState extends State<SamplesView> {
   }
 }
 
-/// Shared dialog for logging or editing a sample dispatch from SamplesView OR BuyerDetailDialog.
+class _EditableSampleLine {
+  final TextEditingController productCtrl;
+  final TextEditingController weightCtrl;
+  final TextEditingController rateCtrl;
+  String sourceType;
+  final TextEditingController supplierNameCtrl;
+  final TextEditingController supplierPhoneCtrl;
+  final TextEditingController lotCtrl;
+
+  _EditableSampleLine({
+    required String productName,
+    String weight = '250g',
+    String rate = '',
+    this.sourceType = 'Supplier',
+    String supplierName = '',
+    String supplierPhone = '',
+    String lotOrSpec = '',
+  }) : productCtrl = TextEditingController(text: productName),
+       weightCtrl = TextEditingController(text: weight),
+       rateCtrl = TextEditingController(text: rate),
+       supplierNameCtrl = TextEditingController(text: supplierName),
+       supplierPhoneCtrl = TextEditingController(text: supplierPhone),
+       lotCtrl = TextEditingController(text: lotOrSpec);
+
+  factory _EditableSampleLine.fromItem(SampleProductItem item) =>
+      _EditableSampleLine(
+        productName: item.productName,
+        weight: item.sampleWeight,
+        rate: item.rate,
+        sourceType: item.sourceType,
+        supplierName: item.supplierName,
+        supplierPhone: item.supplierPhone,
+        lotOrSpec: item.lotOrSpec,
+      );
+
+  SampleProductItem toItem() {
+    final pName = productCtrl.text.trim();
+    final prodSrc =
+        AmarFoodsCatalog.classifyProductName(pName) ==
+            ProductSourceType.sourcedTrader
+        ? 'Sourced / Trader'
+        : 'Own-Manufactured';
+    return SampleProductItem(
+      productName: pName.isNotEmpty ? pName : 'Custom Product',
+      productSource: prodSrc,
+      sampleWeight: weightCtrl.text.trim().isNotEmpty
+          ? weightCtrl.text.trim()
+          : '250g',
+      rate: rateCtrl.text.trim(),
+      sourceType: sourceType,
+      supplierName: supplierNameCtrl.text.trim(),
+      supplierPhone: supplierPhoneCtrl.text.trim(),
+      lotOrSpec: lotCtrl.text.trim(),
+    );
+  }
+
+  void dispose() {
+    productCtrl.dispose();
+    weightCtrl.dispose();
+    rateCtrl.dispose();
+    supplierNameCtrl.dispose();
+    supplierPhoneCtrl.dispose();
+    lotCtrl.dispose();
+  }
+}
+
+/// Shared dialog for logging or editing a single/multi-product sample dispatch
+/// with manual supplier entry and per-product rates.
 Future<void> showSampleDispatchDialog(
   BuildContext context,
   BuyerProvider p, {
@@ -1062,19 +1204,16 @@ Future<void> showSampleDispatchDialog(
 
   String marketType =
       existing?.marketType ?? selectedBuyer?.marketType ?? 'Domestic';
-  String sourceType = existing?.sourceType ?? 'Broker';
   String stage = existing?.stage ?? 'Taken (Not Sent)';
 
-  final initialProduct =
-      existing?.productName ??
-      (selectedBuyer?.primaryProduct.isNotEmpty == true
-          ? selectedBuyer!.primaryProduct
-          : AmarFoodsCatalog.products.first.name);
-  String productName = initialProduct;
-  final productNames = AmarFoodsCatalog.products.map((e) => e.name).toList();
-  if (!productNames.contains(productName)) {
-    productNames.insert(0, productName);
-  }
+  final defaultProd = (selectedBuyer?.primaryProduct.isNotEmpty == true
+      ? selectedBuyer!.primaryProduct
+      : AmarFoodsCatalog.products.first.name);
+
+  final List<_EditableSampleLine> lines =
+      existing != null && existing.effectiveItems.isNotEmpty
+      ? existing.effectiveItems.map(_EditableSampleLine.fromItem).toList()
+      : [_EditableSampleLine(productName: defaultProd)];
 
   final companyCtrl = TextEditingController(
     text: existing?.companyName ?? selectedBuyer?.company ?? '',
@@ -1096,21 +1235,6 @@ Future<void> showSampleDispatchDialog(
                     ].where((e) => e.isNotEmpty).join(', ')
                   : selectedBuyer.country)
             : 'Gujarat'),
-  );
-  final weightCtrl = TextEditingController(
-    text: existing?.sampleWeight ?? '250g',
-  );
-  final sourceNameCtrl = TextEditingController(
-    text: existing?.sourcePartyName ?? '',
-  );
-  final sourcePhoneCtrl = TextEditingController(
-    text: existing?.sourcePartyPhone ?? '',
-  );
-  final sourceLotCtrl = TextEditingController(
-    text: existing?.sourceLotOrSpec ?? '',
-  );
-  final sourceRateCtrl = TextEditingController(
-    text: existing?.sourceRate ?? '',
   );
   final takenDateCtrl = TextEditingController(
     text: existing?.takenDate.isNotEmpty == true ? existing!.takenDate : today,
@@ -1156,12 +1280,11 @@ Future<void> showSampleDispatchDialog(
     if (stage == 'Delivered' && deliveryDateCtrl.text.trim().isEmpty) {
       deliveryDateCtrl.text = today;
     }
-    final exp = SampleDispatch.calculateExpectedDeliveryDate(
+    expectedDeliveryCtrl.text = SampleDispatch.calculateExpectedDeliveryDate(
       dispatchDate: dispatchDateCtrl.text,
       marketType: marketType,
       location: locationCtrl.text,
     );
-    expectedDeliveryCtrl.text = exp;
 
     final tDays =
         int.tryParse(trialDaysCtrl.text.trim()) ??
@@ -1178,6 +1301,7 @@ Future<void> showSampleDispatchDialog(
   }
 
   final knownSources = p.distinctSampleSources;
+  final catalogNames = AmarFoodsCatalog.products.map((e) => e.name).toList();
 
   await showDialog(
     context: context,
@@ -1199,193 +1323,340 @@ Future<void> showSampleDispatchDialog(
                 : 'Edit Sample ${existing.sampleCode}',
           ),
           content: SizedBox(
-            width: 580,
+            width: 640,
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // 1. SAMPLE SOURCE (BROKER / PROCESS HOUSE / OWN FACTORY)
-                  const Text(
-                    '1. Sample Taken From (Broker / Process House / Own Factory)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
-                      color: CrmColors.navy,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (knownSources.isNotEmpty) ...[
-                    const Text(
-                      'Quick Select Saved Broker / Process House:',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: CrmColors.textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: knownSources.take(8).map((src) {
-                        return ActionChip(
-                          label: Text(
-                            '${src.name} (${src.type})',
-                            style: const TextStyle(fontSize: 11),
+                  // 1. MULTI-PRODUCT LIST + PER-PRODUCT RATE + MANUAL SUPPLIER
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          '1. Products, Rates & Manual Suppliers',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                            color: CrmColors.navy,
                           ),
+                        ),
+                      ),
+                      if (lines.length > 1)
+                        TextButton.icon(
                           onPressed: () {
+                            final first = lines.first;
                             setDState(() {
-                              sourceType = src.type;
-                              sourceNameCtrl.text = src.name;
-                              if (src.phone.isNotEmpty) {
-                                sourcePhoneCtrl.text = src.phone;
+                              for (int i = 1; i < lines.length; i++) {
+                                lines[i].sourceType = first.sourceType;
+                                lines[i].supplierNameCtrl.text =
+                                    first.supplierNameCtrl.text;
+                                lines[i].supplierPhoneCtrl.text =
+                                    first.supplierPhoneCtrl.text;
                               }
                             });
                           },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: sourceType,
-                          decoration: const InputDecoration(
-                            labelText: 'Source Type',
-                            border: OutlineInputBorder(),
+                          icon: const Icon(Icons.copy_all_rounded, size: 15),
+                          label: const Text(
+                            'Same Supplier for All',
+                            style: TextStyle(fontSize: 11.5),
                           ),
-                          items:
-                              const [
-                                    'Own Factory',
-                                    'Process House',
-                                    'Broker',
-                                    'Supplier / Mandi',
-                                  ]
-                                  .map(
-                                    (e) => DropdownMenuItem(
-                                      value: e,
-                                      child: Text(e),
-                                    ),
-                                  )
-                                  .toList(),
-                          onChanged: (v) {
-                            if (v != null) setDState(() => sourceType = v);
-                          },
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: sourceNameCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Broker / Process House Name *',
-                            hintText:
-                                'e.g. Ramesh Broker / Mahuva Process House',
-                            border: OutlineInputBorder(),
+                      TextButton.icon(
+                        onPressed: () {
+                          setDState(() {
+                            lines.add(
+                              _EditableSampleLine(
+                                productName:
+                                    AmarFoodsCatalog.products.first.name,
+                                sourceType: lines.last.sourceType,
+                                supplierName: lines.last.supplierNameCtrl.text,
+                                supplierPhone:
+                                    lines.last.supplierPhoneCtrl.text,
+                              ),
+                            );
+                          });
+                        },
+                        icon: const Icon(
+                          Icons.add_circle_outline_rounded,
+                          size: 16,
+                        ),
+                        label: const Text(
+                          '+ Add Product',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: sourcePhoneCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Broker / House Phone',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: sourceLotCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Lot / Grade / Spec',
-                            hintText: 'e.g. Grade A, Mesh 40',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: sourceRateCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Source Rate',
-                            hintText: 'e.g. ₹185/kg',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  // 2. PRODUCT DETAILS
                   const Text(
-                    '2. Product & Weight',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
-                      color: CrmColors.navy,
-                    ),
+                    'Each product has its own rate and manual Supplier / Broker / Process House name (not required in CRM).',
+                    style: TextStyle(fontSize: 11, color: CrmColors.textMuted),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: DropdownButtonFormField<String>(
-                          isExpanded: true,
-                          initialValue: productName,
-                          decoration: const InputDecoration(
-                            labelText: 'Product',
-                            border: OutlineInputBorder(),
-                          ),
-                          items: productNames
-                              .map(
-                                (e) => DropdownMenuItem(
-                                  value: e,
-                                  child: Text(
-                                    e,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) {
-                            if (v != null) setDState(() => productName = v);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: weightCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Sample Qty',
-                            hintText: '250g / 500g / 1 kg',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
 
-                  // 3. BUYER RECEIVER & TRANSIT RULE
+                  for (int i = 0; i < lines.length; i++) ...[
+                    Builder(
+                      builder: (_) {
+                        final line = lines[i];
+                        final presetVal =
+                            catalogNames.contains(line.productCtrl.text)
+                            ? line.productCtrl.text
+                            : null;
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: CrmColors.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    'Product #${i + 1}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11.5,
+                                      color: CrmColors.navy,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  if (lines.length > 1)
+                                    IconButton(
+                                      tooltip: 'Remove Product',
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        size: 18,
+                                        color: CrmColors.dangerRed,
+                                      ),
+                                      onPressed: () {
+                                        setDState(() {
+                                          final removed = lines.removeAt(i);
+                                          removed.dispose();
+                                        });
+                                      },
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: DropdownButtonFormField<String>(
+                                      isExpanded: true,
+                                      initialValue: presetVal,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText:
+                                            'Pick from Catalog (or type below)',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                      items: catalogNames
+                                          .map(
+                                            (e) => DropdownMenuItem(
+                                              value: e,
+                                              child: Text(
+                                                e,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                      onChanged: (v) {
+                                        if (v != null) {
+                                          setDState(() {
+                                            line.productCtrl.text = v;
+                                          });
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: line.weightCtrl,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText: 'Sample Qty',
+                                        hintText: '250g / 1 kg',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: line.rateCtrl,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText: 'Rate (This Product) *',
+                                        hintText: 'e.g. ₹185/kg',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: line.productCtrl,
+                                decoration: const InputDecoration(
+                                  isDense: true,
+                                  labelText:
+                                      'Product Name (Editable / Custom) *',
+                                  border: OutlineInputBorder(),
+                                  fillColor: Colors.white,
+                                  filled: true,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              if (knownSources.isNotEmpty) ...[
+                                Wrap(
+                                  spacing: 5,
+                                  runSpacing: 4,
+                                  children: knownSources.take(6).map((src) {
+                                    return ActionChip(
+                                      visualDensity: VisualDensity.compact,
+                                      label: Text(
+                                        '${src.name} (${src.type})',
+                                        style: const TextStyle(fontSize: 10.5),
+                                      ),
+                                      onPressed: () {
+                                        setDState(() {
+                                          line.sourceType = src.type;
+                                          line.supplierNameCtrl.text = src.name;
+                                          if (src.phone.isNotEmpty) {
+                                            line.supplierPhoneCtrl.text =
+                                                src.phone;
+                                          }
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                                ),
+                                const SizedBox(height: 6),
+                              ],
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: DropdownButtonFormField<String>(
+                                      isDense: true,
+                                      initialValue:
+                                          const [
+                                            'Own Factory',
+                                            'Process House',
+                                            'Broker',
+                                            'Supplier',
+                                          ].contains(line.sourceType)
+                                          ? line.sourceType
+                                          : 'Supplier',
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText: 'Source Type',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                      items:
+                                          const [
+                                                'Supplier',
+                                                'Broker',
+                                                'Process House',
+                                                'Own Factory',
+                                              ]
+                                              .map(
+                                                (e) => DropdownMenuItem(
+                                                  value: e,
+                                                  child: Text(e),
+                                                ),
+                                              )
+                                              .toList(),
+                                      onChanged: (v) {
+                                        if (v != null) {
+                                          setDState(() => line.sourceType = v);
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    flex: 2,
+                                    child: TextField(
+                                      controller: line.supplierNameCtrl,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText:
+                                            'Supplier / Broker / Process House Name (Manual)',
+                                        hintText:
+                                            'Enter name manually (e.g. Mahuva Unit / Ramesh Broker)',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextField(
+                                      controller: line.supplierPhoneCtrl,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText: 'Supplier Phone (Optional)',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: line.lotCtrl,
+                                      decoration: const InputDecoration(
+                                        isDense: true,
+                                        labelText: 'Lot / Grade / Mesh Spec',
+                                        border: OutlineInputBorder(),
+                                        fillColor: Colors.white,
+                                        filled: true,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+
+                  const SizedBox(height: 6),
+
+                  // 2. BUYER RECEIVER & TRANSIT RULE
                   const Text(
-                    '3. Sample Sent To (Buyer) & Delivery SLA',
+                    '2. Sample Sent To (Buyer) & Delivery SLA',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       color: CrmColors.navy,
                     ),
                   ),
@@ -1403,7 +1674,8 @@ Future<void> showSampleDispatchDialog(
                         isExpanded: true,
                         initialValue: selectedBuyer,
                         decoration: const InputDecoration(
-                          labelText: 'Select Buyer from CRM (Optional)',
+                          labelText:
+                              'Select Buyer from CRM (or enter manually below)',
                           border: OutlineInputBorder(),
                         ),
                         items: dropdownBuyers
@@ -1556,12 +1828,12 @@ Future<void> showSampleDispatchDialog(
                   ),
                   const SizedBox(height: 16),
 
-                  // 4. DISPATCH & AUTO FOLLOW-UP DATES
+                  // 3. DISPATCH & AUTO FOLLOW-UP DATES
                   const Text(
-                    '4. Dispatch, Courier & Automatic Follow-Up',
+                    '3. Dispatch, Courier & Automatic Follow-Up',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       color: CrmColors.navy,
                     ),
                   ),
@@ -1703,15 +1975,17 @@ Future<void> showSampleDispatchDialog(
                 final comp = companyCtrl.text.trim();
                 if (comp.isEmpty) return;
 
-                final prodSrc =
-                    AmarFoodsCatalog.classifyProductName(productName) ==
-                        ProductSourceType.sourcedTrader
-                    ? 'Sourced / Trader'
-                    : 'Own-Manufactured';
+                final items = lines
+                    .map((l) => l.toItem())
+                    .where((it) => it.productName.trim().isNotEmpty)
+                    .toList();
+                if (items.isEmpty) return;
+
                 final tDays =
                     int.tryParse(trialDaysCtrl.text.trim()) ??
                     SampleDispatch.defaultTrialDays(marketType: marketType);
 
+                final first = items.first;
                 await p.saveSample(
                   SampleDispatch(
                     id: existing?.id ?? '',
@@ -1724,16 +1998,15 @@ Future<void> showSampleDispatchDialog(
                         selectedBuyer?.email ?? existing?.buyerEmail ?? '',
                     marketType: marketType,
                     destinationLocation: locationCtrl.text.trim(),
-                    productName: productName,
-                    productSource: prodSrc,
-                    sampleWeight: weightCtrl.text.trim().isNotEmpty
-                        ? weightCtrl.text.trim()
-                        : '250g',
-                    sourceType: sourceType,
-                    sourcePartyName: sourceNameCtrl.text.trim(),
-                    sourcePartyPhone: sourcePhoneCtrl.text.trim(),
-                    sourceLotOrSpec: sourceLotCtrl.text.trim(),
-                    sourceRate: sourceRateCtrl.text.trim(),
+                    productName: first.productName,
+                    productSource: first.productSource,
+                    sampleWeight: first.sampleWeight,
+                    items: items,
+                    sourceType: first.sourceType,
+                    sourcePartyName: first.supplierName,
+                    sourcePartyPhone: first.supplierPhone,
+                    sourceLotOrSpec: first.lotOrSpec,
+                    sourceRate: first.rate,
                     takenDate: takenDateCtrl.text.trim(),
                     dispatchDate: dispatchDateCtrl.text.trim(),
                     expectedDeliveryDate: expectedDeliveryCtrl.text.trim(),
@@ -1758,16 +2031,14 @@ Future<void> showSampleDispatchDialog(
     ),
   );
 
+  for (final l in lines) {
+    l.dispose();
+  }
   for (final c in [
     companyCtrl,
     contactCtrl,
     buyerPhoneCtrl,
     locationCtrl,
-    weightCtrl,
-    sourceNameCtrl,
-    sourcePhoneCtrl,
-    sourceLotCtrl,
-    sourceRateCtrl,
     takenDateCtrl,
     dispatchDateCtrl,
     expectedDeliveryCtrl,

@@ -462,19 +462,27 @@ class BuyerDetailDialog extends StatelessWidget {
                                     ),
                                   )
                                 else
-                                  ...buyerSamples.map(
-                                    (s) => Padding(
+                                  ...buyerSamples.map((s) {
+                                    final lines = s.effectiveItems
+                                        .map(
+                                          (it) =>
+                                              '${it.productName} (${it.sampleWeight}'
+                                              '${it.rate.isNotEmpty ? ", Rate: ${it.rate}" : ""}'
+                                              '${it.supplierName.isNotEmpty ? ", From: ${it.supplierName}" : ""})',
+                                        )
+                                        .join(' + ');
+                                    return Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Text(
-                                        '• ${s.sampleCode}: ${s.productName} (${s.sampleWeight}) — From ${s.sourceType}: ${s.sourcePartyName.isNotEmpty ? s.sourcePartyName : "Own Factory"}'
+                                        '• ${s.sampleCode}: $lines'
                                         ' • ${s.stage}${s.nextFollowupDate.isNotEmpty ? " (Follow-up: ${s.nextFollowupDate})" : ""}',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: CrmColors.textPrimary,
                                         ),
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  }),
                               ],
                             ),
                           );

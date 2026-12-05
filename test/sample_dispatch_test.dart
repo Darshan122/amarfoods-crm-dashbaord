@@ -105,17 +105,52 @@ void main() {
             companyName: 'Euro Spice GmbH',
             marketType: 'International',
             destinationLocation: 'Germany',
-            productName: 'Whole Cumin Seeds (Jeera)',
-            sourceType: 'Broker',
-            sourcePartyName: 'Unjha Broker Patel',
+            items: [
+              SampleProductItem(
+                productName: 'Whole Cumin Seeds (Jeera)',
+                sampleWeight: '250g',
+                rate: '₹285/kg',
+                sourceType: 'Broker',
+                supplierName: 'Unjha Broker Patel',
+              ),
+              SampleProductItem(
+                productName: 'Dehydrated Garlic Powder',
+                sampleWeight: '500g',
+                rate: '₹145/kg',
+                sourceType: 'Process House',
+                supplierName: 'Manual Garlic Supplier Co',
+                supplierPhone: '9825012345',
+              ),
+            ],
             dispatchDate: '2026-12-05',
             stage: 'Dispatched',
           ),
         );
 
         expect(p.samples.length, 2);
-        expect(p.samples.first.sampleCode, 'SMP-0002');
-        expect(p.samples.first.expectedDeliveryDate, '2026-12-13');
+        final multi = p.samples.first;
+        expect(multi.sampleCode, 'SMP-0002');
+        expect(multi.expectedDeliveryDate, '2026-12-13');
+        expect(multi.effectiveItems.length, 2);
+        expect(multi.effectiveItems[0].rate, '₹285/kg');
+        expect(multi.effectiveItems[1].rate, '₹145/kg');
+        expect(
+          multi.effectiveItems[1].supplierName,
+          'Manual Garlic Supplier Co',
+        );
+        expect(
+          p.distinctSampleSources.map((e) => e.name),
+          containsAll(['Unjha Broker Patel', 'Manual Garlic Supplier Co']),
+        );
+
+        // Verify JSON serialization roundtrip preserves multi-product items
+        final roundtrip = SampleDispatch.fromJson(multi.toJson());
+        expect(roundtrip.effectiveItems.length, 2);
+        expect(roundtrip.effectiveItems[1].rate, '₹145/kg');
+        expect(
+          roundtrip.effectiveItems[1].supplierName,
+          'Manual Garlic Supplier Co',
+        );
       },
     );
 
@@ -132,11 +167,23 @@ void main() {
             companyName: 'Alpha Foods India',
             marketType: 'Domestic',
             destinationLocation: 'Pune, Maharashtra',
-            productName: 'Dehydrated Garlic',
-            sourceType: 'Broker',
-            sourcePartyName: 'Ramesh Broker',
-            sourceLotOrSpec: 'Mesh 80-100',
-            sourceRate: '₹195/kg',
+            items: [
+              SampleProductItem(
+                productName: 'Dehydrated Garlic',
+                sampleWeight: '250g',
+                rate: '₹195/kg',
+                sourceType: 'Broker',
+                supplierName: 'Ramesh Broker',
+                lotOrSpec: 'Mesh 80-100',
+              ),
+              SampleProductItem(
+                productName: 'Dehydrated White Onion Flakes',
+                sampleWeight: '500g',
+                rate: '₹165/kg',
+                sourceType: 'Supplier',
+                supplierName: 'Manual Supplier XYZ',
+              ),
+            ],
             dispatchDate: '2026-12-05',
             stage: 'Dispatched',
           ),
@@ -155,12 +202,17 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('SMP-0001'), findsOneWidget);
-        expect(find.text('Ramesh Broker'), findsOneWidget);
+        expect(find.text('Rate: ₹195/kg'), findsOneWidget);
+        expect(find.text('Rate: ₹165/kg'), findsOneWidget);
+        expect(find.textContaining('Ramesh Broker'), findsOneWidget);
+        expect(find.textContaining('Manual Supplier XYZ'), findsOneWidget);
 
         tester.view.physicalSize = const Size(390, 844);
         await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
         await tester.pump();
+        await tester.ensureVisible(find.text('SMP-0001'));
         expect(find.text('SMP-0001'), findsOneWidget);
+        expect(find.text('Rate: ₹165/kg'), findsOneWidget);
       },
     );
   });

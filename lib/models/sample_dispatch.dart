@@ -1,9 +1,88 @@
 import '../utils/ist_schedule.dart';
 import 'product_catalog.dart';
 
-/// Tracks a product sample end-to-end:
-/// Who it was taken from (Own Factory / Process House / Broker / Supplier),
-/// who it was sent to (Buyer / Company), courier transit timing
+/// Represents one product line inside a [SampleDispatch] parcel,
+/// carrying its own weight, quoted supplier/broker rate, and manual supplier source.
+class SampleProductItem {
+  final String productName;
+  final String productSource; // 'Own-Manufactured' | 'Sourced / Trader'
+  final String sampleWeight; // e.g. '250g', '500g', '1 kg'
+  final String rate; // Rate per kg / MT for this specific product
+  final String
+  sourceType; // 'Own Factory' | 'Process House' | 'Broker' | 'Supplier'
+  final String supplierName; // Manual supplier / broker / process house name
+  final String supplierPhone;
+  final String lotOrSpec;
+
+  const SampleProductItem({
+    required this.productName,
+    this.productSource = 'Own-Manufactured',
+    this.sampleWeight = '250g',
+    this.rate = '',
+    this.sourceType = 'Supplier',
+    this.supplierName = '',
+    this.supplierPhone = '',
+    this.lotOrSpec = '',
+  });
+
+  SampleProductItem copyWith({
+    String? productName,
+    String? productSource,
+    String? sampleWeight,
+    String? rate,
+    String? sourceType,
+    String? supplierName,
+    String? supplierPhone,
+    String? lotOrSpec,
+  }) {
+    return SampleProductItem(
+      productName: productName ?? this.productName,
+      productSource: productSource ?? this.productSource,
+      sampleWeight: sampleWeight ?? this.sampleWeight,
+      rate: rate ?? this.rate,
+      sourceType: sourceType ?? this.sourceType,
+      supplierName: supplierName ?? this.supplierName,
+      supplierPhone: supplierPhone ?? this.supplierPhone,
+      lotOrSpec: lotOrSpec ?? this.lotOrSpec,
+    );
+  }
+
+  factory SampleProductItem.fromJson(Map<String, dynamic> json) {
+    final pName = json['productName']?.toString() ?? '';
+    final rawSrc = json['productSource']?.toString() ?? '';
+    final resolvedSrc = rawSrc.isNotEmpty
+        ? rawSrc
+        : (AmarFoodsCatalog.classifyProductName(pName) ==
+                  ProductSourceType.sourcedTrader
+              ? 'Sourced / Trader'
+              : 'Own-Manufactured');
+    return SampleProductItem(
+      productName: pName,
+      productSource: resolvedSrc,
+      sampleWeight: json['sampleWeight']?.toString() ?? '250g',
+      rate: json['rate']?.toString() ?? '',
+      sourceType: json['sourceType']?.toString() ?? 'Supplier',
+      supplierName: json['supplierName']?.toString() ?? '',
+      supplierPhone: json['supplierPhone']?.toString() ?? '',
+      lotOrSpec: json['lotOrSpec']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'productName': productName,
+    'productSource': productSource,
+    'sampleWeight': sampleWeight,
+    'rate': rate,
+    'sourceType': sourceType,
+    'supplierName': supplierName,
+    'supplierPhone': supplierPhone,
+    'lotOrSpec': lotOrSpec,
+  };
+}
+
+/// Tracks a product sample end-to-end (single or multi-product parcel):
+/// Who each product was taken from (manual Supplier / Broker / Process House / Own Factory)
+/// with per-product rate, who it was sent to (Buyer), courier transit SLA
 /// (1 day Gujarat, 4 days Rest of India, 8 days International), and follow-up.
 class SampleDispatch {
   final String id;
@@ -16,15 +95,18 @@ class SampleDispatch {
   final String marketType; // 'International' | 'Domestic'
   final String destinationLocation; // Country for Intl; State/City for Domestic
 
-  // Product details
+  // Legacy/primary product summary fields (auto-synced with first/summary of items)
   final String productName;
   final String productSource; // 'Own-Manufactured' | 'Sourced / Trader'
   final String sampleWeight; // e.g. '250g', '500g', '1 kg'
   final String rfqId;
 
-  // Source (From whom the sample was taken)
+  // Multi-product line items (each with own product, weight, rate & supplier)
+  final List<SampleProductItem> items;
+
+  // Legacy/primary source summary fields
   final String
-  sourceType; // 'Own Factory' | 'Process House' | 'Broker' | 'Supplier / Mandi'
+  sourceType; // 'Own Factory' | 'Process House' | 'Broker' | 'Supplier'
   final String sourcePartyName;
   final String sourcePartyPhone;
   final String sourceLotOrSpec;
@@ -57,11 +139,12 @@ class SampleDispatch {
     this.buyerEmail = '',
     this.marketType = 'Domestic',
     this.destinationLocation = '',
-    required this.productName,
+    this.productName = '',
     this.productSource = 'Own-Manufactured',
     this.sampleWeight = '250g',
     this.rfqId = '',
-    this.sourceType = 'Own Factory',
+    this.items = const [],
+    this.sourceType = 'Supplier',
     this.sourcePartyName = '',
     this.sourcePartyPhone = '',
     this.sourceLotOrSpec = '',
@@ -79,6 +162,36 @@ class SampleDispatch {
     this.feedbackNotes = '',
     this.createdAt = '',
   });
+
+  /// Always returns at least one normalized [SampleProductItem], even for legacy single-product records.
+  List<SampleProductItem> get effectiveItems {
+    if (items.isNotEmpty) return items;
+    if (productName.trim().isEmpty && sourcePartyName.trim().isEmpty) {
+      return const [];
+    }
+    return [
+      SampleProductItem(
+        productName: productName,
+        productSource: productSource,
+        sampleWeight: sampleWeight,
+        rate: sourceRate,
+        sourceType: sourceType,
+        supplierName: sourcePartyName,
+        supplierPhone: sourcePartyPhone,
+        lotOrSpec: sourceLotOrSpec,
+      ),
+    ];
+  }
+
+  String get productsHeadline {
+    final list = effectiveItems;
+    if (list.isEmpty) return productName;
+    if (list.length == 1) {
+      final it = list.first;
+      return '${it.productName} (${it.sampleWeight})';
+    }
+    return '${list.first.productName} + ${list.length - 1} more (${list.length} products)';
+  }
 
   bool get isDomestic => marketType.toLowerCase() == 'domestic';
   bool get isInternational => !isDomestic;
@@ -252,6 +365,7 @@ class SampleDispatch {
     String? productSource,
     String? sampleWeight,
     String? rfqId,
+    List<SampleProductItem>? items,
     String? sourceType,
     String? sourcePartyName,
     String? sourcePartyPhone,
@@ -284,6 +398,7 @@ class SampleDispatch {
       productSource: productSource ?? this.productSource,
       sampleWeight: sampleWeight ?? this.sampleWeight,
       rfqId: rfqId ?? this.rfqId,
+      items: items ?? this.items,
       sourceType: sourceType ?? this.sourceType,
       sourcePartyName: sourcePartyName ?? this.sourcePartyName,
       sourcePartyPhone: sourcePartyPhone ?? this.sourcePartyPhone,
@@ -305,14 +420,28 @@ class SampleDispatch {
   }
 
   factory SampleDispatch.fromJson(Map<String, dynamic> json) {
-    final prodName = json['productName']?.toString() ?? '';
+    final rawItems = json['items'];
+    final parsedItems = rawItems is List
+        ? rawItems
+              .whereType<Map>()
+              .map(
+                (e) => SampleProductItem.fromJson(Map<String, dynamic>.from(e)),
+              )
+              .toList()
+        : <SampleProductItem>[];
+
+    final prodName = json['productName']?.toString().isNotEmpty == true
+        ? json['productName'].toString()
+        : (parsedItems.isNotEmpty ? parsedItems.first.productName : '');
     final rawProdSource = json['productSource']?.toString() ?? '';
     final resolvedProdSource = rawProdSource.isNotEmpty
         ? rawProdSource
-        : (AmarFoodsCatalog.classifyProductName(prodName) ==
-                  ProductSourceType.sourcedTrader
-              ? 'Sourced / Trader'
-              : 'Own-Manufactured');
+        : (parsedItems.isNotEmpty
+              ? parsedItems.first.productSource
+              : (AmarFoodsCatalog.classifyProductName(prodName) ==
+                        ProductSourceType.sourcedTrader
+                    ? 'Sourced / Trader'
+                    : 'Own-Manufactured'));
     final rawTrial = json['trialFollowupDays'];
     final trialDays = rawTrial is num
         ? rawTrial.toInt()
@@ -333,13 +462,26 @@ class SampleDispatch {
       destinationLocation: json['destinationLocation']?.toString() ?? '',
       productName: prodName,
       productSource: resolvedProdSource,
-      sampleWeight: json['sampleWeight']?.toString() ?? '250g',
+      sampleWeight:
+          json['sampleWeight']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.sampleWeight : '250g'),
       rfqId: json['rfqId']?.toString() ?? '',
-      sourceType: json['sourceType']?.toString() ?? 'Own Factory',
-      sourcePartyName: json['sourcePartyName']?.toString() ?? '',
-      sourcePartyPhone: json['sourcePartyPhone']?.toString() ?? '',
-      sourceLotOrSpec: json['sourceLotOrSpec']?.toString() ?? '',
-      sourceRate: json['sourceRate']?.toString() ?? '',
+      items: parsedItems,
+      sourceType:
+          json['sourceType']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.sourceType : 'Supplier'),
+      sourcePartyName:
+          json['sourcePartyName']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.supplierName : ''),
+      sourcePartyPhone:
+          json['sourcePartyPhone']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.supplierPhone : ''),
+      sourceLotOrSpec:
+          json['sourceLotOrSpec']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.lotOrSpec : ''),
+      sourceRate:
+          json['sourceRate']?.toString() ??
+          (parsedItems.isNotEmpty ? parsedItems.first.rate : ''),
       takenDate: json['takenDate']?.toString() ?? '',
       dispatchDate: json['dispatchDate']?.toString() ?? '',
       expectedDeliveryDate: json['expectedDeliveryDate']?.toString() ?? '',
@@ -369,6 +511,7 @@ class SampleDispatch {
     'productSource': productSource,
     'sampleWeight': sampleWeight,
     'rfqId': rfqId,
+    'items': items.map((e) => e.toJson()).toList(),
     'sourceType': sourceType,
     'sourcePartyName': sourcePartyName,
     'sourcePartyPhone': sourcePartyPhone,

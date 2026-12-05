@@ -1651,9 +1651,9 @@ Future<void> showSampleDispatchDialog(
 
                   const SizedBox(height: 6),
 
-                  // 2. BUYER RECEIVER & TRANSIT RULE
+                  // 2. BUYER RECEIVER & TRANSIT RULE (ALWAYS MANUAL ENTRY)
                   const Text(
-                    '2. Sample Sent To (Buyer) & Delivery SLA',
+                    '2. Sample Sent To (Enter Buyer Details Manually) & Delivery SLA',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
@@ -1661,57 +1661,6 @@ Future<void> showSampleDispatchDialog(
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Builder(
-                    builder: (context) {
-                      final dropdownBuyers = p.buyers.take(300).toList();
-                      if (selectedBuyer != null &&
-                          !dropdownBuyers.any(
-                            (b) => b.id == selectedBuyer!.id,
-                          )) {
-                        dropdownBuyers.insert(0, selectedBuyer!);
-                      }
-                      return DropdownButtonFormField<Buyer>(
-                        isExpanded: true,
-                        initialValue: selectedBuyer,
-                        decoration: const InputDecoration(
-                          labelText:
-                              'Select Buyer from CRM (or enter manually below)',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: dropdownBuyers
-                            .map(
-                              (b) => DropdownMenuItem<Buyer>(
-                                value: b,
-                                child: Text(
-                                  '${b.company} (${b.marketType} • ${b.isDomestic ? b.state : b.country})',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (b) {
-                          if (b == null) return;
-                          setDState(() {
-                            selectedBuyer = b;
-                            companyCtrl.text = b.company;
-                            contactCtrl.text = b.primaryContactName;
-                            buyerPhoneCtrl.text = b.phone;
-                            marketType = b.marketType;
-                            locationCtrl.text = b.isDomestic
-                                ? [
-                                    b.city,
-                                    b.state,
-                                  ].where((e) => e.isNotEmpty).join(', ')
-                                : b.country;
-                            trialDaysCtrl.text =
-                                '${SampleDispatch.defaultTrialDays(marketType: marketType)}';
-                            recomputeSchedule();
-                          });
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
@@ -1720,6 +1669,7 @@ Future<void> showSampleDispatchDialog(
                           controller: companyCtrl,
                           decoration: const InputDecoration(
                             labelText: 'Buyer / Company Name *',
+                            hintText: 'Type buyer / company name manually',
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1756,18 +1706,11 @@ Future<void> showSampleDispatchDialog(
                   Row(
                     children: [
                       Expanded(
-                        flex: 2,
                         child: TextField(
-                          controller: locationCtrl,
-                          onChanged: (_) => setDState(recomputeSchedule),
-                          decoration: InputDecoration(
-                            labelText: marketType == 'Domestic'
-                                ? 'City / State (write Gujarat for 1-day delivery)'
-                                : 'Destination Country',
-                            hintText: marketType == 'Domestic'
-                                ? 'e.g. Ahmedabad, Gujarat OR Mumbai, Maharashtra'
-                                : 'e.g. Germany, UAE, USA',
-                            border: const OutlineInputBorder(),
+                          controller: contactCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Contact Person (Optional)',
+                            border: OutlineInputBorder(),
                           ),
                         ),
                       ),
@@ -1776,12 +1719,26 @@ Future<void> showSampleDispatchDialog(
                         child: TextField(
                           controller: buyerPhoneCtrl,
                           decoration: const InputDecoration(
-                            labelText: 'Buyer Phone / WA',
+                            labelText: 'Buyer Phone / WA (Optional)',
                             border: OutlineInputBorder(),
                           ),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: locationCtrl,
+                    onChanged: (_) => setDState(recomputeSchedule),
+                    decoration: InputDecoration(
+                      labelText: marketType == 'Domestic'
+                          ? 'City / State (write Gujarat for 1-day delivery)'
+                          : 'Destination Country',
+                      hintText: marketType == 'Domestic'
+                          ? 'e.g. Ahmedabad, Gujarat OR Mumbai, Maharashtra'
+                          : 'e.g. Germany, UAE, USA',
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -1986,16 +1943,25 @@ Future<void> showSampleDispatchDialog(
                     SampleDispatch.defaultTrialDays(marketType: marketType);
 
                 final first = items.first;
+                final matchedBuyer =
+                    selectedBuyer ??
+                    p.buyers
+                        .where(
+                          (b) =>
+                              b.company.trim().toLowerCase() ==
+                              comp.toLowerCase(),
+                        )
+                        .firstOrNull;
                 await p.saveSample(
                   SampleDispatch(
                     id: existing?.id ?? '',
                     sampleCode: existing?.sampleCode ?? '',
-                    buyerId: selectedBuyer?.id ?? existing?.buyerId ?? '',
+                    buyerId: matchedBuyer?.id ?? existing?.buyerId ?? '',
                     companyName: comp,
                     contactPerson: contactCtrl.text.trim(),
                     buyerPhone: buyerPhoneCtrl.text.trim(),
                     buyerEmail:
-                        selectedBuyer?.email ?? existing?.buyerEmail ?? '',
+                        matchedBuyer?.email ?? existing?.buyerEmail ?? '',
                     marketType: marketType,
                     destinationLocation: locationCtrl.text.trim(),
                     productName: first.productName,

@@ -225,6 +225,71 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
           ),
           const SizedBox(height: 18),
 
+          if (p.sampleFollowupAlertCount > 0) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: CrmColors.warningBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: CrmColors.warningAmber.withValues(alpha: 0.5),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.science_rounded,
+                    color: CrmColors.warningAmber,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${p.sampleFollowupAlertCount} Sample Follow-Up(s) Due / Overdue',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                            color: CrmColors.navy,
+                          ),
+                        ),
+                        Text(
+                          p.samples
+                              .where((s) => s.needsFollowupNow)
+                              .take(3)
+                              .map(
+                                (s) =>
+                                    '${s.sampleCode} (${s.companyName} • ${s.isInternational ? "10 AM–1 PM Intl" : "2 PM–7 PM Dom"})',
+                              )
+                              .join('  |  '),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: CrmColors.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: CrmColors.navy,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () => p.openSamples(stageFilter: 'Due'),
+                    child: const Text('Open Samples'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           _ScheduleBlockCard(
             title: '10:00 AM – 1:00 PM IST  •  International Sales',
             subtitle:

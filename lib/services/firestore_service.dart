@@ -8,6 +8,7 @@ import '../models/planner_task.dart';
 import '../models/product_price.dart';
 import '../models/quotation_order.dart';
 import '../models/rfq_item.dart';
+import '../models/sample_dispatch.dart';
 
 class FirestoreService {
   static final FirestoreService _instance = FirestoreService._internal();
@@ -389,6 +390,21 @@ class FirestoreService {
       _saveDoc('planner_tasks', task.id, task.toJson());
 
   Future<bool> deletePlannerTask(String id) => _deleteDoc('planner_tasks', id);
+
+  // Samples Tracker
+  Future<List<SampleDispatch>> fetchSamples({int limit = 500}) =>
+      _fetchCollection(
+        'samples',
+        SampleDispatch.fromJson,
+        orderByField: 'createdAt',
+        descending: true,
+        limitCount: limit,
+      );
+
+  Future<bool> saveSample(SampleDispatch sample) =>
+      _saveDoc('samples', sample.id, sample.toJson());
+
+  Future<bool> deleteSample(String id) => _deleteDoc('samples', id);
 
   // Settings
   Future<CrmSettings?> fetchSettings() async {

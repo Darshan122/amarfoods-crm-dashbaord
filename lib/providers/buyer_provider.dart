@@ -11,6 +11,7 @@ import '../models/planner_task.dart';
 import '../models/product_price.dart';
 import '../models/quotation_order.dart';
 import '../models/rfq_item.dart';
+import '../models/sample_dispatch.dart';
 import '../services/api_service.dart';
 import '../services/firestore_service.dart';
 import '../utils/dashboard_metrics.dart';
@@ -23,6 +24,7 @@ enum MainTab {
   contacts,
   activityLog,
   rfqs,
+  samples,
   quotations,
   analytics,
   emailTemplates,
@@ -39,6 +41,7 @@ class BuyerProvider extends ChangeNotifier {
   List<Buyer> _buyers = [];
   List<CrmActivity> _activities = [];
   List<RfqItem> _rfqs = [];
+  List<SampleDispatch> _samples = [];
   List<QuotationOrder> _quotations = [];
   List<PlannerTask> _plannerTasks = [];
   CrmSettings _settings = const CrmSettings();
@@ -55,6 +58,8 @@ class BuyerProvider extends ChangeNotifier {
       'overdue'; // 'overdue' | 'due_today' | 'upcoming' | 'completed'
   String _rfqStatusFilter =
       'All'; // 'All' | 'Active' | 'Quoted' | 'Won' | 'Lost'
+  String _sampleStageFilter =
+      'All'; // 'All' | 'Due' | 'Taken (Not Sent)' | 'Dispatched' | 'Delivered' | 'Approved' | 'Re-Sample' | 'Rejected'
   String _quotationStatusFilter = 'All'; // 'All' | 'Open' | 'Won' | 'Lost'
   MainTab _activeTab = MainTab.dashboard;
 
@@ -97,6 +102,7 @@ class BuyerProvider extends ChangeNotifier {
       loadPriceHistory(),
       loadActivities(),
       loadRfqs(),
+      loadSamples(),
       loadQuotations(),
       loadPlannerTasks(),
       loadCalculatorSettings(),
@@ -107,6 +113,7 @@ class BuyerProvider extends ChangeNotifier {
   List<Buyer> get buyers => _buyers;
   List<CrmActivity> get activities => _activities;
   List<RfqItem> get rfqs => _rfqs;
+  List<SampleDispatch> get samples => _samples;
   List<QuotationOrder> get quotations => _quotations;
   List<PlannerTask> get plannerTasks => _plannerTasks;
   CrmSettings get settings => _settings;
@@ -119,6 +126,7 @@ class BuyerProvider extends ChangeNotifier {
   String get extraBuyerFilter => _extraBuyerFilter;
   String get followupViewFilter => _followupViewFilter;
   String get rfqStatusFilter => _rfqStatusFilter;
+  String get sampleStageFilter => _sampleStageFilter;
   String get quotationStatusFilter => _quotationStatusFilter;
   MainTab get activeTab => _activeTab;
 
@@ -1003,6 +1011,19 @@ class BuyerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSampleStageFilter(String stage) {
+    if (_sampleStageFilter == stage) return;
+    _sampleStageFilter = stage;
+    notifyListeners();
+  }
+
+  void openSamples({String stageFilter = 'All', String? market}) {
+    _activeTab = MainTab.samples;
+    if (market != null) _marketFilter = market;
+    _sampleStageFilter = stageFilter;
+    notifyListeners();
+  }
+
   void openQuotations({String statusFilter = 'Open', String? market}) {
     _activeTab = MainTab.quotations;
     if (market != null) _marketFilter = market;
@@ -1718,6 +1739,7 @@ class BuyerProvider extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   static const String _localActivitiesKey = 'amar_crm_local_activities_v1';
   static const String _localRfqsKey = 'amar_crm_local_rfqs_v1';
+  static const String _localSamplesKey = 'amar_crm_local_samples_v1';
   static const String _localQuotationsKey = 'amar_crm_local_quotations_v1';
   static const String _localTasksKey = 'amar_crm_local_tasks_v1';
   static const String _localSettingsKey = 'amar_crm_local_settings_v1';
@@ -1881,6 +1903,179 @@ class BuyerProvider extends ChangeNotifier {
     );
     notifyListeners();
     return _firestoreService.deleteRfq(id);
+  }
+
+  // ---------------------------------------------------------------------------
+  // SAMPLES TRACKER (BROKER / PROCESS HOUSE SOURCE -> BUYER DISPATCH -> FOLLOW-UP)
+  // ---------------------------------------------------------------------------
+  List<SampleDispatch> get overdueSamples =>
+      _samples.where((s) => s.isOverdue()).toList();
+
+  List<SampleDispatch> get dueTodaySamples =>
+      _samples.where((s) => s.isDueToday()).toList();
+
+  int get sampleFollowupAlertCount =>
+      _samples.where((s) => s.needsFollowupNow).length;
+
+  /// Distinct saved Brokers / Process Houses / Suppliers for quick autocomplete.
+  List<({String name, String type, String phone})> get distinctSampleSources {
+    final seen = <String>{};
+    final out = <({String name, String type, String phone})>[];
+    for (final s in _samples) {
+      final key = s.sourcePartyName.trim().toLowerCase();
+      if (key.isEmpty || seen.contains(key)) continue;
+      seen.add(key);
+      out.add((
+        name: s.sourcePartyName.trim(),
+        type: s.sourceType,
+        phone: s.sourcePartyPhone.trim(),
+      ));
+    }
+    return out;
+  }
+
+  String _nextSampleCode() {
+    int maxNum = 0;
+    for (final s in _samples) {
+      final m = RegExp(r'SMP-(\d+)').firstMatch(s.sampleCode);
+      if (m != null) {
+        final v = int.tryParse(m.group(1)!) ?? 0;
+        if (v > maxNum) maxNum = v;
+      }
+    }
+    final next = maxNum + 1;
+    return 'SMP-${next.toString().padLeft(4, '0')}';
+  }
+
+  Future<void> loadSamples() async {
+    final remote = await _firestoreService.fetchSamples();
+    if (remote.isNotEmpty) {
+      _samples = remote;
+      await _saveLocalJsonList(
+        _localSamplesKey,
+        _samples.map((e) => e.toJson()).toList(),
+      );
+    } else {
+      _samples = await _loadLocalJsonList(
+        _localSamplesKey,
+        SampleDispatch.fromJson,
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<bool> saveSample(
+    SampleDispatch sample, {
+    bool logActivity = true,
+  }) async {
+    final today = IstSchedule.todayKey();
+    final isNew = sample.id.isEmpty;
+    final previous = isNew
+        ? null
+        : _samples.where((s) => s.id == sample.id).firstOrNull;
+
+    final resolvedCode = sample.sampleCode.trim().isNotEmpty
+        ? sample.sampleCode.trim()
+        : _nextSampleCode();
+
+    final resolvedDispatch =
+        (sample.stage == 'Dispatched' ||
+                sample.stage == 'Delivered' ||
+                sample.stage == 'Re-Sample') &&
+            sample.dispatchDate.trim().isEmpty
+        ? today
+        : sample.dispatchDate.trim();
+
+    final resolvedExpected = sample.expectedDeliveryDate.trim().isNotEmpty
+        ? sample.expectedDeliveryDate.trim()
+        : SampleDispatch.calculateExpectedDeliveryDate(
+            dispatchDate: resolvedDispatch,
+            marketType: sample.marketType,
+            location: sample.destinationLocation,
+          );
+
+    final resolvedDelivery =
+        sample.stage == 'Delivered' && sample.deliveryDate.trim().isEmpty
+        ? today
+        : sample.deliveryDate.trim();
+
+    final resolvedNextDue = sample.nextFollowupDate.trim().isNotEmpty
+        ? sample.nextFollowupDate.trim()
+        : SampleDispatch.calculateNextFollowupDate(
+            stage: sample.stage,
+            takenDate: sample.takenDate.trim().isNotEmpty
+                ? sample.takenDate.trim()
+                : today,
+            dispatchDate: resolvedDispatch,
+            deliveryDate: resolvedDelivery,
+            marketType: sample.marketType,
+            location: sample.destinationLocation,
+            trialDays: sample.trialFollowupDays,
+          );
+
+    final target = sample.copyWith(
+      id: isNew ? 'SMP-${DateTime.now().millisecondsSinceEpoch}' : sample.id,
+      sampleCode: resolvedCode,
+      takenDate: sample.takenDate.trim().isNotEmpty
+          ? sample.takenDate.trim()
+          : today,
+      dispatchDate: resolvedDispatch,
+      expectedDeliveryDate: resolvedExpected,
+      deliveryDate: resolvedDelivery,
+      nextFollowupDate: resolvedNextDue,
+      createdAt: sample.createdAt.trim().isNotEmpty
+          ? sample.createdAt.trim()
+          : today,
+    );
+
+    final idx = _samples.indexWhere((s) => s.id == target.id);
+    if (idx >= 0) {
+      _samples[idx] = target;
+    } else {
+      _samples.insert(0, target);
+    }
+
+    await _saveLocalJsonList(
+      _localSamplesKey,
+      _samples.map((e) => e.toJson()).toList(),
+    );
+    notifyListeners();
+
+    final ok = await _firestoreService.saveSample(target);
+
+    if (logActivity && (isNew || previous?.stage != target.stage)) {
+      final sourceDesc = target.sourcePartyName.isNotEmpty
+          ? '${target.sourceType}: ${target.sourcePartyName}'
+          : target.sourceType;
+      await addActivity(
+        CrmActivity(
+          id: '',
+          buyerId: target.buyerId,
+          companyName: target.companyName,
+          marketType: target.marketType,
+          type: 'Sample',
+          outcome: target.stage,
+          date: today,
+          contactPerson: target.contactPerson,
+          product: target.productName,
+          notes:
+              '${target.sampleCode} (${target.sampleWeight}) from $sourceDesc'
+              '${target.trackingNumber.isNotEmpty ? ' • AWB: ${target.trackingNumber}' : ''}',
+        ),
+      );
+    }
+
+    return ok;
+  }
+
+  Future<bool> deleteSample(String id) async {
+    _samples.removeWhere((s) => s.id == id);
+    await _saveLocalJsonList(
+      _localSamplesKey,
+      _samples.map((e) => e.toJson()).toList(),
+    );
+    notifyListeners();
+    return _firestoreService.deleteSample(id);
   }
 
   Future<void> loadQuotations() async {

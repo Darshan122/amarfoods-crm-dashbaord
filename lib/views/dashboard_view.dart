@@ -11,6 +11,7 @@ import 'widgets/daily_work_area_view.dart';
 import 'widgets/email_templates_view.dart';
 import 'widgets/expos_visited_view.dart';
 import 'widgets/price_list_view.dart';
+import 'widgets/samples_view.dart';
 
 enum DisplayLayout { table, kanban }
 
@@ -126,6 +127,8 @@ class _DashboardViewState extends State<DashboardView> {
         return ActivityLogView(provider: p);
       case MainTab.rfqs:
         return RfqsView(provider: p);
+      case MainTab.samples:
+        return SamplesView(provider: p);
       case MainTab.quotations:
         return QuotationsOrdersView(provider: p);
       case MainTab.priceList:
@@ -177,6 +180,14 @@ class _DashboardViewState extends State<DashboardView> {
         label: 'Requirements / RFQs',
         icon: Icons.assignment_rounded,
         badge: metrics.activeRfqs > 0 ? '${metrics.activeRfqs}' : null,
+      ),
+      (
+        tab: MainTab.samples,
+        label: 'Samples',
+        icon: Icons.science_rounded,
+        badge: p.sampleFollowupAlertCount > 0
+            ? '${p.sampleFollowupAlertCount}'
+            : (p.samples.isNotEmpty ? '${p.samples.length}' : null),
       ),
       (
         tab: MainTab.quotations,
@@ -543,6 +554,8 @@ class _DashboardViewState extends State<DashboardView> {
         return 'Activity Log';
       case MainTab.rfqs:
         return 'Requirements & RFQs';
+      case MainTab.samples:
+        return 'Samples Tracker (Source → Dispatch → Follow-Up)';
       case MainTab.quotations:
         return 'Quotations & Confirmed Orders';
       case MainTab.priceList:
@@ -566,6 +579,7 @@ class _DashboardViewState extends State<DashboardView> {
         p.activeTab != MainTab.contacts &&
         p.activeTab != MainTab.activityLog &&
         p.activeTab != MainTab.rfqs &&
+        p.activeTab != MainTab.samples &&
         p.activeTab != MainTab.quotations) {
       return const SizedBox.shrink();
     }

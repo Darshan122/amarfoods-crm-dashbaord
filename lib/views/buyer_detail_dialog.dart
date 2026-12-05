@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import '../models/buyer.dart';
+import '../providers/buyer_provider.dart';
 import '../services/url_utils.dart';
+import '../utils/crm_theme.dart';
+import 'widgets/samples_view.dart';
 
 class BuyerDetailDialog extends StatelessWidget {
   final Buyer buyer;
+  final BuyerProvider? provider;
   final VoidCallback onEdit;
   final VoidCallback onSendFollowup;
 
   const BuyerDetailDialog({
     super.key,
     required this.buyer,
+    this.provider,
     required this.onEdit,
     required this.onSendFollowup,
   });
@@ -389,6 +394,91 @@ class BuyerDetailDialog extends StatelessWidget {
                             }),
                           ],
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    if (provider != null) ...[
+                      Builder(
+                        builder: (ctx) {
+                          final buyerSamples = provider!.samples.where((s) {
+                            return (buyer.id.isNotEmpty &&
+                                    s.buyerId == buyer.id) ||
+                                s.companyName.trim().toLowerCase() ==
+                                    buyer.company.trim().toLowerCase();
+                          }).toList();
+                          return Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: CrmColors.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.science_rounded,
+                                      size: 16,
+                                      color: CrmColors.navy,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        'Samples Sent (${buyerSamples.length})',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                          color: CrmColors.navy,
+                                        ),
+                                      ),
+                                    ),
+                                    TextButton.icon(
+                                      onPressed: () {
+                                        Navigator.pop(ctx);
+                                        showSampleDispatchDialog(
+                                          context,
+                                          provider!,
+                                          preselectedBuyer: buyer,
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.add_rounded,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Log / Send Sample'),
+                                    ),
+                                  ],
+                                ),
+                                if (buyerSamples.isEmpty)
+                                  const Text(
+                                    'No samples logged for this buyer yet.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: CrmColors.textMuted,
+                                    ),
+                                  )
+                                else
+                                  ...buyerSamples.map(
+                                    (s) => Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(
+                                        '• ${s.sampleCode}: ${s.productName} (${s.sampleWeight}) — From ${s.sourceType}: ${s.sourcePartyName.isNotEmpty ? s.sourcePartyName : "Own Factory"}'
+                                        ' • ${s.stage}${s.nextFollowupDate.isNotEmpty ? " (Follow-up: ${s.nextFollowupDate})" : ""}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          color: CrmColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 16),
                     ],

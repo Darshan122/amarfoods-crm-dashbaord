@@ -946,6 +946,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                 context: context,
                 builder: (_) => BuyerDetailDialog(
                   buyer: b,
+                  provider: p,
                   onEdit: () {
                     Navigator.pop(context);
                     showDialog(

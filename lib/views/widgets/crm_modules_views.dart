@@ -197,6 +197,7 @@ class _ContactsDirectoryViewState extends State<ContactsDirectoryView> {
                                   context: context,
                                   builder: (_) => BuyerDetailDialog(
                                     buyer: r.buyer,
+                                    provider: p,
                                     onEdit: () {
                                       Navigator.pop(context);
                                       showDialog(

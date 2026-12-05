@@ -1638,6 +1638,70 @@ class _SettingsViewState extends State<SettingsView> {
                       ),
                   ],
                 ),
+                const Divider(height: 28),
+                const Text(
+                  'Pipeline Maintenance',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                    color: CrmColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Safely reset overdue follow-up dates to today or clear Qualified flags without deleting any company records.',
+                  style: TextStyle(fontSize: 12, color: CrmColors.textMuted),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: p.metrics.overdueFollowups == 0
+                          ? null
+                          : () async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final count = await p
+                                  .rescheduleAllOverdueToToday();
+                              if (!context.mounted) return;
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Rescheduled $count overdue follow-up(s) to today.',
+                                  ),
+                                  backgroundColor: CrmColors.domesticGreen,
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.update_rounded, size: 16),
+                      label: Text(
+                        'Reschedule Overdue to Today (${p.metrics.overdueFollowups})',
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: p.metrics.qualifiedLeads == 0
+                          ? null
+                          : () async {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final count = await p.resetQualifiedLeads();
+                              if (!context.mounted) return;
+                              messenger.showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Cleared Qualified flag on $count lead(s).',
+                                  ),
+                                  backgroundColor: CrmColors.navy,
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.layers_clear_outlined, size: 16),
+                      label: Text(
+                        'Clear Qualified Flags (${p.metrics.qualifiedLeads})',
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

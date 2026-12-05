@@ -135,6 +135,35 @@ void main() {
         );
         expect(validErr, isNull);
         expect(p.plannerTasks.length, 1);
+
+        // Save an overdue contacted buyer & qualified flag, then reset both to 0
+        await p.saveBuyer(
+          Buyer(
+            id: '',
+            srNo: 0,
+            company: 'Overdue Qualified Buyer',
+            email: 'oq@test.com',
+            connectionDate: '2026-11-01',
+            firstEmailDate: '2026-11-02',
+            nextDueDate: '2026-11-09',
+            lastEmailDate: '2026-11-02',
+            followupCount: 1,
+            status: 'Qualified',
+            qualified: true,
+            notes: '',
+            marketType: 'International',
+          ),
+        );
+        expect(p.metrics.overdueFollowups, 1);
+        expect(p.metrics.qualifiedLeads, 1);
+
+        final moved = await p.rescheduleAllOverdueToToday();
+        expect(moved, 1);
+        expect(p.metrics.overdueFollowups, 0);
+
+        final cleared = await p.resetQualifiedLeads();
+        expect(cleared, 1);
+        expect(p.metrics.qualifiedLeads, 0);
       },
     );
 

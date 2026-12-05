@@ -744,6 +744,30 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                     color: CrmColors.domesticGreen,
                     onTap: () => setState(() => _followupTab = 'completed'),
                   ),
+                  if (m.overdueFollowupList.isNotEmpty)
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: CrmColors.dangerRed,
+                        side: const BorderSide(color: CrmColors.dangerRed),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                      ),
+                      onPressed: () => _confirmRescheduleOverdue(
+                        context,
+                        p,
+                        m.overdueFollowupList.length,
+                      ),
+                      icon: const Icon(Icons.update_rounded, size: 15),
+                      label: const Text(
+                        'Reschedule Overdue to Today',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -839,6 +863,47 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmRescheduleOverdue(
+    BuildContext context,
+    BuyerProvider p,
+    int count,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reschedule Overdue Follow-Ups to Today'),
+        content: Text(
+          'Move $count overdue follow-up(s) to today\'s IST date (${IstSchedule.todayKey()})? '
+          'No records will be deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CrmColors.navy,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Reschedule to Today'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      final moved = await p.rescheduleAllOverdueToToday();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Rescheduled $moved overdue follow-up(s) to today.'),
+          backgroundColor: CrmColors.domesticGreen,
+        ),
+      );
+    }
   }
 
   Widget _buildFollowupRow(BuildContext context, BuyerProvider p, Buyer b) {

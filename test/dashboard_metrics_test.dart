@@ -96,6 +96,22 @@ void main() {
           ),
         ];
 
+        // Uncontacted New lead with old default nextDueDate must NOT be Overdue or Qualified
+        final uncontacted = Buyer(
+          id: 'AF-00099',
+          srNo: 99,
+          company: 'Uncontacted Lead',
+          email: 'u@test.com',
+          connectionDate: '2026-10-01',
+          firstEmailDate: '',
+          nextDueDate: '2026-10-01',
+          lastEmailDate: '',
+          status: 'New',
+          notes: '',
+        );
+        expect(uncontacted.isOverdue(refUtc), isFalse);
+        expect(uncontacted.isQualifiedLead, isFalse);
+
         final rfqs = [
           RfqItem(
             id: 'RFQ-1',

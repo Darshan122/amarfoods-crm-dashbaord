@@ -446,14 +446,14 @@ class Buyer {
     return s == 'converted' || s == 'won' || r == 'yes' || r == 'converted';
   }
 
-  bool get isQualifiedLead {
-    if (qualified) return true;
-    final s = status.toLowerCase();
-    return isWonOrConverted ||
-        s == 'qualified' ||
-        s == 'interested' ||
-        s == 'replied';
-  }
+  bool get isFollowupCandidate =>
+      followupCount > 0 ||
+      firstEmailDate.trim().isNotEmpty ||
+      lastContactDate.trim().isNotEmpty ||
+      status.toLowerCase().contains('follow-up') ||
+      status == 'First Email Sent';
+
+  bool get isQualifiedLead => qualified || status.toLowerCase() == 'qualified';
 
   bool get isContacted {
     final s = status.toLowerCase();
@@ -475,7 +475,7 @@ class Buyer {
   }
 
   bool isDueToday([DateTime? referenceUtc]) {
-    if (isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -486,7 +486,7 @@ class Buyer {
   }
 
   bool isStrictlyDueToday([DateTime? referenceUtc]) {
-    if (isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -499,7 +499,7 @@ class Buyer {
   }
 
   bool isOverdue([DateTime? referenceUtc]) {
-    if (isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);
@@ -510,7 +510,7 @@ class Buyer {
   }
 
   bool isUpcoming([DateTime? referenceUtc]) {
-    if (isWonOrConverted || isLostLead) return false;
+    if (!isFollowupCandidate || isWonOrConverted || isLostLead) return false;
     if (nextDueDate.trim().isEmpty) return false;
 
     final dueDate = parseDate(nextDueDate);

@@ -26,12 +26,14 @@ class EmailWorkSection extends StatefulWidget {
 }
 
 class _EmailWorkSectionState extends State<EmailWorkSection> {
-  String _activeSubTab = 'all'; // 'all' | 'overdue' | 'followups' | 'first_emails'
+  String _activeSubTab =
+      'all'; // 'all' | 'overdue' | 'followups' | 'first_emails'
   String _channelFilter = 'all'; // 'all' | 'email' | 'linkedin'
 
   bool _matchesChannel(Buyer b) {
     if (_channelFilter == 'all') return true;
-    final bool isLinkedIn = b.connectionMethod.toLowerCase().contains('linkedin') ||
+    final bool isLinkedIn =
+        b.connectionMethod.toLowerCase().contains('linkedin') ||
         b.website.toLowerCase().contains('linkedin.com');
     if (_channelFilter == 'linkedin') return isLinkedIn;
     return !isLinkedIn;
@@ -58,7 +60,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
     _followupScrollCtrl = ScrollController()
       ..addListener(() => _onSectionScroll('followups', _followupScrollCtrl));
     _firstEmailScrollCtrl = ScrollController()
-      ..addListener(() => _onSectionScroll('first_emails', _firstEmailScrollCtrl));
+      ..addListener(
+        () => _onSectionScroll('first_emails', _firstEmailScrollCtrl),
+      );
   }
 
   @override
@@ -111,9 +115,15 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
     final firstEmailBuyers = allFirstEmail.where(_matchesChannel).toList();
 
     // Paginated views for the inline scroll lists
-    final paginatedOverdue = p.paginatedOverdueBuyers.where(_matchesChannel).toList();
-    final paginatedFollowup = p.paginatedFollowupTodayBuyers.where(_matchesChannel).toList();
-    final paginatedFirstEmail = p.paginatedFirstEmailBuyers.where(_matchesChannel).toList();
+    final paginatedOverdue = p.paginatedOverdueBuyers
+        .where(_matchesChannel)
+        .toList();
+    final paginatedFollowup = p.paginatedFollowupTodayBuyers
+        .where(_matchesChannel)
+        .toList();
+    final paginatedFirstEmail = p.paginatedFirstEmailBuyers
+        .where(_matchesChannel)
+        .toList();
 
     final totalTodayWork =
         overdueBuyers.length + followupBuyers.length + firstEmailBuyers.length;
@@ -162,6 +172,55 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               p: p,
               buttonText: 'Send Follow-Up',
               isFollowup: true,
+              showBatchButton: true,
+              batchLabel: 'Reschedule Overdue to Today',
+              batchAction: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    title: const Text(
+                      'Reschedule Overdue to Today',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    content: Text(
+                      'Move ${overdueBuyers.length} overdue follow-up(s) to today? No records will be deleted.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('Cancel'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0F294A),
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('Reschedule to Today'),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok == true) {
+                  final moved = await p.rescheduleAllOverdueToToday();
+                  if (!mounted) return;
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Rescheduled $moved overdue follow-up(s) to today.',
+                      ),
+                      backgroundColor: const Color(0xFF059669),
+                    ),
+                  );
+                }
+              },
             ),
 
           if (_activeSubTab == 'all' || _activeSubTab == 'overdue')
@@ -203,17 +262,33 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                   context: context,
                   barrierDismissible: false,
                   builder: (ctx) => AlertDialog(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    title: const Text('Confirm Batch Action', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    content: Text('Did you complete sending emails for all ${targetBuyers.length} follow-up companies in Outlook?'),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    title: const Text(
+                      'Confirm Batch Action',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    content: Text(
+                      'Did you complete sending emails for all ${targetBuyers.length} follow-up companies in Outlook?',
+                    ),
                     actions: [
                       OutlinedButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('No, Keep in List', style: TextStyle(color: Color(0xFF64748B))),
+                        child: const Text(
+                          'No, Keep in List',
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
                       ),
                       ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF15803D),
+                          foregroundColor: Colors.white,
+                        ),
                         child: const Text('Yes, Mark All as Sent ✅'),
                       ),
                     ],
@@ -254,12 +329,24 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                   context: context,
                   barrierDismissible: false,
                   builder: (ctx) => AlertDialog(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     title: Row(
                       children: [
-                        const Icon(Icons.mark_email_read_rounded, color: Color(0xFF15803D), size: 24),
+                        const Icon(
+                          Icons.mark_email_read_rounded,
+                          color: Color(0xFF15803D),
+                          size: 24,
+                        ),
                         const SizedBox(width: 8),
-                        const Text('Mark All as First Email Sent', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Mark All as First Email Sent',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                     content: Text(
@@ -267,17 +354,28 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       'record today\'s date as First Email Date, schedule their next follow-up in +7 days, '
                       'and save the updates to your Cloud database.\n\n'
                       'Proceed?',
-                      style: const TextStyle(fontSize: 13, color: Color(0xFF334155)),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF334155),
+                      ),
                     ),
                     actions: [
                       OutlinedButton(
                         onPressed: () => Navigator.pop(ctx, false),
-                        child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
                       ),
                       ElevatedButton(
                         onPressed: () => Navigator.pop(ctx, true),
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF15803D), foregroundColor: Colors.white),
-                        child: Text('Yes, Mark All ${targetBuyers.length} as Sent ✅'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF15803D),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: Text(
+                          'Yes, Mark All ${targetBuyers.length} as Sent ✅',
+                        ),
                       ),
                     ],
                   ),
@@ -289,9 +387,17 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       SnackBar(
                         content: Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: Color(0xFF4ADE80),
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
-                            Expanded(child: Text('✅ Successfully marked all ${targetBuyers.length} buyers as Sent & scheduled follow-ups!')),
+                            Expanded(
+                              child: Text(
+                                '✅ Successfully marked all ${targetBuyers.length} buyers as Sent & scheduled follow-ups!',
+                              ),
+                            ),
                           ],
                         ),
                         backgroundColor: const Color(0xFF0F172A),
@@ -345,8 +451,11 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
-            child: const Icon(Icons.calendar_today_outlined,
-                color: Colors.white, size: 28),
+            child: const Icon(
+              Icons.calendar_today_outlined,
+              color: Colors.white,
+              size: 28,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -367,7 +476,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                     const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF009647),
                         borderRadius: BorderRadius.circular(14),
@@ -375,9 +486,10 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       child: const Text(
                         'MORNING ACTION AREA',
                         style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -395,19 +507,30 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(14),
-              border:
-                  Border.all(color: Colors.white.withValues(alpha: 0.15)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
             ),
             child: Row(
               children: [
-                _buildStatBox('FIRST EMAILS', firstEmailCount.toString(),
-                    'FIRST EMAIL', const Color(0xFFC084FC)),
+                _buildStatBox(
+                  'FIRST EMAILS',
+                  firstEmailCount.toString(),
+                  'FIRST EMAIL',
+                  const Color(0xFFC084FC),
+                ),
                 const SizedBox(width: 10),
-                _buildStatBox('FOLLOW-UPS', followupCount.toString(),
-                    'FOLLOW-UP', const Color(0xFFFBBF24)),
+                _buildStatBox(
+                  'FOLLOW-UPS',
+                  followupCount.toString(),
+                  'FOLLOW-UP',
+                  const Color(0xFFFBBF24),
+                ),
                 const SizedBox(width: 10),
-                _buildStatBox('OVERDUE', overdueCount.toString(), 'OVERDUE',
-                    const Color(0xFFF87171)),
+                _buildStatBox(
+                  'OVERDUE',
+                  overdueCount.toString(),
+                  'OVERDUE',
+                  const Color(0xFFF87171),
+                ),
               ],
             ),
           ),
@@ -416,8 +539,7 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
     );
   }
 
-  Widget _buildStatBox(
-      String label, String value, String tag, Color color) {
+  Widget _buildStatBox(String label, String value, String tag, Color color) {
     return Container(
       width: 95,
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
@@ -427,15 +549,23 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
       ),
       child: Column(
         children: [
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(value,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900)),
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           const SizedBox(height: 2),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -443,9 +573,14 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               color: color.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text(tag,
-                style: TextStyle(
-                    color: color, fontSize: 9, fontWeight: FontWeight.bold)),
+            child: Text(
+              tag,
+              style: TextStyle(
+                color: color,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -479,23 +614,31 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _buildFilterTab("All Today's Work ($total)", 'all',
-                Colors.grey.shade900),
-            const SizedBox(width: 8),
-            _buildFilterTab('OVERDUE $overdue', 'overdue',
-                const Color(0xFFE11D48)),
-            const SizedBox(width: 8),
-            _buildFilterTab('FOLLOW-UPS TODAY $followups', 'followups',
-                const Color(0xFFD97706)),
-            const SizedBox(width: 8),
-            _buildFilterTab('FIRST EMAILS TODAY $firstEmails', 'first_emails',
-                const Color(0xFF8B2C69)),
-            const SizedBox(width: 16),
-            Container(
-              height: 24,
-              width: 1,
-              color: const Color(0xFFE2E8F0),
+            _buildFilterTab(
+              "All Today's Work ($total)",
+              'all',
+              Colors.grey.shade900,
             ),
+            const SizedBox(width: 8),
+            _buildFilterTab(
+              'OVERDUE $overdue',
+              'overdue',
+              const Color(0xFFE11D48),
+            ),
+            const SizedBox(width: 8),
+            _buildFilterTab(
+              'FOLLOW-UPS TODAY $followups',
+              'followups',
+              const Color(0xFFD97706),
+            ),
+            const SizedBox(width: 8),
+            _buildFilterTab(
+              'FIRST EMAILS TODAY $firstEmails',
+              'first_emails',
+              const Color(0xFF8B2C69),
+            ),
+            const SizedBox(width: 16),
+            Container(height: 24, width: 1, color: const Color(0xFFE2E8F0)),
             const SizedBox(width: 16),
             // Channel Filter Toggle
             Container(
@@ -520,9 +663,10 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
             const Text(
               'Actions auto-log dates & save to Cloud database',
               style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic),
+                color: Color(0xFF64748B),
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
         ),
@@ -541,7 +685,12 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
           color: isSel ? const Color(0xFF0A66C2) : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           boxShadow: isSel
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 3)]
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 3,
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -564,7 +713,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? color.withValues(alpha: 0.1) : const Color(0xFFF8FAFC),
+          color: isActive
+              ? color.withValues(alpha: 0.1)
+              : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isActive ? color : const Color(0xFFE2E8F0),
@@ -606,8 +757,10 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
   }) {
     final double listHeight = count == 0
         ? 80.0
-        : (_rowHeight * count.clamp(1, _rowsVisible))
-            .clamp(0.0, _rowHeight * _rowsVisible);
+        : (_rowHeight * count.clamp(1, _rowsVisible)).clamp(
+            0.0,
+            _rowHeight * _rowsVisible,
+          );
 
     return SliverToBoxAdapter(
       child: Padding(
@@ -634,8 +787,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                 decoration: BoxDecoration(
                   color: bgColor,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(13)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(13),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -644,17 +798,19 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                     Text(
                       '$title ($count)',
                       style: TextStyle(
-                          color: themeColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13),
+                        color: themeColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         description,
                         style: TextStyle(
-                            color: themeColor.withValues(alpha: 0.75),
-                            fontSize: 11),
+                          color: themeColor.withValues(alpha: 0.75),
+                          fontSize: 11,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -665,9 +821,12 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                           backgroundColor: themeColor,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 7),
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           elevation: 0,
                         ),
                         onPressed: batchAction,
@@ -675,7 +834,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                         label: Text(
                           '$batchLabel ($count)',
                           style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 11),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                   ],
@@ -688,58 +849,84 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               // ── Column labels ───────────────────────────────────────────
               Container(
                 color: const Color(0xFFF8FAFC),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
                 child: Row(
                   children: [
                     const SizedBox(
-                        width: 120,
-                        child: Text('STATUS BADGE',
-                            style: TextStyle(
-                                color: Color(0xFF475569),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11))),
+                      width: 120,
+                      child: Text(
+                        'STATUS BADGE',
+                        style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
-                        flex: 3,
-                        child: Text('BUYER COMPANY',
-                            style: TextStyle(
-                                color: Color(0xFF475569),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11))),
+                      flex: 3,
+                      child: Text(
+                        'BUYER COMPANY',
+                        style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     const Expanded(
-                        flex: 4,
-                        child: Text('EMAIL ADDRESSES',
-                            style: TextStyle(
-                                color: Color(0xFF475569),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11))),
+                      flex: 4,
+                      child: Text(
+                        'EMAIL ADDRESSES',
+                        style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
-                        flex: 2,
-                        child: Text(
-                            isFollowup ? 'FOLLOW-UP DATE' : 'CONNECTION DATE',
-                            style: const TextStyle(
-                                color: Color(0xFF475569),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11))),
+                      flex: 2,
+                      child: Text(
+                        isFollowup ? 'FOLLOW-UP DATE' : 'CONNECTION DATE',
+                        style: const TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                     if (isFollowup) const SizedBox(width: 8),
                     if (isFollowup)
                       const SizedBox(
-                          width: 80,
-                          child: Text('FOLLOW-UP COUNT',
-                              style: TextStyle(
-                                  color: Color(0xFF475569),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 11))),
+                        width: 80,
+                        child: Text(
+                          'FOLLOW-UP COUNT',
+                          style: TextStyle(
+                            color: Color(0xFF475569),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     const SizedBox(width: 8),
                     const SizedBox(
-                        width: 140,
-                        child: Text('ACTION',
-                            style: TextStyle(
-                                color: Color(0xFF475569),
-                                fontWeight: FontWeight.w800,
-                                fontSize: 11))),
+                      width: 140,
+                      child: Text(
+                        'ACTION',
+                        style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -753,21 +940,26 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius:
-                        BorderRadius.vertical(bottom: Radius.circular(13)),
+                    borderRadius: BorderRadius.vertical(
+                      bottom: Radius.circular(13),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.check_circle_outline,
-                          color: Color(0xFF009647), size: 18),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        color: Color(0xFF009647),
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'No $title buyers — all clear!',
                         style: const TextStyle(
-                            color: Color(0xFF009647),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13),
+                          color: Color(0xFF009647),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -804,24 +996,31 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               if (count > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 8),
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: bgColor.withValues(alpha: 0.6),
                     borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(13)),
+                      bottom: Radius.circular(13),
+                    ),
                     border: Border(top: BorderSide(color: borderColor)),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.swap_vert_rounded,
-                          color: themeColor, size: 16),
+                      Icon(
+                        Icons.swap_vert_rounded,
+                        color: themeColor,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Total $count ${title.toLowerCase()} buyers — scroll inside table to view all',
                         style: TextStyle(
-                            color: themeColor,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600),
+                          color: themeColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -851,24 +1050,33 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
         .where((e) => e.isNotEmpty)
         .toList();
 
-    final bool isLinkedInBuyer = buyer.connectionMethod.toLowerCase().contains('linkedin') ||
+    final bool isLinkedInBuyer =
+        buyer.connectionMethod.toLowerCase().contains('linkedin') ||
         buyer.website.toLowerCase().contains('linkedin.com');
 
-    final bool isBuyerFollowup = buyer.firstEmailDate.trim().isNotEmpty || buyer.followupCount > 0;
+    final bool isBuyerFollowup =
+        buyer.firstEmailDate.trim().isNotEmpty || buyer.followupCount > 0;
     final String badgeText = isLinkedInBuyer
-        ? (isBuyerFollowup ? 'LINKEDIN DM #${buyer.nextFollowupStep}' : 'CONNECT NOTE')
-        : (isBuyerFollowup ? 'FOLLOW-UP #${buyer.nextFollowupStep}' : 'FIRST EMAIL');
+        ? (isBuyerFollowup
+              ? 'LINKEDIN DM #${buyer.nextFollowupStep}'
+              : 'CONNECT NOTE')
+        : (isBuyerFollowup
+              ? 'FOLLOW-UP #${buyer.nextFollowupStep}'
+              : 'FIRST EMAIL');
     final IconData badgeIcon = isLinkedInBuyer
         ? Icons.business_center_rounded
         : (isBuyerFollowup ? Icons.access_time_rounded : Icons.email_outlined);
-    final Color rowThemeColor = isLinkedInBuyer ? const Color(0xFF0A66C2) : themeColor;
+    final Color rowThemeColor = isLinkedInBuyer
+        ? const Color(0xFF0A66C2)
+        : themeColor;
 
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
           bottom: BorderSide(
-              color: isLast ? borderColor : const Color(0xFFE2E8F0)),
+            color: isLast ? borderColor : const Color(0xFFE2E8F0),
+          ),
         ),
         borderRadius: isLast
             ? const BorderRadius.vertical(bottom: Radius.circular(13))
@@ -890,19 +1098,16 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    badgeIcon,
-                    size: 12,
-                    color: rowThemeColor,
-                  ),
+                  Icon(badgeIcon, size: 12, color: rowThemeColor),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
                       badgeText,
                       style: TextStyle(
-                          color: rowThemeColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10),
+                        color: rowThemeColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -925,16 +1130,20 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       child: Text(
                         buyer.company,
                         style: const TextStyle(
-                            color: Color(0xFF0F172A),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13),
+                          color: Color(0xFF0F172A),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
                         color: buyer.marketType.toLowerCase() == 'domestic'
                             ? const Color(0xFF059669).withValues(alpha: 0.1)
@@ -942,7 +1151,9 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        buyer.marketType.toLowerCase() == 'domestic' ? 'Dom' : 'Intl',
+                        buyer.marketType.toLowerCase() == 'domestic'
+                            ? 'Dom'
+                            : 'Intl',
                         style: TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
@@ -952,14 +1163,23 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                         ),
                       ),
                     ),
-                    if (buyer.connectionMethod.toLowerCase().contains('expo')) ...[
+                    if (buyer.connectionMethod.toLowerCase().contains(
+                      'expo',
+                    )) ...[
                       const SizedBox(width: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFF8B2C69).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFF8B2C69).withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: const Color(
+                              0xFF8B2C69,
+                            ).withValues(alpha: 0.3),
+                          ),
                         ),
                         child: Text(
                           '🎪 ${buyer.connectionMethod.replaceAll('Expo - ', '').trim()}',
@@ -976,11 +1196,20 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                     if (isLinkedInBuyer) ...[
                       const SizedBox(width: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0A66C2).withValues(alpha: 0.12),
+                          color: const Color(
+                            0xFF0A66C2,
+                          ).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: const Color(0xFF0A66C2).withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: const Color(
+                              0xFF0A66C2,
+                            ).withValues(alpha: 0.3),
+                          ),
                         ),
                         child: const Text(
                           '💼 LinkedIn',
@@ -1017,11 +1246,14 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
           Expanded(
             flex: 4,
             child: emails.isEmpty
-                ? const Text('No email',
+                ? const Text(
+                    'No email',
                     style: TextStyle(
-                        color: Colors.grey,
-                        fontStyle: FontStyle.italic,
-                        fontSize: 12))
+                      color: Colors.grey,
+                      fontStyle: FontStyle.italic,
+                      fontSize: 12,
+                    ),
+                  )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1029,80 +1261,99 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                         .toList()
                         .asMap()
                         .entries
-                        .map((e) => Padding(
-                              padding: const EdgeInsets.only(bottom: 2),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.check_box_rounded,
-                                      color: Color(0xFF2563EB), size: 13),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: InkWell(
-                                      onTap: () => _launchEmail(e.value),
-                                      child: Text(
-                                        e.value,
-                                        style: const TextStyle(
-                                          color: Color(0xFF2563EB),
-                                          fontSize: 11,
-                                          decoration:
-                                              TextDecoration.underline,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Tooltip(
-                                    message: 'Copy email',
-                                    child: InkWell(
-                                      onTap: () {
-                                        Clipboard.setData(ClipboardData(text: e.value));
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Copied ${e.value} to clipboard!'),
-                                            backgroundColor: const Color(0xFF009647),
-                                            duration: const Duration(seconds: 2),
-                                            behavior: SnackBarBehavior.floating,
-                                            width: 300,
-                                          ),
-                                        );
-                                      },
-                                      borderRadius: BorderRadius.circular(4),
-                                      child: const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-                                        child: Icon(Icons.content_copy_rounded,
-                                            size: 13, color: Color(0xFF64748B)),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 5, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: e.key == 0
-                                          ? const Color(0xFFDCFCE7)
-                                          : const Color(0xFFF1F5F9),
-                                      borderRadius:
-                                          BorderRadius.circular(4),
-                                    ),
+                        .map(
+                          (e) => Padding(
+                            padding: const EdgeInsets.only(bottom: 2),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.check_box_rounded,
+                                  color: Color(0xFF2563EB),
+                                  size: 13,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: InkWell(
+                                    onTap: () => _launchEmail(e.value),
                                     child: Text(
-                                      e.key == 0
-                                          ? 'Primary'
-                                          : 'Email ${e.key + 1}',
-                                      style: TextStyle(
-                                        color: e.key == 0
-                                            ? const Color(0xFF15803D)
-                                            : const Color(0xFF64748B),
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 9,
+                                      e.value,
+                                      style: const TextStyle(
+                                        color: Color(0xFF2563EB),
+                                        fontSize: 11,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Tooltip(
+                                  message: 'Copy email',
+                                  child: InkWell(
+                                    onTap: () {
+                                      Clipboard.setData(
+                                        ClipboardData(text: e.value),
+                                      );
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Copied ${e.value} to clipboard!',
+                                          ),
+                                          backgroundColor: const Color(
+                                            0xFF009647,
+                                          ),
+                                          duration: const Duration(seconds: 2),
+                                          behavior: SnackBarBehavior.floating,
+                                          width: 300,
+                                        ),
+                                      );
+                                    },
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: const Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 2,
+                                        vertical: 1,
+                                      ),
+                                      child: Icon(
+                                        Icons.content_copy_rounded,
+                                        size: 13,
+                                        color: Color(0xFF64748B),
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ))
+                                ),
+                                const SizedBox(width: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                    vertical: 1,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: e.key == 0
+                                        ? const Color(0xFFDCFCE7)
+                                        : const Color(0xFFF1F5F9),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    e.key == 0
+                                        ? 'Primary'
+                                        : 'Email ${e.key + 1}',
+                                    style: TextStyle(
+                                      color: e.key == 0
+                                          ? const Color(0xFF15803D)
+                                          : const Color(0xFF64748B),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
           ),
@@ -1112,15 +1363,18 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
           Expanded(
             flex: 2,
             child: Text(
-              _formatDate(isFollowup
-                  ? (buyer.nextDueDate.isNotEmpty
-                      ? buyer.nextDueDate
-                      : buyer.connectionDate)
-                  : buyer.connectionDate),
+              _formatDate(
+                isFollowup
+                    ? (buyer.nextDueDate.isNotEmpty
+                          ? buyer.nextDueDate
+                          : buyer.connectionDate)
+                    : buyer.connectionDate,
+              ),
               style: const TextStyle(
-                  color: Color(0xFF334155),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
+                color: Color(0xFF334155),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           if (isFollowup) const SizedBox(width: 8),
@@ -1132,9 +1386,10 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
               child: Text(
                 '#${buyer.nextFollowupStep}',
                 style: const TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12),
+                  color: Color(0xFF0F172A),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           const SizedBox(width: 8),
@@ -1149,8 +1404,13 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: rowThemeColor,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     elevation: 1,
                   ),
                   onPressed: () async {
@@ -1168,12 +1428,20 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       );
                     }
                   },
-                  icon: Icon(isLinkedInBuyer ? Icons.business_center_rounded : Icons.send_rounded, size: 12),
+                  icon: Icon(
+                    isLinkedInBuyer
+                        ? Icons.business_center_rounded
+                        : Icons.send_rounded,
+                    size: 12,
+                  ),
                   label: Text(
                     isLinkedInBuyer
                         ? (isBuyerFollowup ? 'LinkedIn DM' : 'Connect Note')
                         : buyer.actionButtonLabel,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1192,9 +1460,17 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       SnackBar(
                         content: Row(
                           children: [
-                            const Icon(Icons.check_circle_rounded, color: Color(0xFF4ADE80), size: 18),
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: Color(0xFF4ADE80),
+                              size: 18,
+                            ),
                             const SizedBox(width: 8),
-                            Expanded(child: Text('✅ Marked "${buyer.company}" as Sent & Scheduled Follow-up in 7 days')),
+                            Expanded(
+                              child: Text(
+                                '✅ Marked "${buyer.company}" as Sent & Scheduled Follow-up in 7 days',
+                              ),
+                            ),
                           ],
                         ),
                         backgroundColor: const Color(0xFF0F172A),
@@ -1211,9 +1487,15 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF15803D).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF15803D).withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: const Color(0xFF15803D).withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: const Icon(Icons.check_rounded, color: Color(0xFF15803D), size: 18),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Color(0xFF15803D),
+                      size: 18,
+                    ),
                   ),
                 ),
               ),

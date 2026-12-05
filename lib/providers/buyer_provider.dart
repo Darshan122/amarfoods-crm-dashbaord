@@ -49,9 +49,12 @@ class BuyerProvider extends ChangeNotifier {
   String _statusFilter = 'All Statuses';
   String _replyFilter = 'All Replies';
   String _marketFilter = 'All'; // 'All', 'International', 'Domestic'
-  String _extraBuyerFilter = 'All'; // 'All' | 'Qualified' | 'Lost' | 'NewThisMonth' | 'Contacted' | 'Replied'
-  String _followupViewFilter = 'overdue'; // 'overdue' | 'due_today' | 'upcoming' | 'completed'
-  String _rfqStatusFilter = 'All'; // 'All' | 'Active' | 'Quoted' | 'Won' | 'Lost'
+  String _extraBuyerFilter =
+      'All'; // 'All' | 'Qualified' | 'Lost' | 'NewThisMonth' | 'Contacted' | 'Replied'
+  String _followupViewFilter =
+      'overdue'; // 'overdue' | 'due_today' | 'upcoming' | 'completed'
+  String _rfqStatusFilter =
+      'All'; // 'All' | 'Active' | 'Quoted' | 'Won' | 'Lost'
   String _quotationStatusFilter = 'All'; // 'All' | 'Open' | 'Won' | 'Lost'
   MainTab _activeTab = MainTab.dashboard;
 
@@ -132,6 +135,7 @@ class BuyerProvider extends ChangeNotifier {
   void _invalidateMetrics() {
     _metricsCache = null;
   }
+
   int get displayedCount => _displayedCount;
   Set<String> get selectedBuyerIds => _selectedBuyerIds;
   String? get errorMessage => _errorMessage;
@@ -171,7 +175,9 @@ class BuyerProvider extends ChangeNotifier {
   Future<void> _saveLocalBuyers() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jsonStr = jsonEncode(_buyers.map((b) => b.toJson()).toList());
+      final String jsonStr = jsonEncode(
+        _buyers.map((b) => b.toJson()).toList(),
+      );
       await prefs.setString(_localBuyersKey, jsonStr);
     } catch (e) {
       debugPrint('BuyerProvider: Error saving local buyers: $e');
@@ -235,7 +241,11 @@ class BuyerProvider extends ChangeNotifier {
           final String? jsonStr = prefs.getString(_localExposKey);
           if (jsonStr != null && jsonStr.isNotEmpty) {
             final List<dynamic> decoded = jsonDecode(jsonStr);
-            _expos = decoded.map((e) => ExpoItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+            _expos = decoded
+                .map(
+                  (e) => ExpoItem.fromJson(Map<String, dynamic>.from(e as Map)),
+                )
+                .toList();
           }
         }
 
@@ -297,7 +307,8 @@ class BuyerProvider extends ChangeNotifier {
     final index = _expos.indexWhere((e) => e.id == expoId);
     if (index != -1) {
       final currentExpo = _expos[index];
-      final updatedContacts = List<ExpoContact>.from(currentExpo.contacts)..insert(0, contact);
+      final updatedContacts = List<ExpoContact>.from(currentExpo.contacts)
+        ..insert(0, contact);
       final updatedExpo = currentExpo.copyWith(contacts: updatedContacts);
       _expos[index] = updatedExpo;
       if (_selectedExpo?.id == expoId) {
@@ -310,11 +321,16 @@ class BuyerProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> editExpoContact(String expoId, ExpoContact updatedContact) async {
+  Future<void> editExpoContact(
+    String expoId,
+    ExpoContact updatedContact,
+  ) async {
     final index = _expos.indexWhere((e) => e.id == expoId);
     if (index != -1) {
       final currentExpo = _expos[index];
-      final cIndex = currentExpo.contacts.indexWhere((c) => c.id == updatedContact.id);
+      final cIndex = currentExpo.contacts.indexWhere(
+        (c) => c.id == updatedContact.id,
+      );
       if (cIndex != -1) {
         final updatedContacts = List<ExpoContact>.from(currentExpo.contacts);
         updatedContacts[cIndex] = updatedContact;
@@ -335,7 +351,9 @@ class BuyerProvider extends ChangeNotifier {
     final index = _expos.indexWhere((e) => e.id == expoId);
     if (index != -1) {
       final currentExpo = _expos[index];
-      final updatedContacts = currentExpo.contacts.where((c) => c.id != contactId).toList();
+      final updatedContacts = currentExpo.contacts
+          .where((c) => c.id != contactId)
+          .toList();
       final updatedExpo = currentExpo.copyWith(contacts: updatedContacts);
       _expos[index] = updatedExpo;
       if (_selectedExpo?.id == expoId) {
@@ -351,13 +369,17 @@ class BuyerProvider extends ChangeNotifier {
   Buyer? findBuyerForExpoContact(ExpoContact contact) {
     final cleanComp = contact.companyName.trim().toLowerCase();
     if (cleanComp.isNotEmpty) {
-      final match = _buyers.where((b) => b.company.trim().toLowerCase() == cleanComp).toList();
+      final match = _buyers
+          .where((b) => b.company.trim().toLowerCase() == cleanComp)
+          .toList();
       if (match.isNotEmpty) return match.first;
     }
     for (final em in contact.emails) {
       final cleanEm = em.trim().toLowerCase();
       if (cleanEm.isNotEmpty && cleanEm.contains('@')) {
-        final match = _buyers.where((b) => b.email.toLowerCase().contains(cleanEm)).toList();
+        final match = _buyers
+            .where((b) => b.email.toLowerCase().contains(cleanEm))
+            .toList();
         if (match.isNotEmpty) return match.first;
       }
     }
@@ -365,14 +387,18 @@ class BuyerProvider extends ChangeNotifier {
   }
 
   /// Convert/Sync an Expo Contact into a Buyer Lead in the CRM & Daily Work Area
-  Future<Buyer> convertExpoContactToBuyer(ExpoContact contact, ExpoItem expo) async {
+  Future<Buyer> convertExpoContactToBuyer(
+    ExpoContact contact,
+    ExpoItem expo,
+  ) async {
     final existing = findBuyerForExpoContact(contact);
     if (existing != null) {
       return existing;
     }
 
     final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
-    final bool isDomestic = contact.country.trim().toLowerCase().contains('india') ||
+    final bool isDomestic =
+        contact.country.trim().toLowerCase().contains('india') ||
         contact.city.trim().toLowerCase().contains('mumbai') ||
         contact.city.trim().toLowerCase().contains('delhi') ||
         contact.city.trim().toLowerCase().contains('bangalore') ||
@@ -380,7 +406,9 @@ class BuyerProvider extends ChangeNotifier {
 
     final List<String> notesParts = [];
     if (contact.personName.isNotEmpty || contact.personPosition.isNotEmpty) {
-      notesParts.add('Met: ${[contact.personName, contact.personPosition].where((s) => s.isNotEmpty).join(' - ')}');
+      notesParts.add(
+        'Met: ${[contact.personName, contact.personPosition].where((s) => s.isNotEmpty).join(' - ')}',
+      );
     }
     if (contact.venueAddress.isNotEmpty) {
       notesParts.add('Booth: ${contact.venueAddress}');
@@ -397,7 +425,9 @@ class BuyerProvider extends ChangeNotifier {
       email: contact.emails.join(', '),
       phone: contact.phoneNumbers.join(', '),
       connectionMethod: 'Expo - ${expo.name.trim()}',
-      connectionDate: expo.expoDate.trim().isNotEmpty ? expo.expoDate.trim() : todayStr,
+      connectionDate: expo.expoDate.trim().isNotEmpty
+          ? expo.expoDate.trim()
+          : todayStr,
       firstEmailDate: '',
       nextDueDate: todayStr,
       clientReply: 'Pending',
@@ -446,14 +476,19 @@ class BuyerProvider extends ChangeNotifier {
         // Merge phone
         String combinedPhone = existing.phone;
         final newDigits = Buyer.cleanPhoneDigits(b.phone);
-        if (newDigits.isNotEmpty && !Buyer.cleanPhoneDigits(combinedPhone).contains(newDigits)) {
-          combinedPhone = combinedPhone.isEmpty ? b.phone : '$combinedPhone, ${b.phone}';
+        if (newDigits.isNotEmpty &&
+            !Buyer.cleanPhoneDigits(combinedPhone).contains(newDigits)) {
+          combinedPhone = combinedPhone.isEmpty
+              ? b.phone
+              : '$combinedPhone, ${b.phone}';
         }
 
         // Merge notes
         String combinedNotes = existing.notes;
         if (b.notes.isNotEmpty && !combinedNotes.contains(b.notes)) {
-          combinedNotes = combinedNotes.isEmpty ? b.notes : '$combinedNotes | ${b.notes}';
+          combinedNotes = combinedNotes.isEmpty
+              ? b.notes
+              : '$combinedNotes | ${b.notes}';
         }
 
         unique[existingIndex] = existing.copyWith(
@@ -483,20 +518,25 @@ class BuyerProvider extends ChangeNotifier {
         debugPrint('BuyerProvider: Firestore fetchBuyers note: $e');
       }
 
-    if (firestoreBuyers.isNotEmpty && !forceRefresh) {
+      if (firestoreBuyers.isNotEmpty && !forceRefresh) {
         _buyers = firestoreBuyers;
         _firestoreConnected = true;
       } else {
         // Optional fallback to local cache (and Google Sheet only if legacy sync enabled)
         if (_settings.enableLegacySheetSync) {
-          final remote = await _apiService.fetchBuyers(forceRefresh: forceRefresh);
+          final remote = await _apiService.fetchBuyers(
+            forceRefresh: forceRefresh,
+          );
           if (remote.isNotEmpty) {
             final local = await _loadLocalBuyers();
             List<Buyer> merged = List<Buyer>.from(remote);
             for (final localBuyer in local) {
-              bool foundInRemote = remote.any((r) =>
-                  r.srNo == localBuyer.srNo ||
-                  r.company.trim().toLowerCase() == localBuyer.company.trim().toLowerCase());
+              bool foundInRemote = remote.any(
+                (r) =>
+                    r.srNo == localBuyer.srNo ||
+                    r.company.trim().toLowerCase() ==
+                        localBuyer.company.trim().toLowerCase(),
+              );
               if (!foundInRemote && localBuyer.company.trim().isNotEmpty) {
                 merged.add(localBuyer);
               }
@@ -516,7 +556,9 @@ class BuyerProvider extends ChangeNotifier {
 
         // AUTO-MIGRATE: If Firestore is empty but we have local buyers, upload them to Firestore!
         if (firestoreBuyers.isEmpty && _buyers.isNotEmpty) {
-          debugPrint('BuyerProvider: Auto-migrating ${_buyers.length} buyers to Firestore...');
+          debugPrint(
+            'BuyerProvider: Auto-migrating ${_buyers.length} buyers to Firestore...',
+          );
           await _firestoreService.batchSaveBuyers(_buyers);
         }
       }
@@ -551,9 +593,9 @@ class BuyerProvider extends ChangeNotifier {
         .replaceAll('www.', '')
         .replaceAll(RegExp(r'/+$'), '')
         .trim();
-    
+
     final queryDigits = query.replaceAll(RegExp(r'\D'), '');
-    
+
     _filteredCache = [];
     _overdueCache = [];
     _followupTodayCache = [];
@@ -576,17 +618,23 @@ class BuyerProvider extends ChangeNotifier {
       final cleanNotes = b.notes.toLowerCase();
       final srNoStr = b.srNo.toString();
 
-      bool phoneMatch = cleanPhone.contains(query) ||
+      bool phoneMatch =
+          cleanPhone.contains(query) ||
           (queryDigits.length >= 3 && phoneDigits.contains(queryDigits)) ||
-          (queryDigits.length >= 3 && phoneDigits.isNotEmpty && queryDigits.contains(phoneDigits));
+          (queryDigits.length >= 3 &&
+              phoneDigits.isNotEmpty &&
+              queryDigits.contains(phoneDigits));
 
-      bool matchesSearch = query.isEmpty ||
+      bool matchesSearch =
+          query.isEmpty ||
           cleanCompany.contains(query) ||
           (cleanQuery.isNotEmpty && cleanCompany.contains(cleanQuery)) ||
           cleanEmail.contains(query) ||
           b.website.toLowerCase().contains(query) ||
           (cleanQuery.isNotEmpty && cleanWeb.contains(cleanQuery)) ||
-          (cleanQuery.isNotEmpty && cleanWeb.isNotEmpty && cleanQuery.contains(cleanWeb)) ||
+          (cleanQuery.isNotEmpty &&
+              cleanWeb.isNotEmpty &&
+              cleanQuery.contains(cleanWeb)) ||
           cleanId.contains(query) ||
           srNoStr == query ||
           phoneMatch ||
@@ -614,8 +662,12 @@ class BuyerProvider extends ChangeNotifier {
           case 'NewThisMonth':
             final nowIst = IstSchedule.nowIst();
             final mKey = DateFormat('yyyy-MM').format(nowIst);
-            final dt = Buyer.parseDate(b.createdAt.isNotEmpty ? b.createdAt : b.connectionDate);
-            if (dt == null || DateFormat('yyyy-MM').format(dt) != mKey) continue;
+            final dt = Buyer.parseDate(
+              b.createdAt.isNotEmpty ? b.createdAt : b.connectionDate,
+            );
+            if (dt == null || DateFormat('yyyy-MM').format(dt) != mKey) {
+              continue;
+            }
             break;
           case 'Contacted':
             if (!b.isContacted) continue;
@@ -634,7 +686,8 @@ class BuyerProvider extends ChangeNotifier {
       // Category logic for Daily Work Area
       bool isConverted = b.isWonOrConverted || b.isLostLead;
 
-      bool isFollowupCandidate = b.followupCount > 0 ||
+      bool isFollowupCandidate =
+          b.followupCount > 0 ||
           b.firstEmailDate.trim().isNotEmpty ||
           b.status.contains('Follow-Up') ||
           b.status == 'First Email Sent';
@@ -741,10 +794,14 @@ class BuyerProvider extends ChangeNotifier {
 
   // Paginated getters
   List<Buyer> get paginatedFilteredBuyers => pagedFilteredBuyers;
-  List<Buyer> get paginatedOverdueBuyers => _take(_overdueCache, _overdueDisplayedCount);
-  List<Buyer> get paginatedFollowupTodayBuyers => _take(_followupTodayCache, _followupDisplayedCount);
-  List<Buyer> get paginatedFirstEmailBuyers => _take(_firstEmailCache, _firstEmailDisplayedCount);
-  List<Buyer> get paginatedAllFollowupQueueBuyers => _take(_allFollowupQueueCache, _allFollowupQueueDisplayedCount);
+  List<Buyer> get paginatedOverdueBuyers =>
+      _take(_overdueCache, _overdueDisplayedCount);
+  List<Buyer> get paginatedFollowupTodayBuyers =>
+      _take(_followupTodayCache, _followupDisplayedCount);
+  List<Buyer> get paginatedFirstEmailBuyers =>
+      _take(_firstEmailCache, _firstEmailDisplayedCount);
+  List<Buyer> get paginatedAllFollowupQueueBuyers =>
+      _take(_allFollowupQueueCache, _allFollowupQueueDisplayedCount);
 
   List<Buyer> _take(List<Buyer> list, int count) {
     int limit = count.clamp(0, list.length);
@@ -771,7 +828,8 @@ class BuyerProvider extends ChangeNotifier {
 
   void loadMoreCategory(String category) {
     final now = DateTime.now();
-    if (_lastLoadMoreTime != null && now.difference(_lastLoadMoreTime!).inMilliseconds < 200) {
+    if (_lastLoadMoreTime != null &&
+        now.difference(_lastLoadMoreTime!).inMilliseconds < 200) {
       return;
     }
     _lastLoadMoreTime = now;
@@ -833,9 +891,19 @@ class BuyerProvider extends ChangeNotifier {
   List<Buyer> get filteredBuyers => _filteredCache;
 
   // Specialized Getters for Kanban
-  List<Buyer> get followup1Buyers => _filteredCache.where((b) => b.status == 'Follow-up 1 Pending').toList();
-  List<Buyer> get followupMultiBuyers => _filteredCache.where((b) => b.status.contains('Follow-up') && b.status != 'Follow-up 1 Pending').toList();
-  List<Buyer> get convertedBuyers => _filteredCache.where((b) => b.clientReply.toLowerCase() == 'yes' || b.status == 'Converted').toList();
+  List<Buyer> get followup1Buyers =>
+      _filteredCache.where((b) => b.status == 'Follow-up 1 Pending').toList();
+  List<Buyer> get followupMultiBuyers => _filteredCache
+      .where(
+        (b) =>
+            b.status.contains('Follow-up') && b.status != 'Follow-up 1 Pending',
+      )
+      .toList();
+  List<Buyer> get convertedBuyers => _filteredCache
+      .where(
+        (b) => b.clientReply.toLowerCase() == 'yes' || b.status == 'Converted',
+      )
+      .toList();
 
   // Metrics
   int get totalBuyersCount => _buyers.length;
@@ -843,12 +911,34 @@ class BuyerProvider extends ChangeNotifier {
       ? 0
       : _buyers.map((b) => b.srNo).reduce((a, b) => a > b ? a : b);
   int get dueTodayCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
-  int get firstEmailCount => _buyers.where((b) => (b.followupCount == 0 && b.firstEmailDate.trim().isEmpty) || b.status == 'New' || b.status == 'First Email Pending').length;
-  int get todayFollowupCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
-  int get activeFollowupCount => _buyers.where((b) => b.followupCount > 0 || b.firstEmailDate.trim().isNotEmpty || b.status.contains('Follow-Up')).length;
-  int get convertedCount => _buyers.where((b) => b.clientReply.toLowerCase() == 'yes' || b.status == 'Converted').length;
-  int get internationalCount => _buyers.where((b) => b.marketType.toLowerCase() == 'international').length;
-  int get domesticCount => _buyers.where((b) => b.marketType.toLowerCase() == 'domestic').length;
+  int get firstEmailCount => _buyers
+      .where(
+        (b) =>
+            (b.followupCount == 0 && b.firstEmailDate.trim().isEmpty) ||
+            b.status == 'New' ||
+            b.status == 'First Email Pending',
+      )
+      .length;
+  int get todayFollowupCount =>
+      _buyers.where((b) => b.isStrictlyDueToday()).length;
+  int get activeFollowupCount => _buyers
+      .where(
+        (b) =>
+            b.followupCount > 0 ||
+            b.firstEmailDate.trim().isNotEmpty ||
+            b.status.contains('Follow-Up'),
+      )
+      .length;
+  int get convertedCount => _buyers
+      .where(
+        (b) => b.clientReply.toLowerCase() == 'yes' || b.status == 'Converted',
+      )
+      .length;
+  int get internationalCount => _buyers
+      .where((b) => b.marketType.toLowerCase() == 'international')
+      .length;
+  int get domesticCount =>
+      _buyers.where((b) => b.marketType.toLowerCase() == 'domestic').length;
 
   void setExtraBuyerFilter(String filter) {
     if (_extraBuyerFilter == filter) return;
@@ -989,7 +1079,9 @@ class BuyerProvider extends ChangeNotifier {
   Future<bool> markEmailSent(String buyerId, {Buyer? targetBuyer}) async {
     int index = -1;
     final cleanId = buyerId.trim().toLowerCase();
-    final srNoInt = int.tryParse(cleanId.replaceAll('af-', '').replaceAll(RegExp(r'^0+'), ''));
+    final srNoInt = int.tryParse(
+      cleanId.replaceAll('af-', '').replaceAll(RegExp(r'^0+'), ''),
+    );
 
     // 1. Match by numeric srNo (primary key)
     if (srNoInt != null && srNoInt > 0) {
@@ -1005,13 +1097,25 @@ class BuyerProvider extends ChangeNotifier {
         index = _buyers.indexWhere((b) => b.srNo == targetBuyer.srNo);
       }
       if (index < 0 && targetBuyer.id.isNotEmpty) {
-        index = _buyers.indexWhere((b) => b.id.toLowerCase() == targetBuyer.id.toLowerCase());
+        index = _buyers.indexWhere(
+          (b) => b.id.toLowerCase() == targetBuyer.id.toLowerCase(),
+        );
       }
       if (index < 0 && targetBuyer.company.trim().isNotEmpty) {
-        index = _buyers.indexWhere((b) => b.company.trim().toLowerCase() == targetBuyer.company.trim().toLowerCase());
+        index = _buyers.indexWhere(
+          (b) =>
+              b.company.trim().toLowerCase() ==
+              targetBuyer.company.trim().toLowerCase(),
+        );
       }
-      if (index < 0 && targetBuyer.email.trim().isNotEmpty && targetBuyer.email.contains('@')) {
-        index = _buyers.indexWhere((b) => b.email.trim().toLowerCase() == targetBuyer.email.trim().toLowerCase());
+      if (index < 0 &&
+          targetBuyer.email.trim().isNotEmpty &&
+          targetBuyer.email.contains('@')) {
+        index = _buyers.indexWhere(
+          (b) =>
+              b.email.trim().toLowerCase() ==
+              targetBuyer.email.trim().toLowerCase(),
+        );
       }
     }
     if (index < 0) return false;
@@ -1030,7 +1134,9 @@ class BuyerProvider extends ChangeNotifier {
       lastContactDate: todayStr,
       nextDueDate: nextDueStr,
       followupCount: updatedCount,
-      status: isInitialEmail ? 'First Email Sent' : 'Follow-Up $updatedCount Sent',
+      status: isInitialEmail
+          ? 'First Email Sent'
+          : 'Follow-Up $updatedCount Sent',
     );
 
     _buyers[index] = updated;
@@ -1045,24 +1151,32 @@ class BuyerProvider extends ChangeNotifier {
     }
 
     // Auto-log outreach in Activity Log
-    await addActivity(CrmActivity(
-      id: 'ACT-${DateTime.now().millisecondsSinceEpoch}-${existing.id}',
-      buyerId: existing.id,
-      companyName: existing.company,
-      marketType: existing.marketType,
-      type: existing.connectionMethod.toLowerCase().contains('linkedin') ? 'LinkedIn' : 'Email',
-      outcome: 'Sent',
-      date: todayStr,
-      contactPerson: existing.primaryContactName,
-      product: existing.primaryProduct,
-      notes: isInitialEmail ? 'First outreach sent' : 'Follow-Up #$updatedCount sent',
-      createdAt: IstSchedule.nowIst().toIso8601String(),
-    ));
+    await addActivity(
+      CrmActivity(
+        id: 'ACT-${DateTime.now().millisecondsSinceEpoch}-${existing.id}',
+        buyerId: existing.id,
+        companyName: existing.company,
+        marketType: existing.marketType,
+        type: existing.connectionMethod.toLowerCase().contains('linkedin')
+            ? 'LinkedIn'
+            : 'Email',
+        outcome: 'Sent',
+        date: todayStr,
+        contactPerson: existing.primaryContactName,
+        product: existing.primaryProduct,
+        notes: isInitialEmail
+            ? 'First outreach sent'
+            : 'Follow-Up #$updatedCount sent',
+        createdAt: IstSchedule.nowIst().toIso8601String(),
+      ),
+    );
     return true;
   }
 
   Future<bool> revertBuyer(Buyer oldBuyer) async {
-    final index = _buyers.indexWhere((b) => b.srNo == oldBuyer.srNo || b.id == oldBuyer.id);
+    final index = _buyers.indexWhere(
+      (b) => b.srNo == oldBuyer.srNo || b.id == oldBuyer.id,
+    );
     if (index >= 0) {
       _buyers[index] = oldBuyer;
     } else {
@@ -1098,7 +1212,10 @@ class BuyerProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<bool> batchProcessSelectedCustom(List<String> ids, {bool sendGmail = false}) async {
+  Future<bool> batchProcessSelectedCustom(
+    List<String> ids, {
+    bool sendGmail = false,
+  }) async {
     if (ids.isEmpty) return false;
 
     _isLoading = true;
@@ -1169,12 +1286,17 @@ class BuyerProvider extends ChangeNotifier {
       }
       String combinedPhone = existing.phone;
       final newDigits = Buyer.cleanPhoneDigits(buyer.phone);
-      if (newDigits.isNotEmpty && !Buyer.cleanPhoneDigits(combinedPhone).contains(newDigits)) {
-        combinedPhone = combinedPhone.isEmpty ? buyer.phone : '$combinedPhone, ${buyer.phone}';
+      if (newDigits.isNotEmpty &&
+          !Buyer.cleanPhoneDigits(combinedPhone).contains(newDigits)) {
+        combinedPhone = combinedPhone.isEmpty
+            ? buyer.phone
+            : '$combinedPhone, ${buyer.phone}';
       }
       String combinedNotes = existing.notes;
       if (buyer.notes.isNotEmpty && !combinedNotes.contains(buyer.notes)) {
-        combinedNotes = combinedNotes.isEmpty ? buyer.notes : '$combinedNotes | ${buyer.notes}';
+        combinedNotes = combinedNotes.isEmpty
+            ? buyer.notes
+            : '$combinedNotes | ${buyer.notes}';
       }
 
       targetBuyer = existing.copyWith(
@@ -1275,7 +1397,9 @@ class BuyerProvider extends ChangeNotifier {
         // Delay to allow Apps Script to process each record cleanly
         await Future.delayed(const Duration(milliseconds: 150));
       } catch (e) {
-        debugPrint('BuyerProvider: forcePushAllToSheet error for ${buyer.company}: $e');
+        debugPrint(
+          'BuyerProvider: forcePushAllToSheet error for ${buyer.company}: $e',
+        );
       }
     }
 
@@ -1283,7 +1407,9 @@ class BuyerProvider extends ChangeNotifier {
     _forceSyncProgress = 0;
     _forceSyncTotal = 0;
     notifyListeners();
-    debugPrint('BuyerProvider: forcePushAllToSheet complete — $successCount/${_buyers.length} pushed to Sheet.');
+    debugPrint(
+      'BuyerProvider: forcePushAllToSheet complete — $successCount/${_buyers.length} pushed to Sheet.',
+    );
     return successCount;
   }
 
@@ -1304,7 +1430,11 @@ class BuyerProvider extends ChangeNotifier {
   List<ProductPrice> get filteredPrices {
     if (_priceCategoryFilter == 'All') return _prices;
     return _prices
-        .where((p) => p.category.trim().toLowerCase() == _priceCategoryFilter.trim().toLowerCase())
+        .where(
+          (p) =>
+              p.category.trim().toLowerCase() ==
+              _priceCategoryFilter.trim().toLowerCase(),
+        )
         .toList();
   }
 
@@ -1316,7 +1446,9 @@ class BuyerProvider extends ChangeNotifier {
   Future<void> _saveLocalPrices() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String jsonStr = jsonEncode(_prices.map((p) => p.toJson()).toList());
+      final String jsonStr = jsonEncode(
+        _prices.map((p) => p.toJson()).toList(),
+      );
       await prefs.setString(_localPricesKey, jsonStr);
     } catch (e) {
       debugPrint('BuyerProvider: Error saving local prices: $e');
@@ -1339,15 +1471,25 @@ class BuyerProvider extends ChangeNotifier {
       } else {
         final remotePrices = await _apiService.fetchPrices();
         if (remotePrices.isNotEmpty) {
-          _prices = remotePrices.map((rp) => rp.currency.isEmpty || rp.currency.contains('USD')
-              ? rp.copyWith(currency: '₹ / kg')
-              : rp).toList();
+          _prices = remotePrices
+              .map(
+                (rp) => rp.currency.isEmpty || rp.currency.contains('USD')
+                    ? rp.copyWith(currency: '₹ / kg')
+                    : rp,
+              )
+              .toList();
         } else {
           final prefs = await SharedPreferences.getInstance();
           final String? jsonStr = prefs.getString(_localPricesKey);
           if (jsonStr != null && jsonStr.isNotEmpty) {
             final List<dynamic> decoded = jsonDecode(jsonStr);
-            _prices = decoded.map((e) => ProductPrice.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+            _prices = decoded
+                .map(
+                  (e) => ProductPrice.fromJson(
+                    Map<String, dynamic>.from(e as Map),
+                  ),
+                )
+                .toList();
           } else {
             _prices = ApiService.getDefaultPrices();
           }
@@ -1437,12 +1579,18 @@ class BuyerProvider extends ChangeNotifier {
     return ok;
   }
 
-  Future<bool> updateWeeklyPrices(List<ProductPrice> updatedPrices, {String? weekLabel}) async {
+  Future<bool> updateWeeklyPrices(
+    List<ProductPrice> updatedPrices, {
+    String? weekLabel,
+  }) async {
     _prices = List.from(updatedPrices);
     await _saveLocalPrices();
     notifyListeners();
 
-    final ok = await _apiService.saveWeeklyPrices(updatedPrices, weekLabel: weekLabel);
+    final ok = await _apiService.saveWeeklyPrices(
+      updatedPrices,
+      weekLabel: weekLabel,
+    );
     if (ok) {
       await loadPriceHistory();
     }
@@ -1491,7 +1639,8 @@ class BuyerProvider extends ChangeNotifier {
         if (val != null) _profitMarginInr = val;
       }
       if (prefs.containsKey(_prefPortKey)) {
-        _destinationPort = prefs.getString(_prefPortKey) ?? 'Hai Phong (Vietnam)';
+        _destinationPort =
+            prefs.getString(_prefPortKey) ?? 'Hai Phong (Vietnam)';
       }
       if (prefs.containsKey(_prefFreightKey)) {
         final val = prefs.getDouble(_prefFreightKey);
@@ -1575,7 +1724,10 @@ class BuyerProvider extends ChangeNotifier {
   static const String _localTasksKey = 'amar_crm_local_tasks_v1';
   static const String _localSettingsKey = 'amar_crm_local_settings_v1';
 
-  Future<void> _saveLocalJsonList(String key, List<Map<String, dynamic>> items) async {
+  Future<void> _saveLocalJsonList(
+    String key,
+    List<Map<String, dynamic>> items,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(key, jsonEncode(items));
@@ -1607,9 +1759,15 @@ class BuyerProvider extends ChangeNotifier {
     final remote = await _firestoreService.fetchActivities();
     if (remote.isNotEmpty) {
       _activities = remote;
-      await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+      await _saveLocalJsonList(
+        _localActivitiesKey,
+        _activities.map((e) => e.toJson()).toList(),
+      );
     } else {
-      _activities = await _loadLocalJsonList(_localActivitiesKey, CrmActivity.fromJson);
+      _activities = await _loadLocalJsonList(
+        _localActivitiesKey,
+        CrmActivity.fromJson,
+      );
     }
     _invalidateMetrics();
     notifyListeners();
@@ -1624,7 +1782,9 @@ class BuyerProvider extends ChangeNotifier {
             marketType: activity.marketType,
             type: activity.type,
             outcome: activity.outcome,
-            date: activity.date.isNotEmpty ? activity.date : IstSchedule.todayKey(),
+            date: activity.date.isNotEmpty
+                ? activity.date
+                : IstSchedule.todayKey(),
             contactPerson: activity.contactPerson,
             product: activity.product,
             notes: activity.notes,
@@ -1639,7 +1799,8 @@ class BuyerProvider extends ChangeNotifier {
       if (bIdx >= 0) {
         final existing = _buyers[bIdx];
         final isCall = withId.type.toLowerCase() == 'call';
-        final isReplied = withId.outcome.toLowerCase() == 'replied' ||
+        final isReplied =
+            withId.outcome.toLowerCase() == 'replied' ||
             withId.outcome.toLowerCase() == 'interested';
         final updatedBuyer = existing.copyWith(
           callsMade: isCall ? existing.callsMade + 1 : existing.callsMade,
@@ -1655,7 +1816,10 @@ class BuyerProvider extends ChangeNotifier {
     }
 
     _invalidateMetrics();
-    await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localActivitiesKey,
+      _activities.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.saveActivity(withId);
   }
@@ -1663,7 +1827,10 @@ class BuyerProvider extends ChangeNotifier {
   Future<bool> deleteActivity(String id) async {
     _activities.removeWhere((a) => a.id == id);
     _invalidateMetrics();
-    await _saveLocalJsonList(_localActivitiesKey, _activities.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localActivitiesKey,
+      _activities.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.deleteActivity(id);
   }
@@ -1672,7 +1839,10 @@ class BuyerProvider extends ChangeNotifier {
     final remote = await _firestoreService.fetchRfqs();
     if (remote.isNotEmpty) {
       _rfqs = remote;
-      await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+      await _saveLocalJsonList(
+        _localRfqsKey,
+        _rfqs.map((e) => e.toJson()).toList(),
+      );
     } else {
       _rfqs = await _loadLocalJsonList(_localRfqsKey, RfqItem.fromJson);
     }
@@ -1684,7 +1854,9 @@ class BuyerProvider extends ChangeNotifier {
     final target = rfq.id.isEmpty
         ? rfq.copyWith(
             id: 'RFQ-${DateTime.now().millisecondsSinceEpoch}',
-            createdAt: rfq.createdAt.isNotEmpty ? rfq.createdAt : IstSchedule.todayKey(),
+            createdAt: rfq.createdAt.isNotEmpty
+                ? rfq.createdAt
+                : IstSchedule.todayKey(),
           )
         : rfq;
     final idx = _rfqs.indexWhere((r) => r.id == target.id);
@@ -1694,7 +1866,10 @@ class BuyerProvider extends ChangeNotifier {
       _rfqs.insert(0, target);
     }
     _invalidateMetrics();
-    await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localRfqsKey,
+      _rfqs.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.saveRfq(target);
   }
@@ -1702,7 +1877,10 @@ class BuyerProvider extends ChangeNotifier {
   Future<bool> deleteRfq(String id) async {
     _rfqs.removeWhere((r) => r.id == id);
     _invalidateMetrics();
-    await _saveLocalJsonList(_localRfqsKey, _rfqs.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localRfqsKey,
+      _rfqs.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.deleteRfq(id);
   }
@@ -1711,9 +1889,15 @@ class BuyerProvider extends ChangeNotifier {
     final remote = await _firestoreService.fetchQuotations();
     if (remote.isNotEmpty) {
       _quotations = remote;
-      await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+      await _saveLocalJsonList(
+        _localQuotationsKey,
+        _quotations.map((e) => e.toJson()).toList(),
+      );
     } else {
-      _quotations = await _loadLocalJsonList(_localQuotationsKey, QuotationOrder.fromJson);
+      _quotations = await _loadLocalJsonList(
+        _localQuotationsKey,
+        QuotationOrder.fromJson,
+      );
     }
     _invalidateMetrics();
     notifyListeners();
@@ -1723,15 +1907,18 @@ class BuyerProvider extends ChangeNotifier {
     final computedInr = quote.inrValue > 0
         ? quote.inrValue
         : (quote.currency.toUpperCase() == 'USD'
-            ? quote.amount * _settings.usdToInrRate
-            : quote.amount);
-    final target = (quote.id.isEmpty
-            ? quote.copyWith(
-                id: 'QT-${DateTime.now().millisecondsSinceEpoch}',
-                quoteDate: quote.quoteDate.isNotEmpty ? quote.quoteDate : IstSchedule.todayKey(),
-              )
-            : quote)
-        .copyWith(inrValue: computedInr);
+              ? quote.amount * _settings.usdToInrRate
+              : quote.amount);
+    final target =
+        (quote.id.isEmpty
+                ? quote.copyWith(
+                    id: 'QT-${DateTime.now().millisecondsSinceEpoch}',
+                    quoteDate: quote.quoteDate.isNotEmpty
+                        ? quote.quoteDate
+                        : IstSchedule.todayKey(),
+                  )
+                : quote)
+            .copyWith(inrValue: computedInr);
 
     final idx = _quotations.indexWhere((q) => q.id == target.id);
     if (idx >= 0) {
@@ -1740,7 +1927,10 @@ class BuyerProvider extends ChangeNotifier {
       _quotations.insert(0, target);
     }
     _invalidateMetrics();
-    await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localQuotationsKey,
+      _quotations.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.saveQuotation(target);
   }
@@ -1748,7 +1938,10 @@ class BuyerProvider extends ChangeNotifier {
   Future<bool> deleteQuotation(String id) async {
     _quotations.removeWhere((q) => q.id == id);
     _invalidateMetrics();
-    await _saveLocalJsonList(_localQuotationsKey, _quotations.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localQuotationsKey,
+      _quotations.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     return _firestoreService.deleteQuotation(id);
   }
@@ -1757,9 +1950,15 @@ class BuyerProvider extends ChangeNotifier {
     final remote = await _firestoreService.fetchPlannerTasks();
     if (remote.isNotEmpty) {
       _plannerTasks = remote;
-      await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+      await _saveLocalJsonList(
+        _localTasksKey,
+        _plannerTasks.map((e) => e.toJson()).toList(),
+      );
     } else {
-      _plannerTasks = await _loadLocalJsonList(_localTasksKey, PlannerTask.fromJson);
+      _plannerTasks = await _loadLocalJsonList(
+        _localTasksKey,
+        PlannerTask.fromJson,
+      );
     }
     notifyListeners();
   }
@@ -1789,7 +1988,10 @@ class BuyerProvider extends ChangeNotifier {
     } else {
       _plannerTasks.insert(0, target);
     }
-    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localTasksKey,
+      _plannerTasks.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     await _firestoreService.savePlannerTask(target);
     return null;
@@ -1803,14 +2005,20 @@ class BuyerProvider extends ChangeNotifier {
       status: current.isCompleted ? 'Pending' : 'Completed',
     );
     _plannerTasks[idx] = next;
-    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localTasksKey,
+      _plannerTasks.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     await _firestoreService.savePlannerTask(next);
   }
 
   Future<void> deletePlannerTask(String taskId) async {
     _plannerTasks.removeWhere((t) => t.id == taskId);
-    await _saveLocalJsonList(_localTasksKey, _plannerTasks.map((e) => e.toJson()).toList());
+    await _saveLocalJsonList(
+      _localTasksKey,
+      _plannerTasks.map((e) => e.toJson()).toList(),
+    );
     notifyListeners();
     await _firestoreService.deletePlannerTask(taskId);
   }
@@ -1828,7 +2036,10 @@ class BuyerProvider extends ChangeNotifier {
       if (remote != null) {
         _settings = remote;
         _firestoreConnected = true;
-        await prefs.setString(_localSettingsKey, jsonEncode(_settings.toJson()));
+        await prefs.setString(
+          _localSettingsKey,
+          jsonEncode(_settings.toJson()),
+        );
       }
       _invalidateMetrics();
       notifyListeners();
@@ -1853,6 +2064,65 @@ class BuyerProvider extends ChangeNotifier {
     _firestoreConnected = ok;
     notifyListeners();
     return ok;
+  }
+
+  /// Reschedules all overdue follow-up candidates to today's IST date
+  /// without deleting or renumbering any records.
+  Future<int> rescheduleAllOverdueToToday() async {
+    final todayStr = IstSchedule.todayKey();
+    final updatedBuyers = <Buyer>[];
+
+    for (int i = 0; i < _buyers.length; i++) {
+      final b = _buyers[i];
+      if (b.isOverdue()) {
+        final updated = b.copyWith(nextDueDate: todayStr);
+        _buyers[i] = updated;
+        updatedBuyers.add(updated);
+      }
+    }
+
+    if (updatedBuyers.isEmpty) return 0;
+
+    _invalidateMetrics();
+    _rebuildCaches(preservePage: true);
+    await _saveLocalBuyers();
+    notifyListeners();
+
+    await _firestoreService.batchSaveBuyers(updatedBuyers);
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.batchUpdateBuyersOnSheet(updatedBuyers);
+    }
+    return updatedBuyers.length;
+  }
+
+  /// Clears explicit Qualified lead flags across existing buyers without deleting records.
+  Future<int> resetQualifiedLeads() async {
+    final updatedBuyers = <Buyer>[];
+
+    for (int i = 0; i < _buyers.length; i++) {
+      final b = _buyers[i];
+      if (b.isQualifiedLead) {
+        final nextStatus = b.status.toLowerCase() == 'qualified'
+            ? 'Contacted'
+            : b.status;
+        final updated = b.copyWith(qualified: false, status: nextStatus);
+        _buyers[i] = updated;
+        updatedBuyers.add(updated);
+      }
+    }
+
+    if (updatedBuyers.isEmpty) return 0;
+
+    _invalidateMetrics();
+    _rebuildCaches(preservePage: true);
+    await _saveLocalBuyers();
+    notifyListeners();
+
+    await _firestoreService.batchSaveBuyers(updatedBuyers);
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.batchUpdateBuyersOnSheet(updatedBuyers);
+    }
+    return updatedBuyers.length;
   }
 
   @override

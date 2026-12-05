@@ -156,7 +156,7 @@ class SampleDispatch {
     this.courierName = '',
     this.trackingNumber = '',
     this.stage = 'Taken (Not Sent)',
-    this.trialFollowupDays = 3,
+    this.trialFollowupDays = 2,
     this.nextFollowupDate = '',
     this.lastFollowupDate = '',
     this.feedbackNotes = '',
@@ -227,7 +227,21 @@ class SampleDispatch {
   }
 
   static int defaultTrialDays({required String marketType}) {
-    return marketType.toLowerCase().contains('dom') ? 3 : 5;
+    return 2;
+  }
+
+  String get followupActionHint {
+    switch (stage) {
+      case 'Taken (Not Sent)':
+        return 'Reminder: Dispatch sample to buyer';
+      case 'Dispatched':
+      case 'Re-Sample':
+        return 'Reminder: Ask client if sample delivered';
+      case 'Delivered':
+        return 'Reminder: Take trial follow-up / enter next days';
+      default:
+        return '';
+    }
   }
 
   static String describeTransitRule({
@@ -313,7 +327,9 @@ class SampleDispatch {
   static DateTime? _parseYmd(String raw) {
     final clean = raw.trim();
     if (clean.isEmpty) return null;
-    final iso = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(clean);
+
+    // 1. yyyy-MM-dd or yyyy/MM/dd
+    final iso = RegExp(r'^(\d{4})[-/](\d{1,2})[-/](\d{1,2})').firstMatch(clean);
     if (iso != null) {
       return DateTime(
         int.parse(iso.group(1)!),
@@ -321,6 +337,20 @@ class SampleDispatch {
         int.parse(iso.group(3)!),
       );
     }
+
+    // 2. dd-MM-yyyy or dd/MM/yyyy (Indian manual date entry)
+    final dmy = RegExp(
+      r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$',
+    ).firstMatch(clean);
+    if (dmy != null) {
+      final d = int.parse(dmy.group(1)!);
+      final m = int.parse(dmy.group(2)!);
+      final y = int.parse(dmy.group(3)!);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return DateTime(y, m, d);
+      }
+    }
+
     return DateTime.tryParse(clean);
   }
 
@@ -445,7 +475,7 @@ class SampleDispatch {
     final rawTrial = json['trialFollowupDays'];
     final trialDays = rawTrial is num
         ? rawTrial.toInt()
-        : int.tryParse(rawTrial?.toString() ?? '') ?? 3;
+        : int.tryParse(rawTrial?.toString() ?? '') ?? 2;
 
     return SampleDispatch(
       id: json['id']?.toString() ?? '',

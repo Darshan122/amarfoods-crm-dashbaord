@@ -63,6 +63,18 @@ void main() {
           ),
           '2026-12-13',
         );
+
+        // Supports dd-MM-yyyy and dd/MM/yyyy manual dates and 2-day default post-delivery follow-up
+        expect(
+          SampleDispatch.calculateExpectedDeliveryDate(
+            dispatchDate: '05-12-2026',
+            marketType: 'Domestic',
+            location: 'Mumbai, Maharashtra',
+          ),
+          '2026-12-09',
+        );
+        expect(SampleDispatch.defaultTrialDays(marketType: 'Domestic'), 2);
+        expect(SampleDispatch.addDaysKey('2026-12-09', 2), '2026-12-11');
       },
     );
 
@@ -213,6 +225,29 @@ void main() {
         await tester.ensureVisible(find.text('SMP-0001'));
         expect(find.text('SMP-0001'), findsOneWidget);
         expect(find.text('Rate: ₹165/kg'), findsOneWidget);
+
+        // Interactive dialog check: + Add Product and manual Follow-Up Days live update
+        tester.view.physicalSize = const Size(1440, 900);
+        await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
+        await tester.pump();
+        await tester.tap(find.text('Add / Send Sample'));
+        await tester.pumpAndSettle();
+        expect(find.text('Product #1'), findsOneWidget);
+
+        await tester.tap(find.text('+ Add Product'));
+        await tester.pumpAndSettle();
+        expect(find.text('Product #2'), findsOneWidget);
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Expected Delivery (Check Receipt)'),
+          '2026-12-09',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Follow-Up Days (After Delivery)'),
+          '5',
+        );
+        await tester.pump();
+        expect(find.widgetWithText(TextField, '2026-12-14'), findsOneWidget);
       },
     );
   });

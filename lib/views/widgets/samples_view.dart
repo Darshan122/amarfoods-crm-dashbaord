@@ -736,7 +736,23 @@ class _SamplesViewState extends State<SamplesView> {
           ),
           const SizedBox(height: 10),
 
-          // Dates, Notes & Quick Actions
+          // Dates, Reminder Hint, Notes & Quick Actions
+          if (s.followupActionHint.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                s.followupActionHint,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: overdue
+                      ? CrmColors.dangerRed
+                      : dueToday
+                      ? CrmColors.warningAmber
+                      : CrmColors.navyLight,
+                ),
+              ),
+            ),
           Wrap(
             spacing: 12,
             runSpacing: 6,
@@ -749,6 +765,14 @@ class _SamplesViewState extends State<SamplesView> {
                   color: CrmColors.textSecondary,
                 ),
               ),
+              if (s.expectedDeliveryDate.isNotEmpty)
+                Text(
+                  'Exp Del: ${s.expectedDeliveryDate}',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: CrmColors.textSecondary,
+                  ),
+                ),
               Text(
                 'Next Follow-Up: ${s.nextFollowupDate.isNotEmpty ? s.nextFollowupDate : "Completed"}',
                 style: TextStyle(
@@ -806,7 +830,7 @@ class _SamplesViewState extends State<SamplesView> {
                   },
                   icon: const Icon(Icons.local_shipping_rounded, size: 14),
                   label: Text(
-                    'Mark Dispatched (+${s.estimatedTransitDays}d)',
+                    'Mark Dispatched (+${s.estimatedTransitDays}d Check)',
                     style: const TextStyle(fontSize: 11.5),
                   ),
                 ),
@@ -822,25 +846,25 @@ class _SamplesViewState extends State<SamplesView> {
                   ),
                   onPressed: () async {
                     final today = IstSchedule.todayKey();
+                    final postDeliveryDays = s.trialFollowupDays > 0
+                        ? s.trialFollowupDays
+                        : 2;
                     final trialNext = SampleDispatch.addDaysKey(
                       today,
-                      s.trialFollowupDays > 0
-                          ? s.trialFollowupDays
-                          : SampleDispatch.defaultTrialDays(
-                              marketType: s.marketType,
-                            ),
+                      postDeliveryDays,
                     );
                     await p.saveSample(
                       s.copyWith(
                         stage: 'Delivered',
                         deliveryDate: today,
+                        trialFollowupDays: postDeliveryDays,
                         nextFollowupDate: trialNext,
                       ),
                     );
                   },
                   icon: const Icon(Icons.mark_email_read_rounded, size: 14),
                   label: const Text(
-                    'Mark Delivered',
+                    'Delivered? Yes (+2d Follow-Up)',
                     style: TextStyle(fontSize: 11.5),
                   ),
                 ),
@@ -854,23 +878,14 @@ class _SamplesViewState extends State<SamplesView> {
                       vertical: 6,
                     ),
                   ),
-                  onPressed: () async {
-                    final today = IstSchedule.todayKey();
-                    final next = SampleDispatch.addDaysKey(
-                      today,
-                      s.isDomestic ? 3 : 5,
-                    );
-                    await p.saveSample(
-                      s.copyWith(
-                        lastFollowupDate: today,
-                        nextFollowupDate: next,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.update_rounded, size: 14),
-                  label: Text(
-                    'Follow-Up Done (+${s.isDomestic ? 3 : 5}d)',
-                    style: const TextStyle(fontSize: 11.5),
+                  onPressed: () => _showNextFollowupDaysDialog(context, p, s),
+                  icon: const Icon(Icons.edit_calendar_rounded, size: 14),
+                  label: const Text(
+                    'Follow-Up Done (Enter Days)',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               if (s.stage != 'Approved')
@@ -988,6 +1003,132 @@ class _SamplesViewState extends State<SamplesView> {
         ),
       ],
     );
+  }
+
+  Future<void> _showNextFollowupDaysDialog(
+    BuildContext context,
+    BuyerProvider p,
+    SampleDispatch s,
+  ) async {
+    final today = IstSchedule.todayKey();
+    final daysCtrl = TextEditingController(
+      text: '${s.trialFollowupDays > 0 ? s.trialFollowupDays : 2}',
+    );
+    final noteCtrl = TextEditingController(text: s.feedbackNotes);
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDState) {
+          final days = int.tryParse(daysCtrl.text.trim()) ?? 0;
+          final nextDate = days > 0
+              ? SampleDispatch.addDaysKey(today, days)
+              : today;
+          return AlertDialog(
+            title: Text('Follow-Up & Next Reminder (${s.sampleCode})'),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Buyer: ${s.companyName}\n'
+                    'Enter how many days after today ($today) you want the next follow-up reminder (e.g., 2 days after delivery, or 7+ days if trader sent sample to export buyer):',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: CrmColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: daysCtrl,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setDState(() {}),
+                    decoration: const InputDecoration(
+                      labelText: 'Next Follow-Up After (Days) *',
+                      hintText: 'e.g. 2, 5, 7, 10, 14',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    children: [2, 3, 5, 7, 10, 14].map((d) {
+                      return ActionChip(
+                        label: Text('+$d d'),
+                        onPressed: () => setDState(() => daysCtrl.text = '$d'),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: CrmColors.internationalBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Next Reminder Date: $nextDate (+$days day${days == 1 ? '' : 's'})',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: CrmColors.navy,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: noteCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Call / Client Update Notes',
+                      hintText:
+                          'e.g. Trader forwarded to Dubai buyer, follow up after 7 days',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: CrmColors.navy,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  final nextStage = s.stage == 'Dispatched'
+                      ? 'Delivered'
+                      : s.stage;
+                  await p.saveSample(
+                    s.copyWith(
+                      stage: nextStage,
+                      deliveryDate: s.deliveryDate.isNotEmpty
+                          ? s.deliveryDate
+                          : (nextStage == 'Delivered' ? today : ''),
+                      trialFollowupDays: days > 0 ? days : s.trialFollowupDays,
+                      lastFollowupDate: today,
+                      nextFollowupDate: nextDate,
+                      feedbackNotes: noteCtrl.text.trim(),
+                    ),
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: const Text('Save & Set Reminder'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    daysCtrl.dispose();
+    noteCtrl.dispose();
   }
 
   Future<void> _showQuickQuoteFromSampleDialog(
@@ -1205,10 +1346,14 @@ Future<void> showSampleDispatchDialog(
   String marketType =
       existing?.marketType ?? selectedBuyer?.marketType ?? 'Domestic';
   String stage = existing?.stage ?? 'Taken (Not Sent)';
+  bool customPostDaysEdited =
+      existing != null &&
+      existing.nextFollowupDate.isNotEmpty &&
+      existing.nextFollowupDate != existing.expectedDeliveryDate;
 
   final defaultProd = (selectedBuyer?.primaryProduct.isNotEmpty == true
       ? selectedBuyer!.primaryProduct
-      : AmarFoodsCatalog.products.first.name);
+      : '');
 
   final List<_EditableSampleLine> lines =
       existing != null && existing.effectiveItems.isNotEmpty
@@ -1270,7 +1415,7 @@ Future<void> showSampleDispatchDialog(
   );
   final notesCtrl = TextEditingController(text: existing?.feedbackNotes ?? '');
 
-  void recomputeSchedule() {
+  void recomputeSchedule({bool fromManualExpected = false}) {
     if ((stage == 'Dispatched' ||
             stage == 'Delivered' ||
             stage == 'Re-Sample') &&
@@ -1280,24 +1425,42 @@ Future<void> showSampleDispatchDialog(
     if (stage == 'Delivered' && deliveryDateCtrl.text.trim().isEmpty) {
       deliveryDateCtrl.text = today;
     }
-    expectedDeliveryCtrl.text = SampleDispatch.calculateExpectedDeliveryDate(
-      dispatchDate: dispatchDateCtrl.text,
-      marketType: marketType,
-      location: locationCtrl.text,
-    );
+
+    if (!fromManualExpected) {
+      expectedDeliveryCtrl.text = SampleDispatch.calculateExpectedDeliveryDate(
+        dispatchDate: dispatchDateCtrl.text,
+        marketType: marketType,
+        location: locationCtrl.text,
+      );
+    }
 
     final tDays =
         int.tryParse(trialDaysCtrl.text.trim()) ??
         SampleDispatch.defaultTrialDays(marketType: marketType);
-    nextFollowupCtrl.text = SampleDispatch.calculateNextFollowupDate(
-      stage: stage,
-      takenDate: takenDateCtrl.text,
-      dispatchDate: dispatchDateCtrl.text,
-      deliveryDate: deliveryDateCtrl.text,
-      marketType: marketType,
-      location: locationCtrl.text,
-      trialDays: tDays,
-    );
+
+    if (stage == 'Delivered' || customPostDaysEdited) {
+      final base =
+          stage == 'Delivered' && deliveryDateCtrl.text.trim().isNotEmpty
+          ? deliveryDateCtrl.text.trim()
+          : (expectedDeliveryCtrl.text.trim().isNotEmpty
+                ? expectedDeliveryCtrl.text.trim()
+                : (dispatchDateCtrl.text.trim().isNotEmpty
+                      ? dispatchDateCtrl.text.trim()
+                      : today));
+      nextFollowupCtrl.text = SampleDispatch.addDaysKey(base, tDays);
+    } else if (expectedDeliveryCtrl.text.trim().isNotEmpty) {
+      nextFollowupCtrl.text = expectedDeliveryCtrl.text.trim();
+    } else {
+      nextFollowupCtrl.text = SampleDispatch.calculateNextFollowupDate(
+        stage: stage,
+        takenDate: takenDateCtrl.text,
+        dispatchDate: dispatchDateCtrl.text,
+        deliveryDate: deliveryDateCtrl.text,
+        marketType: marketType,
+        location: locationCtrl.text,
+        trialDays: tDays,
+      );
+    }
   }
 
   final knownSources = p.distinctSampleSources;
@@ -1367,8 +1530,7 @@ Future<void> showSampleDispatchDialog(
                           setDState(() {
                             lines.add(
                               _EditableSampleLine(
-                                productName:
-                                    AmarFoodsCatalog.products.first.name,
+                                productName: '',
                                 sourceType: lines.last.sourceType,
                                 supplierName: lines.last.supplierNameCtrl.text,
                                 supplierPhone:
@@ -1399,12 +1561,9 @@ Future<void> showSampleDispatchDialog(
 
                   for (int i = 0; i < lines.length; i++) ...[
                     Builder(
+                      key: ObjectKey(lines[i]),
                       builder: (_) {
                         final line = lines[i];
-                        final presetVal =
-                            catalogNames.contains(line.productCtrl.text)
-                            ? line.productCtrl.text
-                            : null;
                         return Container(
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(10),
@@ -1451,35 +1610,36 @@ Future<void> showSampleDispatchDialog(
                                 children: [
                                   Expanded(
                                     flex: 2,
-                                    child: DropdownButtonFormField<String>(
-                                      isExpanded: true,
-                                      initialValue: presetVal,
-                                      decoration: const InputDecoration(
+                                    child: TextField(
+                                      controller: line.productCtrl,
+                                      decoration: InputDecoration(
                                         isDense: true,
                                         labelText:
-                                            'Pick from Catalog (or type below)',
-                                        border: OutlineInputBorder(),
+                                            'Product Name (Type or Pick) *',
+                                        hintText: 'Enter product name manually',
+                                        border: const OutlineInputBorder(),
                                         fillColor: Colors.white,
                                         filled: true,
+                                        suffixIcon: PopupMenuButton<String>(
+                                          tooltip: 'Pick from Product Catalog',
+                                          icon: const Icon(
+                                            Icons.arrow_drop_down_rounded,
+                                          ),
+                                          onSelected: (v) {
+                                            setDState(() {
+                                              line.productCtrl.text = v;
+                                            });
+                                          },
+                                          itemBuilder: (_) => catalogNames
+                                              .map(
+                                                (e) => PopupMenuItem(
+                                                  value: e,
+                                                  child: Text(e),
+                                                ),
+                                              )
+                                              .toList(),
+                                        ),
                                       ),
-                                      items: catalogNames
-                                          .map(
-                                            (e) => DropdownMenuItem(
-                                              value: e,
-                                              child: Text(
-                                                e,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          )
-                                          .toList(),
-                                      onChanged: (v) {
-                                        if (v != null) {
-                                          setDState(() {
-                                            line.productCtrl.text = v;
-                                          });
-                                        }
-                                      },
                                     ),
                                   ),
                                   const SizedBox(width: 8),
@@ -1513,18 +1673,6 @@ Future<void> showSampleDispatchDialog(
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              TextField(
-                                controller: line.productCtrl,
-                                decoration: const InputDecoration(
-                                  isDense: true,
-                                  labelText:
-                                      'Product Name (Editable / Custom) *',
-                                  border: OutlineInputBorder(),
-                                  fillColor: Colors.white,
-                                  filled: true,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
                               if (knownSources.isNotEmpty) ...[
                                 Wrap(
                                   spacing: 5,
@@ -1555,6 +1703,7 @@ Future<void> showSampleDispatchDialog(
                                 children: [
                                   Expanded(
                                     child: DropdownButtonFormField<String>(
+                                      isExpanded: true,
                                       isDense: true,
                                       initialValue:
                                           const [
@@ -1582,7 +1731,11 @@ Future<void> showSampleDispatchDialog(
                                               .map(
                                                 (e) => DropdownMenuItem(
                                                   value: e,
-                                                  child: Text(e),
+                                                  child: Text(
+                                                    e,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
                                                 ),
                                               )
                                               .toList(),
@@ -1677,6 +1830,7 @@ Future<void> showSampleDispatchDialog(
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: marketType,
                           decoration: const InputDecoration(
                             labelText: 'Market',
@@ -1684,8 +1838,13 @@ Future<void> showSampleDispatchDialog(
                           ),
                           items: const ['Domestic', 'International']
                               .map(
-                                (e) =>
-                                    DropdownMenuItem(value: e, child: Text(e)),
+                                (e) => DropdownMenuItem(
+                                  value: e,
+                                  child: Text(
+                                    e,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               )
                               .toList(),
                           onChanged: (v) {
@@ -1875,8 +2034,12 @@ Future<void> showSampleDispatchDialog(
                       Expanded(
                         child: TextField(
                           controller: expectedDeliveryCtrl,
+                          onChanged: (_) => setDState(
+                            () => recomputeSchedule(fromManualExpected: true),
+                          ),
                           decoration: const InputDecoration(
-                            labelText: 'Expected Delivery',
+                            labelText: 'Expected Delivery (Check Receipt)',
+                            hintText: 'yyyy-MM-dd or dd-MM-yyyy',
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1886,9 +2049,17 @@ Future<void> showSampleDispatchDialog(
                         child: TextField(
                           controller: trialDaysCtrl,
                           keyboardType: TextInputType.number,
-                          onChanged: (_) => setDState(recomputeSchedule),
+                          onChanged: (_) => setDState(() {
+                            customPostDaysEdited = true;
+                            recomputeSchedule(
+                              fromManualExpected: expectedDeliveryCtrl.text
+                                  .trim()
+                                  .isNotEmpty,
+                            );
+                          }),
                           decoration: const InputDecoration(
-                            labelText: 'Trial Days After Delivery',
+                            labelText: 'Follow-Up Days (After Delivery)',
+                            hintText: '2 (or enter custom days)',
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -1899,11 +2070,34 @@ Future<void> showSampleDispatchDialog(
                           controller: nextFollowupCtrl,
                           decoration: const InputDecoration(
                             labelText: 'Next Follow-Up Date',
+                            hintText: 'yyyy-MM-dd or dd-MM-yyyy',
                             border: OutlineInputBorder(),
                           ),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 6),
+                  Builder(
+                    builder: (_) {
+                      final exp = expectedDeliveryCtrl.text.trim();
+                      final tDays =
+                          int.tryParse(trialDaysCtrl.text.trim()) ?? 2;
+                      final afterDelDate = exp.isNotEmpty
+                          ? SampleDispatch.addDaysKey(exp, tDays)
+                          : '';
+                      if (exp.isEmpty && afterDelDate.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return Text(
+                        'Step 1 (Ask if delivered): $exp  •  Step 2 (Follow-up +${tDays}d after delivery): $afterDelDate',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: CrmColors.navyLight,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 10),
                   TextField(

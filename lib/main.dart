@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'providers/buyer_provider.dart';
+import 'utils/crm_theme.dart';
 import 'views/dashboard_view.dart';
 
 import 'services/template_service.dart';
@@ -64,14 +65,59 @@ class _BuyerCRMAppState extends State<BuyerCRMApp> {
           debugShowCheckedModeBanner: false,
           scrollBehavior: AppScrollBehavior(),
           theme: ThemeData.light().copyWith(
-            scaffoldBackgroundColor: const Color(0xFFF4F7FB),
+            scaffoldBackgroundColor: CrmColors.canvas,
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF0F294A), // Navy Blue foundation
-              secondary: Color(0xFF059669), // Green Domestic accent
-              tertiary: Color(0xFF2563EB), // Blue International accent
-              surface: Colors.white,
+              primary: CrmColors.brandPlum, // Logo "Amar" Onion Plum
+              secondary: CrmColors.brandGreen, // Logo "FOODS" Green
+              tertiary: CrmColors.internationalBlue,
+              surface: CrmColors.surface,
+              outline: CrmColors.border,
             ),
             textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme),
+            progressIndicatorTheme: const ProgressIndicatorThemeData(
+              color: CrmColors.brandPlum,
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: CrmColors.brandPlum,
+                foregroundColor: Colors.white,
+              ),
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(foregroundColor: CrmColors.brandPlum),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: CrmColors.brandPlum,
+                  width: 1.6,
+                ),
+              ),
+              floatingLabelStyle: const TextStyle(color: CrmColors.brandPlum),
+            ),
+            chipTheme: ChipThemeData(
+              selectedColor: CrmColors.brandPlumTint,
+              checkmarkColor: CrmColors.brandPlumDark,
+              side: const BorderSide(color: CrmColors.border),
+              labelStyle: const TextStyle(color: CrmColors.textPrimary),
+            ),
+            segmentedButtonTheme: SegmentedButtonThemeData(
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return CrmColors.brandPlumTint.withValues(alpha: 0.7);
+                  }
+                  return Colors.white;
+                }),
+                foregroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return CrmColors.brandPlumDark;
+                  }
+                  return CrmColors.textSecondary;
+                }),
+              ),
+            ),
           ),
           home: DashboardView(provider: _buyerProvider),
         );

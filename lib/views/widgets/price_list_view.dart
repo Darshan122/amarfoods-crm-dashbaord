@@ -604,7 +604,7 @@ class _PriceListViewState extends State<PriceListView> {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF0F294A),
+                        color: Color(0xFF7D245E),
                       ),
                     ),
                     Text(
@@ -612,7 +612,7 @@ class _PriceListViewState extends State<PriceListView> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F294A),
+                        color: Color(0xFF7D245E),
                       ),
                     ),
                     Text(
@@ -620,7 +620,7 @@ class _PriceListViewState extends State<PriceListView> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF0F766E),
+                        color: Color(0xFF009846),
                       ),
                     ),
                   ],

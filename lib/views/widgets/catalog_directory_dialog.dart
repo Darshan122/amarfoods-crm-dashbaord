@@ -245,8 +245,8 @@ class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
                   ),
                   selected: isSel,
                   selectedColor: src == 'Own-Manufactured'
-                      ? const Color(0xFF0F294A)
-                      : const Color(0xFF0F766E),
+                      ? const Color(0xFF7D245E)
+                      : const Color(0xFF009846),
                   onSelected: (_) => setState(() => _sourceFilter = src),
                 );
               }).toList(),
@@ -352,10 +352,10 @@ class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
                                             decoration: BoxDecoration(
                                               color: p.isOwnManufactured
                                                   ? const Color(
-                                                      0xFF0F294A,
+                                                      0xFF7D245E,
                                                     ).withValues(alpha: 0.1)
                                                   : const Color(
-                                                      0xFF0F766E,
+                                                      0xFF009846,
                                                     ).withValues(alpha: 0.1),
                                               borderRadius:
                                                   BorderRadius.circular(5),
@@ -366,8 +366,8 @@ class _CatalogDirectoryDialogState extends State<CatalogDirectoryDialog> {
                                                 fontSize: 9.5,
                                                 fontWeight: FontWeight.bold,
                                                 color: p.isOwnManufactured
-                                                    ? const Color(0xFF0F294A)
-                                                    : const Color(0xFF0F766E),
+                                                    ? const Color(0xFF7D245E)
+                                                    : const Color(0xFF009846),
                                               ),
                                             ),
                                           ),

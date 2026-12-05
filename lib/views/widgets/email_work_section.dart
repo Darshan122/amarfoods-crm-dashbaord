@@ -199,7 +199,7 @@ class _EmailWorkSectionState extends State<EmailWorkSection> {
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F294A),
+                          backgroundColor: const Color(0xFF7D245E),
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () => Navigator.pop(ctx, true),

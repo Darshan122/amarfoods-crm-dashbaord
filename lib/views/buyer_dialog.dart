@@ -999,8 +999,8 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                     ),
                                     selected: isSel,
                                     selectedColor: isOwn
-                                        ? const Color(0xFF0F294A)
-                                        : const Color(0xFF0F766E),
+                                        ? const Color(0xFF7D245E)
+                                        : const Color(0xFF009846),
                                     backgroundColor: const Color(0xFFF8FAFC),
                                     onSelected: (checked) {
                                       setState(() {

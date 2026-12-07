@@ -1659,6 +1659,25 @@ class _SettingsViewState extends State<SettingsView> {
                   runSpacing: 10,
                   children: [
                     OutlinedButton.icon(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final count = await p.clearAllFollowups();
+                        if (!context.mounted) return;
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Cleared follow-up dates on $count buyer(s). All follow-ups set to 0.',
+                            ),
+                            backgroundColor: CrmColors.domesticGreen,
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.clear_all_rounded, size: 16),
+                      label: Text(
+                        'Clear All Follow-Ups to 0 (${p.metrics.overdueFollowups + p.metrics.followupsDueToday + p.metrics.upcomingFollowupList.length})',
+                      ),
+                    ),
+                    OutlinedButton.icon(
                       onPressed: p.metrics.overdueFollowups == 0
                           ? null
                           : () async {

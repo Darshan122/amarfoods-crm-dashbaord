@@ -46,7 +46,7 @@ void main() {
             email: 'b@beta.in',
             connectionDate: '2026-12-02',
             firstEmailDate: '',
-            nextDueDate: '2026-12-06',
+            nextDueDate: '2099-12-31',
             lastEmailDate: '',
             status: 'New',
             notes: '',
@@ -160,6 +160,15 @@ void main() {
         final moved = await p.rescheduleAllOverdueToToday();
         expect(moved, 1);
         expect(p.metrics.overdueFollowups, 0);
+        expect(p.metrics.followupsDueToday, 1);
+
+        final clearedFollowups = await p.clearAllFollowups();
+        expect(clearedFollowups, 2);
+        expect(p.metrics.overdueFollowups, 0);
+        expect(p.metrics.followupsDueToday, 0);
+        expect(p.metrics.upcomingFollowupList, isEmpty);
+        expect(p.metrics.completedFollowupList, isEmpty);
+        expect(p.allFollowupQueueBuyers, isEmpty);
 
         final cleared = await p.resetQualifiedLeads();
         expect(cleared, 1);

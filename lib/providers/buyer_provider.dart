@@ -573,8 +573,8 @@ class BuyerProvider extends ChangeNotifier {
 
       // Sort by srNo without mutating existing permanent document IDs!
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
-      if (firestoreBuyers.isNotEmpty && !_settings.overdueBaselineCleared) {
-        await _clearInitialOverdueBaselineIfNeeded();
+      if (firestoreBuyers.isNotEmpty && !_settings.allFollowupsResetDone) {
+        await _clearAllFollowupsBaselineIfNeeded();
       }
       _invalidateMetrics();
       await _saveLocalBuyers();
@@ -714,7 +714,9 @@ class BuyerProvider extends ChangeNotifier {
       }
 
       // 4. All Follow-up Queue
-      if (isFollowupCandidate) {
+      if (!isClosedLead &&
+          isFollowupCandidate &&
+          b.nextDueDate.trim().isNotEmpty) {
         _allFollowupQueueCache.add(b);
       }
     }
@@ -2290,22 +2292,30 @@ class BuyerProvider extends ChangeNotifier {
     return ok;
   }
 
-  Future<void> _clearInitialOverdueBaselineIfNeeded() async {
-    if (_settings.overdueBaselineCleared) return;
-    final todayStr = IstSchedule.todayKey();
+  Future<void> _clearAllFollowupsBaselineIfNeeded() async {
+    if (_settings.allFollowupsResetDone) return;
     final updatedBuyers = <Buyer>[];
 
     for (int i = 0; i < _buyers.length; i++) {
       final b = _buyers[i];
-      if (b.isOverdue()) {
-        final updated = b.copyWith(nextDueDate: todayStr);
+      final isCompletedStatus = b.status.trim().toLowerCase() == 'completed';
+      if (b.nextDueDate.trim().isNotEmpty || isCompletedStatus) {
+        final updated = b.copyWith(
+          nextDueDate: '',
+          status: isCompletedStatus ? 'Contacted' : b.status,
+        );
         _buyers[i] = updated;
         updatedBuyers.add(updated);
       }
     }
 
     if (updatedBuyers.isEmpty) {
-      await saveSettings(_settings.copyWith(overdueBaselineCleared: true));
+      await saveSettings(
+        _settings.copyWith(
+          overdueBaselineCleared: true,
+          allFollowupsResetDone: true,
+        ),
+      );
       return;
     }
 
@@ -2314,8 +2324,55 @@ class BuyerProvider extends ChangeNotifier {
       if (_settings.enableLegacySheetSync) {
         await _apiService.batchUpdateBuyersOnSheet(updatedBuyers);
       }
-      await saveSettings(_settings.copyWith(overdueBaselineCleared: true));
+      await saveSettings(
+        _settings.copyWith(
+          overdueBaselineCleared: true,
+          allFollowupsResetDone: true,
+        ),
+      );
     }
+  }
+
+  /// Clears all buyer follow-up dates across existing buyers (Overdue, Due Today, Upcoming = 0)
+  /// without deleting any company records or blocking future manual follow-ups.
+  Future<int> clearAllFollowups() async {
+    final updatedBuyers = <Buyer>[];
+
+    for (int i = 0; i < _buyers.length; i++) {
+      final b = _buyers[i];
+      final isCompletedStatus = b.status.trim().toLowerCase() == 'completed';
+      if (b.nextDueDate.trim().isNotEmpty || isCompletedStatus) {
+        final updated = b.copyWith(
+          nextDueDate: '',
+          status: isCompletedStatus ? 'Contacted' : b.status,
+        );
+        _buyers[i] = updated;
+        updatedBuyers.add(updated);
+      }
+    }
+
+    if (updatedBuyers.isEmpty) return 0;
+
+    _invalidateMetrics();
+    _rebuildCaches(preservePage: true);
+    await _saveLocalBuyers();
+    notifyListeners();
+
+    final committed = await _firestoreService.batchSaveBuyers(updatedBuyers);
+    if (committed == updatedBuyers.length &&
+        (!_settings.allFollowupsResetDone ||
+            !_settings.overdueBaselineCleared)) {
+      await saveSettings(
+        _settings.copyWith(
+          overdueBaselineCleared: true,
+          allFollowupsResetDone: true,
+        ),
+      );
+    }
+    if (_settings.enableLegacySheetSync) {
+      await _apiService.batchUpdateBuyersOnSheet(updatedBuyers);
+    }
+    return updatedBuyers.length;
   }
 
   /// Reschedules all overdue follow-up candidates to today's IST date

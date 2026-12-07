@@ -106,7 +106,6 @@ class _BuyerDialogState extends State<BuyerDialog> {
   void initState() {
     super.initState();
     final b = widget.buyer;
-    final todayStr = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
     _companyCtrl = TextEditingController(text: b?.company ?? '');
 
@@ -157,8 +156,6 @@ class _BuyerDialogState extends State<BuyerDialog> {
         DateTime parsed = DateFormat('yyyy-MM-dd').parse(dateVal);
         dateVal = DateFormat('dd-MM-yyyy').format(parsed);
       } catch (_) {}
-    } else {
-      dateVal = todayStr;
     }
     _followUpDateCtrl = TextEditingController(text: dateVal);
     _notesCtrl = TextEditingController(text: b?.notesWithoutContacts ?? '');

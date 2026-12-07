@@ -547,7 +547,7 @@ class Buyer {
   }
 
   bool isCompletedFollowup([DateTime? referenceUtc]) {
-    if (isWonOrConverted || status.toLowerCase() == 'completed') return true;
+    if (status.trim().toLowerCase() == 'completed') return true;
     final todayKey = IstSchedule.todayKey(referenceUtc);
     return (lastEmailDate.trim() == todayKey ||
             lastContactDate.trim() == todayKey) &&

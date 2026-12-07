@@ -6,6 +6,7 @@ class CrmSettings {
   final int defaultFollowupDays;
   final bool enableLegacySheetSync;
   final bool overdueBaselineCleared;
+  final bool allFollowupsResetDone;
 
   const CrmSettings({
     this.companyName = 'Amar Foods',
@@ -14,6 +15,7 @@ class CrmSettings {
     this.defaultFollowupDays = 7,
     this.enableLegacySheetSync = false,
     this.overdueBaselineCleared = false,
+    this.allFollowupsResetDone = false,
   });
 
   CrmSettings copyWith({
@@ -23,6 +25,7 @@ class CrmSettings {
     int? defaultFollowupDays,
     bool? enableLegacySheetSync,
     bool? overdueBaselineCleared,
+    bool? allFollowupsResetDone,
   }) {
     return CrmSettings(
       companyName: companyName ?? this.companyName,
@@ -33,6 +36,8 @@ class CrmSettings {
           enableLegacySheetSync ?? this.enableLegacySheetSync,
       overdueBaselineCleared:
           overdueBaselineCleared ?? this.overdueBaselineCleared,
+      allFollowupsResetDone:
+          allFollowupsResetDone ?? this.allFollowupsResetDone,
     );
   }
 
@@ -50,6 +55,7 @@ class CrmSettings {
           : int.tryParse(daysRaw?.toString() ?? '') ?? 7,
       enableLegacySheetSync: json['enableLegacySheetSync'] == true,
       overdueBaselineCleared: json['overdueBaselineCleared'] == true,
+      allFollowupsResetDone: json['allFollowupsResetDone'] == true,
     );
   }
 
@@ -60,5 +66,6 @@ class CrmSettings {
     'defaultFollowupDays': defaultFollowupDays,
     'enableLegacySheetSync': enableLegacySheetSync,
     'overdueBaselineCleared': overdueBaselineCleared,
+    'allFollowupsResetDone': allFollowupsResetDone,
   };
 }

@@ -102,6 +102,10 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                 icon: Icons.today_rounded,
                 color: CrmColors.warningAmber,
                 onTap: () => p.openFollowups(filterTab: 'followups'),
+                actionLabel: m.followupsDueToday > 0 ? 'Set to 0' : null,
+                actionOnTap: m.followupsDueToday > 0
+                    ? () => _confirmClearAllFollowups(context, p)
+                    : null,
               ),
               _KpiTileData(
                 label: 'OVERDUE FOLLOW-UPS',
@@ -114,11 +118,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                 onTap: () => p.openFollowups(filterTab: 'overdue'),
                 actionLabel: m.overdueFollowups > 0 ? 'Set to 0' : null,
                 actionOnTap: m.overdueFollowups > 0
-                    ? () => _confirmRescheduleOverdue(
-                        context,
-                        p,
-                        m.overdueFollowups,
-                      )
+                    ? () => _confirmClearAllFollowups(context, p)
                     : null,
               ),
               _KpiTileData(
@@ -754,7 +754,9 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                     color: CrmColors.domesticGreen,
                     onTap: () => setState(() => _followupTab = 'completed'),
                   ),
-                  if (m.overdueFollowupList.isNotEmpty)
+                  if (m.overdueFollowupList.isNotEmpty ||
+                      m.dueTodayFollowupList.isNotEmpty ||
+                      m.upcomingFollowupList.isNotEmpty)
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: CrmColors.dangerRed,
@@ -764,14 +766,10 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                           vertical: 6,
                         ),
                       ),
-                      onPressed: () => _confirmRescheduleOverdue(
-                        context,
-                        p,
-                        m.overdueFollowupList.length,
-                      ),
-                      icon: const Icon(Icons.update_rounded, size: 15),
+                      onPressed: () => _confirmClearAllFollowups(context, p),
+                      icon: const Icon(Icons.clear_all_rounded, size: 15),
                       label: const Text(
-                        'Reschedule Overdue to Today',
+                        'Clear All Follow-Ups to 0',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
@@ -875,19 +873,18 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
     );
   }
 
-  Future<void> _confirmRescheduleOverdue(
+  Future<void> _confirmClearAllFollowups(
     BuildContext context,
     BuyerProvider p,
-    int count,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reschedule Overdue Follow-Ups to Today'),
-        content: Text(
-          'Move $count overdue follow-up(s) to today\'s IST date (${IstSchedule.todayKey()})? '
-          'No records will be deleted.',
+        title: const Text('Clear All Buyer Follow-Ups to 0'),
+        content: const Text(
+          'Clear all pending follow-up dates across existing buyers so Overdue, Due Today, and Upcoming become 0? '
+          'No companies or sales records will be deleted, and new follow-ups you schedule later will still track.',
         ),
         actions: [
           TextButton(
@@ -900,16 +897,18 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reschedule to Today'),
+            child: const Text('Clear All to 0'),
           ),
         ],
       ),
     );
     if (ok == true) {
-      final moved = await p.rescheduleAllOverdueToToday();
+      final cleared = await p.clearAllFollowups();
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Rescheduled $moved overdue follow-up(s) to today.'),
+          content: Text(
+            'Cleared follow-up dates on $cleared buyer(s). All follow-ups are now 0.',
+          ),
           backgroundColor: CrmColors.domesticGreen,
         ),
       );

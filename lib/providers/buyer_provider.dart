@@ -47,6 +47,7 @@ class BuyerProvider extends ChangeNotifier {
   CrmSettings _settings = const CrmSettings();
 
   bool _isLoading = false;
+  bool _isBatchLoading = false;
   bool? _firestoreConnected;
   String _searchQuery = '';
   String _statusFilter = 'All Statuses';
@@ -87,26 +88,44 @@ class BuyerProvider extends ChangeNotifier {
 
   DateTime? _lastLoadMoreTime;
 
+  void _notify() {
+    if (!_isBatchLoading) {
+      notifyListeners();
+    }
+  }
+
   BuyerProvider({bool autoLoad = true}) {
     if (autoLoad) {
+      _isLoading = true;
       loadAllData();
     }
   }
 
   Future<void> loadAllData({bool forceRefresh = false}) async {
-    await loadSettings();
-    await Future.wait([
-      loadBuyers(forceRefresh: forceRefresh),
-      loadExpos(forceRefresh: forceRefresh),
-      loadPrices(forceRefresh: forceRefresh),
-      loadPriceHistory(),
-      loadActivities(),
-      loadRfqs(),
-      loadSamples(),
-      loadQuotations(),
-      loadPlannerTasks(),
-      loadCalculatorSettings(),
-    ]);
+    if (_isBatchLoading) return;
+    _isBatchLoading = true;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await loadSettings();
+      await Future.wait([
+        loadBuyers(forceRefresh: forceRefresh),
+        loadExpos(forceRefresh: forceRefresh),
+        loadPrices(forceRefresh: forceRefresh),
+        loadPriceHistory(),
+        loadActivities(),
+        loadRfqs(),
+        loadSamples(),
+        loadQuotations(),
+        loadPlannerTasks(),
+        loadCalculatorSettings(),
+      ]);
+    } finally {
+      _isBatchLoading = false;
+      _isLoading = false;
+      _invalidateMetrics();
+      notifyListeners();
+    }
   }
 
   // Getters
@@ -272,7 +291,7 @@ class BuyerProvider extends ChangeNotifier {
         }
       }
       await _saveLocalExpos();
-      notifyListeners();
+      _notify();
     } catch (e) {
       debugPrint('BuyerProvider: Error loading expos: $e');
     }
@@ -513,9 +532,13 @@ class BuyerProvider extends ChangeNotifier {
   }
 
   Future<void> loadBuyers({bool forceRefresh = false}) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+    if (!_isBatchLoading) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    } else {
+      _errorMessage = null;
+    }
 
     try {
       // 1. Try loading from Firestore first (0.1s real-time database)
@@ -590,8 +613,10 @@ class BuyerProvider extends ChangeNotifier {
         }
       }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!_isBatchLoading) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -1494,7 +1519,7 @@ class BuyerProvider extends ChangeNotifier {
 
   Future<void> loadPrices({bool forceRefresh = false}) async {
     _isLoadingPrices = true;
-    notifyListeners();
+    _notify();
     try {
       List<ProductPrice> firestorePrices = [];
       try {
@@ -1542,7 +1567,7 @@ class BuyerProvider extends ChangeNotifier {
       debugPrint('BuyerProvider: Error loading prices: $e');
     } finally {
       _isLoadingPrices = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -1559,7 +1584,7 @@ class BuyerProvider extends ChangeNotifier {
       debugPrint('BuyerProvider: resetToDefault20Prices error: $e');
     } finally {
       _isLoadingPrices = false;
-      notifyListeners();
+      _notify();
     }
   }
 
@@ -1581,7 +1606,7 @@ class BuyerProvider extends ChangeNotifier {
           _firestoreService.batchSavePriceHistory(history);
         }
       }
-      notifyListeners();
+      _notify();
     } catch (e) {
       debugPrint('BuyerProvider: Error loading price history: $e');
     }
@@ -1690,7 +1715,7 @@ class BuyerProvider extends ChangeNotifier {
       if (prefs.containsKey(_prefProductCodeKey)) {
         _selectedProductCode = prefs.getString(_prefProductCodeKey) ?? 'WO-01';
       }
-      notifyListeners();
+      _notify();
     } catch (e) {
       debugPrint('Error loading calculator settings: $e');
     }
@@ -1808,7 +1833,7 @@ class BuyerProvider extends ChangeNotifier {
       );
     }
     _invalidateMetrics();
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> addActivity(CrmActivity activity) async {
@@ -1885,7 +1910,7 @@ class BuyerProvider extends ChangeNotifier {
       _rfqs = await _loadLocalJsonList(_localRfqsKey, RfqItem.fromJson);
     }
     _invalidateMetrics();
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> saveRfq(RfqItem rfq) async {
@@ -1981,7 +2006,7 @@ class BuyerProvider extends ChangeNotifier {
         SampleDispatch.fromJson,
       );
     }
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> saveSample(
@@ -2142,7 +2167,7 @@ class BuyerProvider extends ChangeNotifier {
       );
     }
     _invalidateMetrics();
-    notifyListeners();
+    _notify();
   }
 
   Future<bool> saveQuotation(QuotationOrder quote) async {
@@ -2202,7 +2227,7 @@ class BuyerProvider extends ChangeNotifier {
         PlannerTask.fromJson,
       );
     }
-    notifyListeners();
+    _notify();
   }
 
   /// Schedules or updates a planner task, enforcing Asia/Kolkata work blocks and blocking lunch.
@@ -2284,7 +2309,7 @@ class BuyerProvider extends ChangeNotifier {
         );
       }
       _invalidateMetrics();
-      notifyListeners();
+      _notify();
     } catch (e) {
       debugPrint('BuyerProvider: loadSettings error: $e');
     }

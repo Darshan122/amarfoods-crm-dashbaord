@@ -1502,7 +1502,7 @@ class _SettingsViewState extends State<SettingsView> {
                     '10:00 AM – 11:30 AM IST: International (SE Asia & GCC)',
                   ),
                   subtitle: Text(
-                    'Indonesia, Malaysia, Vietnam, UAE & Saudi outreach',
+                    'Indonesia, Malaysia, Vietnam (Halal Garlic 071290 + Onion 071220) & UAE, Saudi (Birista + Mixed FCL) • Target: 5–7 emails + 5 LinkedIn',
                   ),
                 ),
                 const ListTile(
@@ -1513,7 +1513,7 @@ class _SettingsViewState extends State<SettingsView> {
                   ),
                   title: Text('11:30 AM – 1:00 PM IST: Domestic Sales (India)'),
                   subtitle: Text(
-                    'Indian masala, namkeen, spice & processor outreach',
+                    'Indian masala, namkeen, spice & processor outreach • Target: 8–10 calls + quotes',
                   ),
                 ),
                 const ListTile(
@@ -1530,14 +1530,40 @@ class _SettingsViewState extends State<SettingsView> {
                 const ListTile(
                   dense: true,
                   leading: Icon(
+                    Icons.manage_search_rounded,
+                    color: CrmColors.internationalBlue,
+                  ),
+                  title: Text(
+                    '2:00 PM – 3:00 PM IST: BigTradeData & LinkedIn Research',
+                  ),
+                  subtitle: Text(
+                    'Pull 8–10 active India-importing buyers for this week’s country + add 10–15 decision-makers (+ Add Person) + 10 invites',
+                  ),
+                ),
+                const ListTile(
+                  dense: true,
+                  leading: Icon(
                     Icons.public_rounded,
                     color: CrmColors.internationalBlue,
                   ),
                   title: Text(
-                    '2:00 PM – 7:00 PM IST: International (Research, EU/UK & USA)',
+                    '3:00 PM – 5:30 PM IST: International (Europe & UK)',
                   ),
                   subtitle: Text(
-                    '2:00–3:00 BigTradeData + LinkedIn • 3:00–5:30 Europe/UK • 5:30–7:00 USA & Samples',
+                    'Germany, Netherlands & UK • ISO 22000 White/Red Onion (071220) + Crispy Fried Onion + Lab COA • Target: 5–8 emails + 5–8 LinkedIn',
+                  ),
+                ),
+                const ListTile(
+                  dense: true,
+                  leading: Icon(
+                    Icons.public_rounded,
+                    color: CrmColors.internationalBlue,
+                  ),
+                  title: Text(
+                    '5:30 PM – 7:00 PM IST: International (USA, Americas & Samples)',
+                  ),
+                  subtitle: Text(
+                    'USA Kosher Onion/Garlic + Hulled Sesame (120740) & Brazil Onion (071220) • Target: 5–6 emails + 5-Point Sample Check',
                   ),
                 ),
                 const Divider(height: 24),

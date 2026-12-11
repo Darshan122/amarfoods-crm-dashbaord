@@ -417,7 +417,7 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
             title:
                 '2:00 PM – 7:00 PM IST  •  International Sales (Research, EU, UK & USA)',
             subtitle:
-                '2:00–3:00 BigTradeData & LinkedIn  •  3:00–5:30 Europe & UK  •  5:30–7:00 USA & Samples',
+                '2:00–3:00 BigTradeData & LinkedIn (8–10 buyers)  •  3:00–5:30 Europe & UK (5–8 emails)  •  5:30–7:00 USA & Samples (5–6 emails)',
             accentColor: CrmColors.internationalBlue,
             bgColor: CrmColors.internationalBg,
             isActiveNow:
@@ -433,6 +433,9 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
             onToggleTask: p.togglePlannerTaskStatus,
             onDeleteTask: p.deletePlannerTask,
           ),
+          const SizedBox(height: 18),
+
+          _buildDailyExportPlaybookCard(),
           const SizedBox(height: 22),
 
           _buildQuickFollowupSummary(
@@ -441,6 +444,255 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
             m.overdueFollowupList,
             m.dueTodayFollowupList,
             m.upcomingFollowupList,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDailyExportPlaybookCard() {
+    const slots = [
+      (
+        time: '10:00 – 11:30 AM IST',
+        market: 'SE Asia & GCC (Indonesia 8:30–10 AM • Malaysia/SG 12:30–2 PM • Vietnam • UAE 8:30–10 AM • Saudi Sun–Thu)',
+        products: 'SE Asia: Halal Garlic (071290) + Onion (071220)  |  GCC: Crispy Fried Onion + Mixed FCL Cumin (090931) & Sesame (120740)',
+        count: '5–7 new emails + 5 LinkedIn msgs + all SE Asia/GCC Due Today + 2–3 WhatsApp (Day 15 only)',
+        action: 'Use Week 1 (SEA) or Week 2 (GCC) template; set Next Follow-Up (+4 days).',
+        isIntl: true,
+      ),
+      (
+        time: '11:30 AM – 1:00 PM IST',
+        market: 'Domestic Sales — India (Gujarat, Maharashtra, Delhi, South India)',
+        products: 'Dehydrated White/Red/Pink Onion, Garlic, Fried Onion, Cumin, Turmeric, Ginger, Chilli, Kasuri Methi',
+        count: '8–10 domestic calls / WhatsApp follow-ups + clear pending quotes',
+        action: 'Filter Domestic (40); log calls in Activity Log; verify price & monthly volume before samples.',
+        isIntl: false,
+      ),
+      (
+        time: '1:00 – 2:00 PM IST',
+        market: 'Lunch Break (Blocked • 0 Productive Hrs)',
+        products: '—',
+        count: 'No outreach or scheduling',
+        action: 'Step away from desk and recharge for afternoon Europe/UK & USA blocks.',
+        isIntl: false,
+      ),
+      (
+        time: '2:00 – 3:00 PM IST',
+        market: 'Research Only — Current Week Target Country (No Sending)',
+        products: 'Only 1–2 Hero HS Codes matching the weekly sprint',
+        count: '8–10 active buyers from BigTradeData + 10–15 LinkedIn buyers (+ Add Person) + 10 plain invites',
+        action: 'Verify India import history in BigTradeData; add Procurement/Sourcing/R&D contacts; log notes.',
+        isIntl: true,
+      ),
+      (
+        time: '3:00 – 5:30 PM IST',
+        market: 'Europe & UK (Germany/Netherlands 10:30 AM–1 PM CET • UK 9:30 AM–12 PM GMT)',
+        products: 'Dehydrated White/Red/Pink Onion (Flakes, Chopped, Minced, Granules, Powder — 071220) + Crispy Fried Onion (ISO 22000 + COA)',
+        count: '5–8 new EU/UK emails + 5–8 LinkedIn replies + 100% EU/UK Due Today',
+        action: 'Use Week 3 (EU/UK) template; send 1-page Spec + Lab COA on reply; set Next Follow-Up (+4d).',
+        isIntl: true,
+      ),
+      (
+        time: '5:30 – 7:00 PM IST',
+        market: 'USA & Americas + Samples (US East 7–8:30 AM EST • Brazil 9–10:30 AM BRT)',
+        products: 'USA: Kosher Onion/Garlic (071220/071290) + Fried Onion + Hulled Sesame (120740)  |  Brazil: Dehydrated Onion (071220)',
+        count: '5–6 new USA/Brazil emails + 5 LinkedIn msgs + check Samples (5-Point Gatekeeper)',
+        action: 'Use Week 4 (USA Kosher) template; qualify samples (5 checks) before dispatch; verify 0 blank Next Due dates.',
+        isIntl: true,
+      ),
+    ];
+
+    const weeks = [
+      (
+        week: 'Week 1',
+        countries: 'Indonesia, Malaysia & Vietnam',
+        hero: 'Halal Garlic (071290) + Onion (071220)',
+      ),
+      (
+        week: 'Week 2',
+        countries: 'UAE & Saudi Arabia (GCC)',
+        hero: 'Crispy Fried Onion + Onion/Garlic + Mixed Cumin/Sesame',
+      ),
+      (
+        week: 'Week 3',
+        countries: 'Germany, Netherlands & UK',
+        hero: 'ISO 22000 White/Red Onion (071220) + Fried Onion + COA',
+      ),
+      (
+        week: 'Week 4',
+        countries: 'USA & Brazil',
+        hero: 'Kosher Onion/Garlic + Hulled Sesame (120740)',
+      ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: CrmColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.public_rounded, color: CrmColors.navy, size: 18),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Daily Export Playbook (Countries • Hero Products • Daily Counts)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: CrmColors.navy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Daily target: 15–20 fresh researched buyers + 100% due follow-ups (~75–100 qualified export buyers/week).',
+            style: TextStyle(fontSize: 11.5, color: CrmColors.textMuted),
+          ),
+          const SizedBox(height: 12),
+          ...slots.map((s) {
+            final borderColor = s.time.startsWith('1:00')
+                ? const Color(0xFFCBD5E1)
+                : (s.isIntl
+                      ? CrmColors.internationalBorder
+                      : CrmColors.domesticBorder);
+            final bgColor = s.time.startsWith('1:00')
+                ? const Color(0xFFF8FAFC)
+                : (s.isIntl ? CrmColors.internationalBg : CrmColors.domesticBg);
+            final badgeColor = s.time.startsWith('1:00')
+                ? CrmColors.lunchSlate
+                : (s.isIntl
+                      ? CrmColors.internationalBlue
+                      : CrmColors.domesticGreen);
+            return Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeColor,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          s.time,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        s.market,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: CrmColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Products: ${s.products}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: CrmColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Daily Count: ${s.count}',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: badgeColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Action: ${s.action}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: CrmColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 6),
+          const Text(
+            '4-Week Country Rotation (Focus 1 Market/Week — Cross-Sell Remaining SKUs After Reply)',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12.5,
+              color: CrmColors.navy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: weeks
+                .map(
+                  (w) => Container(
+                    width: 240,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: CrmColors.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${w.week} • ${w.countries}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: CrmColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          w.hero,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: CrmColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+                .toList(),
           ),
         ],
       ),

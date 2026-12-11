@@ -297,6 +297,12 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(
+          find.text(
+            'Daily Export Playbook (Countries • Hero Products • Daily Counts)',
+          ),
+          findsOneWidget,
+        );
 
         // Mobile layout across key modules
         tester.view.physicalSize = const Size(390, 844);

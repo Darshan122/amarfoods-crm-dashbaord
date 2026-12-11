@@ -689,22 +689,6 @@ class Buyer {
       }
     }
 
-    // 4. Default fallback: If no explicit contacts, but website or connection is LinkedIn
-    if (list.isEmpty) {
-      final isLinkedIn =
-          connectionMethod.toLowerCase().contains('linkedin') ||
-          website.toLowerCase().contains('linkedin.com');
-      if (isLinkedIn) {
-        list.add(
-          BuyerContact(
-            name: company,
-            role: 'Procurement',
-            linkedInUrl: website.contains('linkedin') ? website : '',
-            status: followupCount > 0 ? 'Connect Sent' : 'Not Contacted',
-          ),
-        );
-      }
-    }
     return list;
   }
 

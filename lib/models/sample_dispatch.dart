@@ -129,6 +129,13 @@ class SampleDispatch {
   final String feedbackNotes;
   final String createdAt; // yyyy-MM-dd
 
+  // 5-Point Sample Qualification Gatekeeper (prevents unqualified free samples)
+  final bool qualSpecConfirmed;
+  final bool qualPriceAccepted;
+  final bool qualVolumeShared;
+  final bool qualCourierCovered;
+  final bool qualFeedbackDateSet;
+
   const SampleDispatch({
     required this.id,
     required this.sampleCode,
@@ -161,7 +168,22 @@ class SampleDispatch {
     this.lastFollowupDate = '',
     this.feedbackNotes = '',
     this.createdAt = '',
+    this.qualSpecConfirmed = false,
+    this.qualPriceAccepted = false,
+    this.qualVolumeShared = false,
+    this.qualCourierCovered = false,
+    this.qualFeedbackDateSet = false,
   });
+
+  int get qualificationScore => [
+    qualSpecConfirmed,
+    qualPriceAccepted,
+    qualVolumeShared,
+    qualCourierCovered,
+    qualFeedbackDateSet,
+  ].where((e) => e).length;
+
+  bool get isSampleQualified => qualificationScore >= 4;
 
   /// Always returns at least one normalized [SampleProductItem], even for legacy single-product records.
   List<SampleProductItem> get effectiveItems {
@@ -413,6 +435,11 @@ class SampleDispatch {
     String? lastFollowupDate,
     String? feedbackNotes,
     String? createdAt,
+    bool? qualSpecConfirmed,
+    bool? qualPriceAccepted,
+    bool? qualVolumeShared,
+    bool? qualCourierCovered,
+    bool? qualFeedbackDateSet,
   }) {
     return SampleDispatch(
       id: id ?? this.id,
@@ -446,6 +473,11 @@ class SampleDispatch {
       lastFollowupDate: lastFollowupDate ?? this.lastFollowupDate,
       feedbackNotes: feedbackNotes ?? this.feedbackNotes,
       createdAt: createdAt ?? this.createdAt,
+      qualSpecConfirmed: qualSpecConfirmed ?? this.qualSpecConfirmed,
+      qualPriceAccepted: qualPriceAccepted ?? this.qualPriceAccepted,
+      qualVolumeShared: qualVolumeShared ?? this.qualVolumeShared,
+      qualCourierCovered: qualCourierCovered ?? this.qualCourierCovered,
+      qualFeedbackDateSet: qualFeedbackDateSet ?? this.qualFeedbackDateSet,
     );
   }
 
@@ -524,6 +556,11 @@ class SampleDispatch {
       lastFollowupDate: json['lastFollowupDate']?.toString() ?? '',
       feedbackNotes: json['feedbackNotes']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
+      qualSpecConfirmed: json['qualSpecConfirmed'] == true,
+      qualPriceAccepted: json['qualPriceAccepted'] == true,
+      qualVolumeShared: json['qualVolumeShared'] == true,
+      qualCourierCovered: json['qualCourierCovered'] == true,
+      qualFeedbackDateSet: json['qualFeedbackDateSet'] == true,
     );
   }
 
@@ -559,5 +596,10 @@ class SampleDispatch {
     'lastFollowupDate': lastFollowupDate,
     'feedbackNotes': feedbackNotes,
     'createdAt': createdAt,
+    'qualSpecConfirmed': qualSpecConfirmed,
+    'qualPriceAccepted': qualPriceAccepted,
+    'qualVolumeShared': qualVolumeShared,
+    'qualCourierCovered': qualCourierCovered,
+    'qualFeedbackDateSet': qualFeedbackDateSet,
   };
 }

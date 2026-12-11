@@ -298,7 +298,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      IstSchedule.blockLabel(activeBlock),
+                      IstSchedule.blockLabelForTime(istNow),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 15.5,
@@ -307,7 +307,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                     ),
                     const SizedBox(height: 2),
                     const Text(
-                      '10:00 AM–1:00 PM International  |  1:00–2:00 PM Lunch (Blocked)  |  2:00–7:00 PM Domestic',
+                      '10:00–11:30 AM Intl (SE Asia/GCC)  |  11:30 AM–1:00 PM Domestic  |  1:00–2:00 PM Lunch  |  2:00–7:00 PM Intl (EU/UK/USA)',
                       style: TextStyle(color: Colors.white70, fontSize: 11.5),
                     ),
                   ],
@@ -410,7 +410,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                       ),
                     ),
                     Text(
-                      '10:00 AM – 1:00 PM IST • Importers, Distributors, Manufacturers',
+                      '10:00–11:30 AM SE Asia/GCC • 2:00–7:00 PM EU/UK/USA',
                       style: TextStyle(
                         color: CrmColors.textMuted,
                         fontSize: 11,
@@ -552,7 +552,7 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                       ),
                     ),
                     Text(
-                      '2:00 PM – 7:00 PM IST • Masala, Namkeen, Spice & Food Processors',
+                      '11:30 AM – 1:00 PM IST • Masala, Namkeen, Spice & Food Processors',
                       style: TextStyle(
                         color: CrmColors.textMuted,
                         fontSize: 11,

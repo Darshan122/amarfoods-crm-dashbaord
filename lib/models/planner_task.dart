@@ -34,7 +34,9 @@ class PlannerTask {
 
   /// Productive minutes for this task (0 if scheduled during lunch or off-hours).
   int get productiveMinutes =>
-      IstSchedule.isProductiveHour(startHour) ? durationMinutes : 0;
+      IstSchedule.isProductiveTime(startHour, startMinute)
+      ? durationMinutes
+      : 0;
 
   String get formattedTime =>
       IstSchedule.formatSlotTime(startHour, startMinute);

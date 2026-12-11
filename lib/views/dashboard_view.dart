@@ -1134,11 +1134,11 @@ class _DashboardViewState extends State<DashboardView> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
-          // SR. NO.
+          // SR. NO. (clean sequential 1-based row index across active filter & pagination)
           SizedBox(
             width: 40,
             child: Text(
-              '${b.srNo}',
+              '${p.startItemIndex > 0 ? p.startItemIndex + idx : idx + 1}',
               style: const TextStyle(
                 color: Color(0xFF64748B),
                 fontWeight: FontWeight.w600,
@@ -1546,7 +1546,7 @@ class _DashboardViewState extends State<DashboardView> {
                   ),
                 ),
                 Text(
-                  'Next Due (+7d): ${b.nextDueDate.isNotEmpty ? b.nextDueDate : "—"}',
+                  'Next Due: ${b.nextDueDate.isNotEmpty ? b.nextDueDate : "—"}',
                   style: TextStyle(
                     color: b.nextDueDate.isNotEmpty
                         ? const Color(0xFFD97706)
@@ -1706,7 +1706,7 @@ class _DashboardViewState extends State<DashboardView> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  '#${b.srNo}',
+                  '#${p.startItemIndex > 0 ? p.startItemIndex + index : index + 1}',
                   style: const TextStyle(
                     color: Color(0xFF8B2C69),
                     fontSize: 11,

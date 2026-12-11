@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../models/buyer.dart';
 import '../../models/crm_activity.dart';
-import '../../models/crm_settings.dart';
 import '../../models/product_catalog.dart';
 import '../../models/quotation_order.dart';
 import '../../models/rfq_item.dart';
@@ -1499,8 +1498,23 @@ class _SettingsViewState extends State<SettingsView> {
                     Icons.public_rounded,
                     color: CrmColors.internationalBlue,
                   ),
-                  title: Text('10:00 AM – 1:00 PM IST: International Sales'),
-                  subtitle: Text('Export outreach, RFQs & follow-ups'),
+                  title: Text(
+                    '10:00 AM – 11:30 AM IST: International (SE Asia & GCC)',
+                  ),
+                  subtitle: Text(
+                    'Indonesia, Malaysia, Vietnam, UAE & Saudi outreach',
+                  ),
+                ),
+                const ListTile(
+                  dense: true,
+                  leading: Icon(
+                    Icons.storefront_rounded,
+                    color: CrmColors.domesticGreen,
+                  ),
+                  title: Text('11:30 AM – 1:00 PM IST: Domestic Sales (India)'),
+                  subtitle: Text(
+                    'Indian masala, namkeen, spice & processor outreach',
+                  ),
                 ),
                 const ListTile(
                   dense: true,
@@ -1516,12 +1530,14 @@ class _SettingsViewState extends State<SettingsView> {
                 const ListTile(
                   dense: true,
                   leading: Icon(
-                    Icons.storefront_rounded,
-                    color: CrmColors.domesticGreen,
+                    Icons.public_rounded,
+                    color: CrmColors.internationalBlue,
                   ),
-                  title: Text('2:00 PM – 7:00 PM IST: Domestic Sales'),
+                  title: Text(
+                    '2:00 PM – 7:00 PM IST: International (Research, EU/UK & USA)',
+                  ),
                   subtitle: Text(
-                    'Indian masala, namkeen, spice & processor outreach',
+                    '2:00–3:00 BigTradeData + LinkedIn • 3:00–5:30 Europe/UK • 5:30–7:00 USA & Samples',
                   ),
                 ),
                 const Divider(height: 24),
@@ -1582,11 +1598,11 @@ class _SettingsViewState extends State<SettingsView> {
                         final rate =
                             double.tryParse(_usdCtrl.text.trim()) ?? 88.0;
                         final days =
-                            int.tryParse(_followupDaysCtrl.text.trim()) ?? 7;
+                            int.tryParse(_followupDaysCtrl.text.trim()) ?? 4;
                         await p.saveSettings(
-                          CrmSettings(
+                          p.settings.copyWith(
                             usdToInrRate: rate > 0 ? rate : 88.0,
-                            defaultFollowupDays: days > 0 ? days : 7,
+                            defaultFollowupDays: days > 0 ? days : 4,
                             enableLegacySheetSync: _legacySync,
                           ),
                         );

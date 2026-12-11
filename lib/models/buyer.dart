@@ -601,9 +601,13 @@ class Buyer {
     return 'Send Follow-Up $nextFollowupStep';
   }
 
-  static String calculateNextDueDate([DateTime? fromDate]) {
+  static String calculateNextDueDate([
+    DateTime? fromDate,
+    int intervalDays = 4,
+  ]) {
+    final safeDays = intervalDays > 0 ? intervalDays : 4;
     DateTime base = fromDate ?? DateTime.now();
-    DateTime next = base.add(const Duration(days: 7));
+    DateTime next = base.add(Duration(days: safeDays));
     if (next.weekday == DateTime.sunday) {
       next = next.add(const Duration(days: 1)); // Sunday -> Monday
     }

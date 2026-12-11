@@ -12,7 +12,7 @@ class CrmSettings {
     this.companyName = 'Amar Foods',
     this.timezone = 'Asia/Kolkata',
     this.usdToInrRate = 88.0,
-    this.defaultFollowupDays = 7,
+    this.defaultFollowupDays = 4,
     this.enableLegacySheetSync = false,
     this.overdueBaselineCleared = false,
     this.allFollowupsResetDone = false,

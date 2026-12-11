@@ -248,6 +248,25 @@ void main() {
         );
         await tester.pump();
         expect(find.widgetWithText(TextField, '2026-12-14'), findsOneWidget);
+        expect(
+          find.text('Pre-Dispatch Sample Qualification (5 Checks)'),
+          findsOneWidget,
+        );
+
+        const qualifiedSample = SampleDispatch(
+          id: 'SMP-Q',
+          sampleCode: 'SMP-0099',
+          companyName: 'Indo Garlic Foods',
+          marketType: 'International',
+          qualSpecConfirmed: true,
+          qualPriceAccepted: true,
+          qualVolumeShared: true,
+          qualCourierCovered: true,
+          qualFeedbackDateSet: false,
+        );
+        final roundTrip = SampleDispatch.fromJson(qualifiedSample.toJson());
+        expect(roundTrip.qualificationScore, 4);
+        expect(roundTrip.isSampleQualified, isTrue);
       },
     );
   });

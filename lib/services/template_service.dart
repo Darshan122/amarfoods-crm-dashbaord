@@ -140,22 +140,23 @@ https://amarfoods.in''',
         isDefault: true,
       ),
 
-      // ── FOLLOW-UP 2 — Free Sample Offer (Day 9) ─────────────────────────────
+      // ── FOLLOW-UP 2 — Qualified Sample Offer (Day 9) ───────────────────────
       EmailTemplate(
         id: 'tpl_followup_2',
-        name: 'Follow-Up 2 (Free Sample Offer, Day 9)',
+        name: 'Follow-Up 2 (Qualified Sample Offer, Day 9)',
         type: 'followup_2',
         channel: 'email',
-        subject: 'Complimentary sample kit for {company}\'s quality team?',
+        subject: 'Sample specs & indicative FOB Mundra rates for {company}?',
         body: '''Hi {contact_person},
 
-I wanted to reach out with something that may be genuinely useful.
+If your quality team at {company} evaluates new Indian suppliers, we can prepare a lab evaluation sample along with our full COA and ISO 22000 / Halal / Kosher documentation.
 
-We regularly send complimentary sample kits to new trade partners — a curated selection from our range (dehydrated onion, garlic, Indian spices such as cumin or turmeric, sesame seeds, or any specific item of interest), along with full COA lab reports and specification sheets for your quality team's evaluation.
+To make sure we send the exact match and save your team's time, could you confirm:
+1. Required form & mesh/grade (e.g., Flakes, Minced, Granules, or 80–100 Mesh Powder)?
+2. Estimated order volume (FCL/LCL) if approved?
+3. Your preferred courier account (DHL/FedEx) or port for an indicative FOB/CIF rate check first?
 
-It is a completely no-obligation way to experience the quality we stand behind — before any conversation about pricing or volumes.
-
-Would a sample kit be useful for {company}? If yes, simply share your preferred delivery address and I will arrange the shipment right away.
+Once confirmed, I will dispatch the sample promptly.
 
 Best regards,
 Darshan Zalavadiya
@@ -225,18 +226,18 @@ Is {company} currently sourcing any of these ingredients? Happy to share our cat
         isDefault: true,
       ),
 
-      // ── FOLLOW-UP 1 — Free Sample (Day 4) ───────────────────────────────────
+      // ── FOLLOW-UP 1 — Qualified Sample Offer (Day 4) ──────────────────────
       EmailTemplate(
         id: 'tpl_linkedin_followup_1',
-        name: 'LinkedIn: Follow-Up 1 (Free Sample Offer, Day 4)',
+        name: 'LinkedIn: Follow-Up 1 (Qualified Sample Offer, Day 4)',
         type: 'linkedin_followup_1',
         channel: 'linkedin',
-        subject: 'Complimentary Sample Offer (Day 4)',
+        subject: 'Spec Sheet & Sample Evaluation (Day 4)',
         body: '''Hi {contact_person}, following up on my previous note.
 
-We are currently scheduling international sample dispatches. Would your quality team at {company} find it useful to receive a complimentary evaluation pack of our dehydrated vegetables or Indian spices — along with COA lab reports?
+We are scheduling export sample dispatches with full Lab COA this week. If {company}'s QA team is reviewing Indian suppliers, let me know your exact mesh/grade and I can first share our indicative FOB/CIF rate + 1-page spec sheet before arranging a sample.
 
-Happy to arrange it if there is any interest.''',
+Happy to assist whenever convenient.''',
         isDefault: true,
       ),
 
@@ -265,6 +266,103 @@ If you prefer quick communication over WhatsApp for pricing or availability upda
             '''Hi {contact_person}, sharing our full export product catalog (https://amarfoods.in/#/products) for your reference — 47+ items including dehydrated alliums, Indian spices, crispy fried onion, sesame seeds, pure ginger, and herbal powders.
 
 Do reach out whenever {company} has a new ingredient requirement or buying cycle. Always happy to assist!''',
+        isDefault: true,
+      ),
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // 3. COUNTRY-SPECIFIC HERO TEMPLATES (Week 1–4 Export Focus Matrix)
+      // ═══════════════════════════════════════════════════════════════════════
+      EmailTemplate(
+        id: 'tpl_intl_sea_halal',
+        name: 'Week 1 Focus: Indonesia / Malaysia (Halal Garlic & Onion)',
+        type: 'custom',
+        channel: 'email',
+        subject:
+            'Halal Dehydrated Garlic & Onion Supply — Direct Mahuva Manufacturer ({company})',
+        body: '''Dear {contact_person},
+
+I am reaching out from Amar Foods, a direct manufacturer in Mahuva, Gujarat (India's onion & garlic dehydration hub), certified under Halal, ISO 22000:2018, APEDA & Spices Board.
+
+We supply consistent, high-TSS Dehydrated Garlic (Powder, Granules, Flakes — HS 071290) and Dehydrated White/Red Onion (HS 071220) to food, noodle, and seasoning manufacturers shipping into Southeast Asia.
+
+Can I share our 1-page Spec Sheet, latest Lab COA, and this week's indicative FOB Mundra / CIF rate for {company}'s comparison?
+
+*(We also produce Crispy Fried Onion and Sortex Cumin for mixed-container loads.)*
+
+Warm regards,
+Darshan Zalavadiya
+Export Sales | Amar Foods, Mahuva — India
+📞 WhatsApp: +91 7284088737
+✉ export@amarfoods.in | 🌐 https://amarfoods.in''',
+        isDefault: true,
+      ),
+
+      EmailTemplate(
+        id: 'tpl_intl_gcc_birista',
+        name: 'Week 2 Focus: UAE / Saudi Arabia (Crispy Fried Onion & Mixed FCL)',
+        type: 'custom',
+        channel: 'email',
+        subject:
+            'Halal Crispy Fried Onion & Dehydrated Onion/Garlic — Direct Factory ({company})',
+        body: '''Dear {contact_person},
+
+Greetings from Amar Foods in Mahuva, Gujarat — certified under Halal, ISO 22000:2018, FSSAI & APEDA.
+
+We supply golden-brown Crispy Fried Onion (Birista), Dehydrated White/Red/Pink Onion, Dehydrated Garlic, and Sortex Cumin / Sesame Seeds directly from our facility, with fast transit from Mundra/Pipavav to Jebel Ali and GCC ports.
+
+Would you like our 1-page Spec Sheet and current FOB/CIF indication for {company}? We also support mixed-container consolidation across onion, garlic, and spices.
+
+Warm regards,
+Darshan Zalavadiya
+Export Sales | Amar Foods, Mahuva — India
+📞 WhatsApp: +91 7284088737
+✉ export@amarfoods.in | 🌐 https://amarfoods.in''',
+        isDefault: true,
+      ),
+
+      EmailTemplate(
+        id: 'tpl_intl_eu_onion',
+        name: 'Week 3 Focus: Germany / Netherlands / UK (ISO 22000 Onion & COA)',
+        type: 'custom',
+        channel: 'email',
+        subject:
+            'ISO 22000 Dehydrated Onion (Flakes, Minced, Powder) — Direct Mahuva Processor',
+        body: '''Dear {contact_person},
+
+I am reaching out from Amar Foods, a direct manufacturer in Mahuva, Gujarat — certified under ISO 22000:2018, APEDA, Spices Board, Halal & Kosher.
+
+We produce low-moisture, high-TSS Dehydrated White, Red & Pink Onion (Flakes, Chopped, Minced, Granules, 80–100 Mesh Powder) and Crispy Fried Onion with batch-wise microbiological & moisture COA documentation for European food processors and spice blenders.
+
+May I send our 1-page Spec Sheet, latest Lab COA, and indicative FOB/CIF Rotterdam or Hamburg pricing for {company}'s benchmark?
+
+Kind regards,
+Darshan Zalavadiya
+Export Sales | Amar Foods, Mahuva — India
+📞 WhatsApp: +91 7284088737
+✉ export@amarfoods.in | 🌐 https://amarfoods.in''',
+        isDefault: true,
+      ),
+
+      EmailTemplate(
+        id: 'tpl_intl_us_kosher',
+        name: 'Week 4 Focus: USA (Kosher Onion, Garlic & Hulled Sesame)',
+        type: 'custom',
+        channel: 'email',
+        subject:
+            'Kosher & ISO 22000 Dehydrated Onion / Garlic & Sesame — Direct India Source',
+        body: '''Dear {contact_person},
+
+I am reaching out from Amar Foods, a direct processor and exporter in Mahuva, Gujarat holding Kosher, ISO 22000:2018, Halal, APEDA & Spices Board certifications.
+
+We supply bulk Dehydrated Onion & Garlic (Flakes, Minced, Granules, Powder), Crispy Fried Onion, and 99.98% Auto-Dried Hulled Sesame Seeds to US seasoning manufacturers and ingredient importers.
+
+Can I send over our 1-page Spec Sheet, Kosher/ISO 22000 credentials, and current FOB Mundra indication for {company}?
+
+Best regards,
+Darshan Zalavadiya
+Export Sales | Amar Foods, Mahuva — India
+📞 WhatsApp: +91 7284088737
+✉ export@amarfoods.in | 🌐 https://amarfoods.in''',
         isDefault: true,
       ),
     ];

@@ -785,6 +785,29 @@ class _SamplesViewState extends State<SamplesView> {
                       : CrmColors.navy,
                 ),
               ),
+              if (s.qualificationScore > 0 || s.stage == 'Taken (Not Sent)')
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: s.isSampleQualified
+                        ? CrmColors.domesticBg
+                        : CrmColors.warningBg,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Qual: ${s.qualificationScore}/5',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      color: s.isSampleQualified
+                          ? CrmColors.domesticGreen
+                          : CrmColors.warningAmber,
+                    ),
+                  ),
+                ),
               if (s.feedbackNotes.isNotEmpty)
                 Text(
                   'Notes: ${s.feedbackNotes}',
@@ -1414,6 +1437,11 @@ Future<void> showSampleDispatchDialog(
         ),
   );
   final notesCtrl = TextEditingController(text: existing?.feedbackNotes ?? '');
+  bool qualSpec = existing?.qualSpecConfirmed ?? false;
+  bool qualPrice = existing?.qualPriceAccepted ?? false;
+  bool qualVolume = existing?.qualVolumeShared ?? false;
+  bool qualCourier = existing?.qualCourierCovered ?? false;
+  bool qualFeedbackDate = existing?.qualFeedbackDateSet ?? false;
 
   void recomputeSchedule({bool fromManualExpected = false}) {
     if ((stage == 'Dispatched' ||
@@ -2100,6 +2128,113 @@ Future<void> showSampleDispatchDialog(
                     },
                   ),
                   const SizedBox(height: 10),
+                  Builder(
+                    builder: (_) {
+                      final score = [
+                        qualSpec,
+                        qualPrice,
+                        qualVolume,
+                        qualCourier,
+                        qualFeedbackDate,
+                      ].where((e) => e).length;
+                      final showWarn =
+                          marketType == 'International' &&
+                          (stage == 'Dispatched' || stage == 'Re-Sample') &&
+                          score < 3;
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: showWarn
+                                ? CrmColors.warningAmber
+                                : CrmColors.border,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Pre-Dispatch Sample Qualification (5 Checks)',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: CrmColors.navy,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '$score/5 Ready',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: score >= 4
+                                        ? CrmColors.domesticGreen
+                                        : CrmColors.warningAmber,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                FilterChip(
+                                  label: const Text('1. Spec/Mesh Confirmed'),
+                                  selected: qualSpec,
+                                  onSelected: (v) =>
+                                      setDState(() => qualSpec = v),
+                                ),
+                                FilterChip(
+                                  label: const Text('2. Indicative Price OK'),
+                                  selected: qualPrice,
+                                  onSelected: (v) =>
+                                      setDState(() => qualPrice = v),
+                                ),
+                                FilterChip(
+                                  label: const Text('3. Est. Volume Shared'),
+                                  selected: qualVolume,
+                                  onSelected: (v) =>
+                                      setDState(() => qualVolume = v),
+                                ),
+                                FilterChip(
+                                  label: const Text('4. Courier A/C / Paid'),
+                                  selected: qualCourier,
+                                  onSelected: (v) =>
+                                      setDState(() => qualCourier = v),
+                                ),
+                                FilterChip(
+                                  label: const Text('5. QA Feedback Date Set'),
+                                  selected: qualFeedbackDate,
+                                  onSelected: (v) =>
+                                      setDState(() => qualFeedbackDate = v),
+                                ),
+                              ],
+                            ),
+                            if (showWarn) ...[
+                              const SizedBox(height: 6),
+                              const Text(
+                                'Tip: Confirm Spec, Target Price, Volume & Courier A/C before dispatching international samples.',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: CrmColors.warningAmber,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
                   TextField(
                     controller: notesCtrl,
                     maxLines: 2,
@@ -2179,6 +2314,11 @@ Future<void> showSampleDispatchDialog(
                     lastFollowupDate: existing?.lastFollowupDate ?? '',
                     feedbackNotes: notesCtrl.text.trim(),
                     createdAt: existing?.createdAt ?? today,
+                    qualSpecConfirmed: qualSpec,
+                    qualPriceAccepted: qualPrice,
+                    qualVolumeShared: qualVolume,
+                    qualCourierCovered: qualCourier,
+                    qualFeedbackDateSet: qualFeedbackDate,
                   ),
                 );
                 if (ctx.mounted) Navigator.pop(ctx);

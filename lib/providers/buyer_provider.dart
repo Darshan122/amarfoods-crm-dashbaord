@@ -918,6 +918,18 @@ class BuyerProvider extends ChangeNotifier {
   int get maxSrNo => _buyers.isEmpty
       ? 0
       : _buyers.map((b) => b.srNo).reduce((a, b) => a > b ? a : b);
+
+  int get maxBuyerIdNumber {
+    int maxNum = maxSrNo;
+    for (final b in _buyers) {
+      final m = RegExp(r'^AF-(\d+)$').firstMatch(b.id.trim());
+      if (m != null) {
+        final parsed = int.tryParse(m.group(1) ?? '') ?? 0;
+        if (parsed > maxNum) maxNum = parsed;
+      }
+    }
+    return maxNum;
+  }
   int get dueTodayCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
   int get firstEmailCount => _buyers
       .where(
@@ -1144,7 +1156,10 @@ class BuyerProvider extends ChangeNotifier {
     final existing = _buyers[index];
     final todayIst = IstSchedule.todayIst();
     final todayStr = DateFormat('yyyy-MM-dd').format(todayIst);
-    final nextDueStr = Buyer.calculateNextDueDate(todayIst);
+    final intervalDays = _settings.defaultFollowupDays > 0
+        ? _settings.defaultFollowupDays
+        : 4;
+    final nextDueStr = Buyer.calculateNextDueDate(todayIst, intervalDays);
 
     final bool isInitialEmail = existing.firstEmailDate.trim().isEmpty;
     final int updatedCount = isInitialEmail ? 1 : existing.followupCount + 1;
@@ -1330,10 +1345,11 @@ class BuyerProvider extends ChangeNotifier {
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
       _rebuildCaches(preservePage: true);
     } else {
-      // New buyer — assign next monotonic srNo (never collides with deleted IDs).
+      // New buyer — assign sequential srNo and monotonic AF-xxxxx ID (never collides with existing IDs).
       final nextSrNo = maxSrNo + 1;
+      final nextIdNum = maxBuyerIdNumber + 1;
       targetBuyer = buyer.copyWith(
-        id: Buyer.formatBuyerId(nextSrNo),
+        id: Buyer.formatBuyerId(nextIdNum),
         srNo: nextSrNo,
         createdAt: buyer.createdAt.isNotEmpty
             ? buyer.createdAt

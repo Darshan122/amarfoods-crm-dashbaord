@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,19 +123,30 @@ void main() {
         expect(lunchErr, isNotNull);
         expect(p.plannerTasks, isEmpty);
 
-        // Planner accepts Domestic task at 14:30
-        final validErr = await p.savePlannerTask(
+        // Planner accepts Domestic task at 11:30 and International task at 14:30
+        final validDomErr = await p.savePlannerTask(
           const PlannerTask(
             id: '',
             title: 'Call Beta Masala',
             marketType: 'Domestic',
             scheduledDate: '2026-12-05',
+            startHour: 11,
+            startMinute: 30,
+          ),
+        );
+        expect(validDomErr, isNull);
+        final validIntlErr = await p.savePlannerTask(
+          const PlannerTask(
+            id: '',
+            title: 'Email EU Onion Importer',
+            marketType: 'International',
+            scheduledDate: '2026-12-05',
             startHour: 14,
             startMinute: 30,
           ),
         );
-        expect(validErr, isNull);
-        expect(p.plannerTasks.length, 1);
+        expect(validIntlErr, isNull);
+        expect(p.plannerTasks.length, 2);
 
         // Save an overdue contacted buyer & qualified flag, then reset both to 0
         await p.saveBuyer(
@@ -184,6 +196,49 @@ void main() {
       },
     );
 
+    test(
+      'Re-sequenced SR_NO never collides with higher AF-xxxxx document IDs',
+      () async {
+        final seeded = Buyer(
+          id: 'AF-00244',
+          srNo: 10,
+          company: 'High ID Existing Corp',
+          email: 'high@test.com',
+          connectionDate: '2026-12-01',
+          firstEmailDate: '',
+          nextDueDate: '',
+          lastEmailDate: '',
+          status: 'New',
+          notes: '',
+          marketType: 'International',
+        );
+        SharedPreferences.setMockInitialValues({
+          'amar_crm_local_buyers_v8': jsonEncode([seeded.toJson()]),
+        });
+        final p2 = BuyerProvider(autoLoad: false);
+        addTearDown(p2.dispose);
+        await p2.loadBuyers();
+
+        await p2.saveBuyer(
+          Buyer(
+            id: '',
+            srNo: 0,
+            company: 'Next New Corp',
+            email: 'next@test.com',
+            connectionDate: '2026-12-11',
+            firstEmailDate: '',
+            nextDueDate: '',
+            lastEmailDate: '',
+            status: 'New',
+            notes: '',
+            marketType: 'International',
+          ),
+        );
+        expect(p2.buyers.last.srNo, 11);
+        expect(p2.buyers.last.id, 'AF-00245');
+      },
+    );
+
     testWidgets(
       'Renders cleanly across Desktop (1440x900) and Mobile (390x844) layouts',
       (WidgetTester tester) async {
@@ -223,7 +278,13 @@ void main() {
         await tester.tap(find.text('Tasks & Planner'));
         await tester.pumpAndSettle();
         expect(
-          find.text('10:00 AM – 1:00 PM IST  •  International Sales'),
+          find.text(
+            '10:00 AM – 11:30 AM IST  •  International Sales (SE Asia & GCC)',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('11:30 AM – 1:00 PM IST  •  Domestic Sales (India)'),
           findsOneWidget,
         );
         expect(
@@ -231,7 +292,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('2:00 PM – 7:00 PM IST  •  Domestic Sales'),
+          find.text(
+            '2:00 PM – 7:00 PM IST  •  International Sales (Research, EU, UK & USA)',
+          ),
           findsOneWidget,
         );
 

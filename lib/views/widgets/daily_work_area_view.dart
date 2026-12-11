@@ -111,6 +111,12 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
     final intlTasks = tasksForDate
         .where((t) => t.marketType == 'International')
         .toList();
+    final morningIntlTasks = intlTasks
+        .where((t) => t.startHour < IstSchedule.lunchStartHour)
+        .toList();
+    final afternoonIntlTasks = intlTasks
+        .where((t) => t.startHour >= IstSchedule.afternoonIntlStartHour)
+        .toList();
     final domTasks = tasksForDate
         .where((t) => t.marketType == 'Domestic')
         .toList();
@@ -157,7 +163,7 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            'Active Block: ${IstSchedule.blockLabel(activeBlock)}',
+                            'Active Block: ${IstSchedule.blockLabelForTime(istNow)}',
                             style: const TextStyle(
                               color: CrmColors.navy,
                               fontWeight: FontWeight.w800,
@@ -263,7 +269,7 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
                               .take(3)
                               .map(
                                 (s) =>
-                                    '${s.sampleCode} (${s.companyName} • ${s.isInternational ? "10 AM–1 PM Intl" : "2 PM–7 PM Dom"})',
+                                    '${s.sampleCode} (${s.companyName} • ${s.isInternational ? "10–11:30 AM & 2–7 PM Intl" : "11:30 AM–1 PM Dom"})',
                               )
                               .join('  |  '),
                           style: const TextStyle(
@@ -291,17 +297,40 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
           ],
 
           _ScheduleBlockCard(
-            title: '10:00 AM – 1:00 PM IST  •  International Sales',
+            title:
+                '10:00 AM – 11:30 AM IST  •  International Sales (SE Asia & GCC)',
             subtitle:
-                'Export buyer outreach, RFQs, and follow-ups (Blue Block)',
+                'Indonesia, Malaysia, Vietnam, UAE & Saudi outreach + follow-ups (Blue Block)',
             accentColor: CrmColors.internationalBlue,
             bgColor: CrmColors.internationalBg,
-            isActiveNow: activeBlock == WorkingBlock.internationalSales,
-            tasks: intlTasks,
+            isActiveNow:
+                activeBlock == WorkingBlock.internationalSales &&
+                istNow.hour < IstSchedule.lunchStartHour,
+            tasks: morningIntlTasks,
             onAddTask: () => _showScheduleTaskDialog(
               context,
               p,
               defaultMarket: 'International',
+              defaultHour: 10,
+            ),
+            onToggleTask: p.togglePlannerTaskStatus,
+            onDeleteTask: p.deletePlannerTask,
+          ),
+          const SizedBox(height: 14),
+
+          _ScheduleBlockCard(
+            title: '11:30 AM – 1:00 PM IST  •  Domestic Sales (India)',
+            subtitle:
+                'Indian masala, namkeen, spice & processor accounts (Green Block)',
+            accentColor: CrmColors.domesticGreen,
+            bgColor: CrmColors.domesticBg,
+            isActiveNow: activeBlock == WorkingBlock.domesticSales,
+            tasks: domTasks,
+            onAddTask: () => _showScheduleTaskDialog(
+              context,
+              p,
+              defaultMarket: 'Domestic',
+              defaultHour: 11,
             ),
             onToggleTask: p.togglePlannerTaskStatus,
             onDeleteTask: p.deletePlannerTask,
@@ -385,15 +414,22 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
           const SizedBox(height: 14),
 
           _ScheduleBlockCard(
-            title: '2:00 PM – 7:00 PM IST  •  Domestic Sales',
+            title:
+                '2:00 PM – 7:00 PM IST  •  International Sales (Research, EU, UK & USA)',
             subtitle:
-                'Indian masala, namkeen, spice & processor accounts (Green Block)',
-            accentColor: CrmColors.domesticGreen,
-            bgColor: CrmColors.domesticBg,
-            isActiveNow: activeBlock == WorkingBlock.domesticSales,
-            tasks: domTasks,
-            onAddTask: () =>
-                _showScheduleTaskDialog(context, p, defaultMarket: 'Domestic'),
+                '2:00–3:00 BigTradeData & LinkedIn  •  3:00–5:30 Europe & UK  •  5:30–7:00 USA & Samples',
+            accentColor: CrmColors.internationalBlue,
+            bgColor: CrmColors.internationalBg,
+            isActiveNow:
+                activeBlock == WorkingBlock.internationalSales &&
+                istNow.hour >= IstSchedule.afternoonIntlStartHour,
+            tasks: afternoonIntlTasks,
+            onAddTask: () => _showScheduleTaskDialog(
+              context,
+              p,
+              defaultMarket: 'International',
+              defaultHour: 14,
+            ),
             onToggleTask: p.togglePlannerTaskStatus,
             onDeleteTask: p.deletePlannerTask,
           ),
@@ -536,27 +572,33 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
     BuildContext context,
     BuyerProvider p, {
     String defaultMarket = 'International',
+    int? defaultHour,
   }) async {
     final titleCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
     String market = defaultMarket;
-    int selectedHour = IstSchedule.defaultHourForMarket(market);
-    int selectedMinute = 0;
+    int selectedHour =
+        defaultHour ?? IstSchedule.defaultHourForMarket(market);
+    int selectedMinute = IstSchedule.defaultMinuteForMarket(market);
     int durationMins = 30;
     String priority = 'Medium';
     Buyer? selectedBuyer;
     String? errorMsg;
 
-    List<int> allowedHoursFor(String mkt) =>
-        mkt == 'Domestic' ? [14, 15, 16, 17, 18] : [10, 11, 12];
-
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDState) {
-          final allowedHours = allowedHoursFor(market);
+          final allowedHours = IstSchedule.allowedHoursForMarket(market);
           if (!allowedHours.contains(selectedHour)) {
-            selectedHour = allowedHours.first;
+            selectedHour = IstSchedule.defaultHourForMarket(market);
+          }
+          final allowedMinutes = IstSchedule.allowedMinutesForSlot(
+            market,
+            selectedHour,
+          );
+          if (!allowedMinutes.contains(selectedMinute)) {
+            selectedMinute = allowedMinutes.first;
           }
           return AlertDialog(
             shape: RoundedRectangleBorder(
@@ -594,11 +636,17 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
                             items: const [
                               DropdownMenuItem(
                                 value: 'International',
-                                child: Text('International (10 AM–1 PM)'),
+                                child: Text(
+                                  'Intl (10–11:30 AM & 2–7 PM)',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               DropdownMenuItem(
                                 value: 'Domestic',
-                                child: Text('Domestic (2 PM–7 PM)'),
+                                child: Text(
+                                  'Domestic (11:30 AM–1 PM)',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                             onChanged: (v) {
@@ -607,6 +655,8 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
                                   market = v;
                                   selectedHour =
                                       IstSchedule.defaultHourForMarket(v);
+                                  selectedMinute =
+                                      IstSchedule.defaultMinuteForMarket(v);
                                   errorMsg = null;
                                 });
                               }
@@ -669,7 +719,7 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
                               labelText: 'Minute',
                               border: OutlineInputBorder(),
                             ),
-                            items: const [0, 15, 30, 45]
+                            items: allowedMinutes
                                 .map(
                                   (m) => DropdownMenuItem(
                                     value: m,

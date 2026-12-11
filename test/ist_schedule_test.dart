@@ -4,7 +4,7 @@ import 'package:buyer_crm_app/utils/ist_schedule.dart';
 void main() {
   group('IstSchedule (Asia/Kolkata) Tests', () {
     test('Converts UTC time accurately to Asia/Kolkata (+05:30)', () {
-      // 05:00 UTC == 10:30 AM IST -> International Sales
+      // 05:00 UTC == 10:30 AM IST -> International Sales (SE Asia & GCC)
       final utcMorning = DateTime.utc(2026, 12, 5, 5, 0);
       final istMorning = IstSchedule.nowIst(utcMorning);
       expect(istMorning.hour, 10);
@@ -14,6 +14,16 @@ void main() {
         WorkingBlock.internationalSales,
       );
 
+      // 06:15 UTC == 11:45 AM IST -> Domestic Sales (India)
+      final utcMiddayDom = DateTime.utc(2026, 12, 5, 6, 15);
+      final istMiddayDom = IstSchedule.nowIst(utcMiddayDom);
+      expect(istMiddayDom.hour, 11);
+      expect(istMiddayDom.minute, 45);
+      expect(
+        IstSchedule.blockForTime(istMiddayDom),
+        WorkingBlock.domesticSales,
+      );
+
       // 08:00 UTC == 1:30 PM IST -> Lunch Break
       final utcLunch = DateTime.utc(2026, 12, 5, 8, 0);
       final istLunch = IstSchedule.nowIst(utcLunch);
@@ -21,14 +31,18 @@ void main() {
       expect(istLunch.minute, 30);
       expect(IstSchedule.blockForTime(istLunch), WorkingBlock.lunchBreak);
 
-      // 10:00 UTC == 3:30 PM IST -> Domestic Sales
+      // 10:00 UTC == 3:30 PM IST -> International Sales (Europe & UK)
       final utcAfternoon = DateTime.utc(2026, 12, 5, 10, 0);
       final istAfternoon = IstSchedule.nowIst(utcAfternoon);
       expect(istAfternoon.hour, 15);
       expect(istAfternoon.minute, 30);
       expect(
         IstSchedule.blockForTime(istAfternoon),
-        WorkingBlock.domesticSales,
+        WorkingBlock.internationalSales,
+      );
+      expect(
+        IstSchedule.blockLabelForTime(istAfternoon),
+        contains('Europe & UK'),
       );
     });
 
@@ -65,7 +79,7 @@ void main() {
     );
 
     test(
-      'International belongs to 10 AM - 1 PM and Domestic belongs to 2 PM - 7 PM',
+      'International belongs to 10-11:30 AM & 2-7 PM; Domestic belongs to 11:30 AM-1 PM',
       () {
         expect(
           IstSchedule.validateTaskSlot(
@@ -78,32 +92,40 @@ void main() {
         expect(
           IstSchedule.validateTaskSlot(
             marketType: 'International',
-            hour: 12,
-            minute: 45,
+            hour: 11,
+            minute: 15,
           ),
           isNull,
         );
         expect(
           IstSchedule.validateTaskSlot(
             marketType: 'International',
-            hour: 14,
-            minute: 0,
+            hour: 11,
+            minute: 30,
           ),
           isNotNull,
         );
-
         expect(
           IstSchedule.validateTaskSlot(
-            marketType: 'Domestic',
+            marketType: 'International',
             hour: 14,
-            minute: 0,
+            minute: 30,
           ),
           isNull,
         );
         expect(
           IstSchedule.validateTaskSlot(
-            marketType: 'Domestic',
+            marketType: 'International',
             hour: 18,
+            minute: 30,
+          ),
+          isNull,
+        );
+
+        expect(
+          IstSchedule.validateTaskSlot(
+            marketType: 'Domestic',
+            hour: 11,
             minute: 30,
           ),
           isNull,
@@ -111,7 +133,23 @@ void main() {
         expect(
           IstSchedule.validateTaskSlot(
             marketType: 'Domestic',
+            hour: 12,
+            minute: 45,
+          ),
+          isNull,
+        );
+        expect(
+          IstSchedule.validateTaskSlot(
+            marketType: 'Domestic',
             hour: 11,
+            minute: 0,
+          ),
+          isNotNull,
+        );
+        expect(
+          IstSchedule.validateTaskSlot(
+            marketType: 'Domestic',
+            hour: 14,
             minute: 0,
           ),
           isNotNull,

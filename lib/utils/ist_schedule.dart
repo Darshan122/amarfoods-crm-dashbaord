@@ -8,14 +8,16 @@ class IstSchedule {
   static const Duration istOffset = Duration(hours: 5, minutes: 30);
   static const String timezoneName = 'Asia/Kolkata';
 
-  static const int intlStartHour = 10; // 10:00 AM (Morning Intl: 10:00–11:30 AM)
+  static const int intlStartHour =
+      10; // 10:00 AM (Morning Intl: 10:00–11:30 AM)
   static const int morningIntlEndMins = 11 * 60 + 30; // 11:30 AM
   static const int domStartHour = 11; // 11:30 AM – 1:00 PM Domestic
   static const int domStartMinute = 30;
   static const int domEndHour = 13; // 1:00 PM
   static const int lunchStartHour = 13; // 1:00 PM
   static const int lunchEndHour = 14; // 2:00 PM
-  static const int afternoonIntlStartHour = 14; // 2:00 PM – 7:00 PM Afternoon Intl
+  static const int afternoonIntlStartHour =
+      14; // 2:00 PM – 7:00 PM Afternoon Intl
   static const int intlEndHour = 19; // 7:00 PM
 
   static int _toMinutes(int hour, [int minute = 0]) => hour * 60 + minute;
@@ -75,8 +77,10 @@ class IstSchedule {
   /// Returns true if a scheduled task at [hour]:[minute] counts toward productive work.
   static bool isProductiveTime(int hour, [int minute = 0]) {
     final mins = _toMinutes(hour, minute);
-    return (mins >= _toMinutes(intlStartHour) && mins < _toMinutes(lunchStartHour)) ||
-        (mins >= _toMinutes(afternoonIntlStartHour) && mins < _toMinutes(intlEndHour));
+    return (mins >= _toMinutes(intlStartHour) &&
+            mins < _toMinutes(lunchStartHour)) ||
+        (mins >= _toMinutes(afternoonIntlStartHour) &&
+            mins < _toMinutes(intlEndHour));
   }
 
   /// Returns the allowed market type ('International' or 'Domestic') for an IST slot,

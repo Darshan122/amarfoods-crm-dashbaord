@@ -71,6 +71,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
   String _priority = 'Medium';
   bool _qualified = false;
   final List<String> _interestedProducts = [];
+  String? _validationError;
 
   final List<String> _connectionTypes = [
     'Email',
@@ -441,9 +442,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _connectionType == 'LinkedIn'
-                                    ? 'Email Addresses (Optional for LinkedIn)'
-                                    : 'Email Addresses *',
+                                'Email Addresses (Optional)',
                                 style: const TextStyle(
                                   color: Color(0xFF334155),
                                   fontWeight: FontWeight.bold,
@@ -481,17 +480,6 @@ class _BuyerDialogState extends State<BuyerDialog> {
                                                 ? 'Primary Email (primary@company.com)'
                                                 : 'Secondary Email ${idx + 1}',
                                           ),
-                                          validator: (val) {
-                                            if (_connectionType == 'LinkedIn') {
-                                              return null;
-                                            }
-                                            if (idx == 0 &&
-                                                (val == null ||
-                                                    val.trim().isEmpty)) {
-                                              return 'Primary email is required';
-                                            }
-                                            return null;
-                                          },
                                         ),
                                       ),
                                       if (idx > 0) ...[
@@ -688,6 +676,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
                           _buildLabeledField(
                             label: 'Market Segment *',
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: _marketTypes.contains(_marketType)
                                   ? _marketType
                                   : 'International',
@@ -725,6 +714,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
                           _buildLabeledField(
                             label: 'Connection Type',
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue:
                                   _connectionTypes.contains(_connectionType)
                                   ? _connectionType
@@ -1122,6 +1112,35 @@ class _BuyerDialogState extends State<BuyerDialog> {
               ),
 
               const Divider(height: 1, color: Color(0xFFE2E8F0)),
+              if (_validationError != null)
+                Container(
+                  width: double.infinity,
+                  color: const Color(0xFFFEF2F2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: Color(0xFFDC2626),
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _validationError!,
+                          style: const TextStyle(
+                            color: Color(0xFFDC2626),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
               // Action Buttons
               Container(
@@ -1180,7 +1199,16 @@ class _BuyerDialogState extends State<BuyerDialog> {
   }
 
   void _saveForm() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() {
+        _validationError =
+            'Please fill in the required Company Name marked with *.';
+      });
+      return;
+    }
+    if (_validationError != null) {
+      setState(() => _validationError = null);
+    }
 
     String standardDate = _followUpDateCtrl.text.trim();
     try {
@@ -1216,9 +1244,10 @@ class _BuyerDialogState extends State<BuyerDialog> {
       contactsList,
     );
 
-    final srNoVal = widget.buyer?.srNo ?? widget.nextSrNo;
+    final bool isNewLead = widget.buyer == null;
+    final srNoVal = isNewLead ? 0 : widget.buyer!.srNo;
     final newBuyer = Buyer(
-      id: widget.buyer?.id ?? Buyer.formatBuyerId(srNoVal),
+      id: isNewLead ? '' : widget.buyer!.id,
       srNo: srNoVal,
       company: companyName,
       website: _websiteCtrl.text.trim(),
@@ -1541,7 +1570,10 @@ class _BuyerDialogState extends State<BuyerDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const Text(
                           'Key Decision-Makers & LinkedIn Profiles',
@@ -1551,8 +1583,7 @@ class _BuyerDialogState extends State<BuyerDialog> {
                             fontSize: 13,
                           ),
                         ),
-                        if (_contactEntries.isNotEmpty) ...[
-                          const SizedBox(width: 8),
+                        if (_contactEntries.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 7,
@@ -1571,7 +1602,6 @@ class _BuyerDialogState extends State<BuyerDialog> {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),

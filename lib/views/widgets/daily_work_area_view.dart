@@ -454,18 +454,26 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
     const slots = [
       (
         time: '10:00 – 11:30 AM IST',
-        market: 'SE Asia & GCC (Indonesia 8:30–10 AM • Malaysia/SG 12:30–2 PM • Vietnam • UAE 8:30–10 AM • Saudi Sun–Thu)',
-        products: 'SE Asia: Halal Garlic (071290) + Onion (071220)  |  GCC: Crispy Fried Onion + Mixed FCL Cumin (090931) & Sesame (120740)',
-        count: '5–7 new emails + 5 LinkedIn msgs + all SE Asia/GCC Due Today + 2–3 WhatsApp (Day 15 only)',
-        action: 'Use Week 1 (SEA) or Week 2 (GCC) template; set Next Follow-Up (+4 days).',
+        market:
+            'SE Asia & GCC (Indonesia 8:30–10 AM • Malaysia/SG 12:30–2 PM • Vietnam • UAE 8:30–10 AM • Saudi Sun–Thu)',
+        products:
+            'SE Asia: Halal Garlic (071290) + Onion (071220)  |  GCC: Crispy Fried Onion + Mixed FCL Cumin (090931) & Sesame (120740)',
+        count:
+            '5–7 new emails + 5 LinkedIn msgs + all SE Asia/GCC Due Today + 2–3 WhatsApp (Day 15 only)',
+        action:
+            'Use Week 1 (SEA) or Week 2 (GCC) template; set Next Follow-Up (+4 days).',
         isIntl: true,
       ),
       (
         time: '11:30 AM – 1:00 PM IST',
-        market: 'Domestic Sales — India (Gujarat, Maharashtra, Delhi, South India)',
-        products: 'Dehydrated White/Red/Pink Onion, Garlic, Fried Onion, Cumin, Turmeric, Ginger, Chilli, Kasuri Methi',
-        count: '8–10 domestic calls / WhatsApp follow-ups + clear pending quotes',
-        action: 'Filter Domestic (40); log calls in Activity Log; verify price & monthly volume before samples.',
+        market:
+            'Domestic Sales — India (Gujarat, Maharashtra, Delhi, South India)',
+        products:
+            'Dehydrated White/Red/Pink Onion, Garlic, Fried Onion, Cumin, Turmeric, Ginger, Chilli, Kasuri Methi',
+        count:
+            '8–10 domestic calls / WhatsApp follow-ups + clear pending quotes',
+        action:
+            'Filter Domestic (40); log calls in Activity Log; verify price & monthly volume before samples.',
         isIntl: false,
       ),
       (
@@ -473,31 +481,42 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
         market: 'Lunch Break (Blocked • 0 Productive Hrs)',
         products: '—',
         count: 'No outreach or scheduling',
-        action: 'Step away from desk and recharge for afternoon Europe/UK & USA blocks.',
+        action:
+            'Step away from desk and recharge for afternoon Europe/UK & USA blocks.',
         isIntl: false,
       ),
       (
         time: '2:00 – 3:00 PM IST',
         market: 'Research Only — Current Week Target Country (No Sending)',
         products: 'Only 1–2 Hero HS Codes matching the weekly sprint',
-        count: '8–10 active buyers from BigTradeData + 10–15 LinkedIn buyers (+ Add Person) + 10 plain invites',
-        action: 'Verify India import history in BigTradeData; add Procurement/Sourcing/R&D contacts; log notes.',
+        count:
+            '8–10 active buyers from BigTradeData + 10–15 LinkedIn buyers (+ Add Person) + 10 plain invites',
+        action:
+            'Verify India import history in BigTradeData; add Procurement/Sourcing/R&D contacts; log notes.',
         isIntl: true,
       ),
       (
         time: '3:00 – 5:30 PM IST',
-        market: 'Europe & UK (Germany/Netherlands 10:30 AM–1 PM CET • UK 9:30 AM–12 PM GMT)',
-        products: 'Dehydrated White/Red/Pink Onion (Flakes, Chopped, Minced, Granules, Powder — 071220) + Crispy Fried Onion (ISO 22000 + COA)',
-        count: '5–8 new EU/UK emails + 5–8 LinkedIn replies + 100% EU/UK Due Today',
-        action: 'Use Week 3 (EU/UK) template; send 1-page Spec + Lab COA on reply; set Next Follow-Up (+4d).',
+        market:
+            'Europe & UK (Germany/Netherlands 10:30 AM–1 PM CET • UK 9:30 AM–12 PM GMT)',
+        products:
+            'Dehydrated White/Red/Pink Onion (Flakes, Chopped, Minced, Granules, Powder — 071220) + Crispy Fried Onion (ISO 22000 + COA)',
+        count:
+            '5–8 new EU/UK emails + 5–8 LinkedIn replies + 100% EU/UK Due Today',
+        action:
+            'Use Week 3 (EU/UK) template; send 1-page Spec + Lab COA on reply; set Next Follow-Up (+4d).',
         isIntl: true,
       ),
       (
         time: '5:30 – 7:00 PM IST',
-        market: 'USA & Americas + Samples (US East 7–8:30 AM EST • Brazil 9–10:30 AM BRT)',
-        products: 'USA: Kosher Onion/Garlic (071220/071290) + Fried Onion + Hulled Sesame (120740)  |  Brazil: Dehydrated Onion (071220)',
-        count: '5–6 new USA/Brazil emails + 5 LinkedIn msgs + check Samples (5-Point Gatekeeper)',
-        action: 'Use Week 4 (USA Kosher) template; qualify samples (5 checks) before dispatch; verify 0 blank Next Due dates.',
+        market:
+            'USA & Americas + Samples (US East 7–8:30 AM EST • Brazil 9–10:30 AM BRT)',
+        products:
+            'USA: Kosher Onion/Garlic (071220/071290) + Fried Onion + Hulled Sesame (120740)  |  Brazil: Dehydrated Onion (071220)',
+        count:
+            '5–6 new USA/Brazil emails + 5 LinkedIn msgs + check Samples (5-Point Gatekeeper)',
+        action:
+            'Use Week 4 (USA Kosher) template; qualify samples (5 checks) before dispatch; verify 0 blank Next Due dates.',
         isIntl: true,
       ),
     ];
@@ -829,8 +848,7 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
     final titleCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
     String market = defaultMarket;
-    int selectedHour =
-        defaultHour ?? IstSchedule.defaultHourForMarket(market);
+    int selectedHour = defaultHour ?? IstSchedule.defaultHourForMarket(market);
     int selectedMinute = IstSchedule.defaultMinuteForMarket(market);
     int durationMins = 30;
     String priority = 'Medium';

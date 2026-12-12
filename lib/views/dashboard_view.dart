@@ -518,6 +518,7 @@ class _DashboardViewState extends State<DashboardView> {
               ),
             ),
             onPressed: () {
+              final messenger = ScaffoldMessenger.of(context);
               showDialog(
                 context: context,
                 builder: (_) => BuyerDialog(
@@ -526,7 +527,21 @@ class _DashboardViewState extends State<DashboardView> {
                   defaultMarket: p.marketFilter != 'All'
                       ? p.marketFilter
                       : 'International',
-                  onSave: (newBuyer) => p.saveBuyer(newBuyer),
+                  onSave: (newBuyer) async {
+                    final ok = await p.saveBuyer(newBuyer);
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ok
+                              ? 'Saved "${newBuyer.company}" to ${newBuyer.marketType} (${p.internationalCount} Intl / ${p.domesticCount} Dom).'
+                              : 'Added "${newBuyer.company}" locally (Firestore sync failed — check connection).',
+                        ),
+                        backgroundColor: ok
+                            ? CrmColors.domesticGreen
+                            : CrmColors.warningAmber,
+                      ),
+                    );
+                  },
                 ),
               );
             },

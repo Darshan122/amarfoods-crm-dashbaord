@@ -955,6 +955,7 @@ class BuyerProvider extends ChangeNotifier {
     }
     return maxNum;
   }
+
   int get dueTodayCount => _buyers.where((b) => b.isStrictlyDueToday()).length;
   int get firstEmailCount => _buyers
       .where(
@@ -1382,6 +1383,15 @@ class BuyerProvider extends ChangeNotifier {
       );
       _buyers.add(targetBuyer);
       _buyers.sort((a, b) => a.srNo.compareTo(b.srNo));
+      // Ensure filters never hide the newly created company
+      _searchQuery = '';
+      _statusFilter = 'All Statuses';
+      _replyFilter = 'All Replies';
+      _extraBuyerFilter = 'All';
+      if (_marketFilter != 'All' &&
+          _marketFilter.toLowerCase() != targetBuyer.marketType.toLowerCase()) {
+        _marketFilter = targetBuyer.marketType;
+      }
       _rebuildCaches(preservePage: false);
       _currentPage = totalPages;
     }

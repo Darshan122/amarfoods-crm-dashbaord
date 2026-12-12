@@ -299,7 +299,8 @@ Export Sales | Amar Foods, Mahuva — India
 
       EmailTemplate(
         id: 'tpl_intl_gcc_birista',
-        name: 'Week 2 Focus: UAE / Saudi Arabia (Crispy Fried Onion & Mixed FCL)',
+        name:
+            'Week 2 Focus: UAE / Saudi Arabia (Crispy Fried Onion & Mixed FCL)',
         type: 'custom',
         channel: 'email',
         subject:
@@ -322,7 +323,8 @@ Export Sales | Amar Foods, Mahuva — India
 
       EmailTemplate(
         id: 'tpl_intl_eu_onion',
-        name: 'Week 3 Focus: Germany / Netherlands / UK (ISO 22000 Onion & COA)',
+        name:
+            'Week 3 Focus: Germany / Netherlands / UK (ISO 22000 Onion & COA)',
         type: 'custom',
         channel: 'email',
         subject:

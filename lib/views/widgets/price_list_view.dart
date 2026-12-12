@@ -673,14 +673,18 @@ class _PriceListViewState extends State<PriceListView> {
                   children: [
                     sourceBanner,
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        viewToggle,
-                        if (!_showHistoryView) ...[
-                          const Spacer(),
-                          categoryFilter,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          viewToggle,
+                          if (!_showHistoryView) categoryFilter,
                         ],
-                      ],
+                      ),
                     ),
                   ],
                 );

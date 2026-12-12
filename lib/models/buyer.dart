@@ -767,6 +767,8 @@ class Buyer {
   }
 
   /// Extracts root host/domain from a website URL.
+  /// Excludes shared social/directory/webmail domains so profiles on
+  /// LinkedIn, Alibaba, IndiaMART, Gmail, etc. don't trigger false duplicates.
   static String normalizeDomain(String url) {
     String s = url.trim().toLowerCase();
     if (s.isEmpty || s == 'n/a' || s == '-' || s.contains('@')) return '';
@@ -777,6 +779,28 @@ class Buyer {
     // Strip trailing paths, queries, fragments
     s = s.split('/')[0].split('?')[0].split('#')[0].trim();
     if (s.length < 4 || !s.contains('.')) return '';
+    const sharedDomains = {
+      'linkedin.com',
+      'in.linkedin.com',
+      'facebook.com',
+      'fb.com',
+      'm.facebook.com',
+      'instagram.com',
+      'twitter.com',
+      'x.com',
+      'youtube.com',
+      'alibaba.com',
+      'indiamart.com',
+      'tradeindia.com',
+      'exportersindia.com',
+      'justdial.com',
+      'gmail.com',
+      'yahoo.com',
+      'outlook.com',
+      'hotmail.com',
+      'live.com',
+    };
+    if (sharedDomains.contains(s)) return '';
     return s;
   }
 

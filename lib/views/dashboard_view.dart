@@ -756,57 +756,117 @@ class _DashboardViewState extends State<DashboardView> {
                         horizontal: 16,
                         vertical: 12,
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.table_rows_rounded,
-                            color: Color(0xFF8B2C69),
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'All Importers',
-                            style: TextStyle(
-                              color: Color(0xFF0F172A),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.table_rows_rounded,
+                                  color: Color(0xFF8B2C69),
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  'All Importers',
+                                  style: TextStyle(
+                                    color: Color(0xFF0F172A),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE0F2FE),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '${p.filteredBuyers.length} records',
+                                    style: const TextStyle(
+                                      color: Color(0xFF0369A1),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                // Sort Order Selector
+                                Container(
+                                  height: 34,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8FAFC),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: const Color(0xFFE2E8F0),
+                                    ),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: p.sortOrder,
+                                      isDense: true,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF0F172A),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      onChanged: (v) {
+                                        if (v != null) p.setSortOrder(v);
+                                      },
+                                      items: const [
+                                        DropdownMenuItem(
+                                          value: 'latest_last',
+                                          child: Text('Sort: Newest Last'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'latest_first',
+                                          child: Text('Sort: Newest First'),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'sr_no',
+                                          child: Text('Sort: Sr. No. ↑'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                // Reply filter
+                                _buildDropdown(
+                                  value: p.replyFilter,
+                                  hint: 'Reply',
+                                  items: [
+                                    'All Replies',
+                                    'Pending',
+                                    'Yes',
+                                    'Hold',
+                                    'No Interest',
+                                  ],
+                                  onChanged: p.setReplyFilter,
+                                  color: const Color(0xFF475569),
+                                ),
+                              ],
                             ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFE0F2FE),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '${p.filteredBuyers.length} records',
-                              style: const TextStyle(
-                                color: Color(0xFF0369A1),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          // Reply filter
-                          _buildDropdown(
-                            value: p.replyFilter,
-                            hint: 'Reply',
-                            items: [
-                              'All Replies',
-                              'Pending',
-                              'Yes',
-                              'Hold',
-                              'No Interest',
-                            ],
-                            onChanged: p.setReplyFilter,
-                            color: const Color(0xFF475569),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const Divider(height: 1, color: Color(0xFFE2E8F0)),
@@ -1578,19 +1638,24 @@ class _DashboardViewState extends State<DashboardView> {
           // NOTES
           Expanded(
             flex: 2,
-            child: Text(
-              b.notes.isEmpty ? 'No notes' : b.notes,
-              style: TextStyle(
-                color: b.notes.isEmpty
-                    ? Colors.grey.shade400
-                    : const Color(0xFF475569),
-                fontStyle: b.notes.isEmpty
-                    ? FontStyle.italic
-                    : FontStyle.normal,
-                fontSize: 11,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: Builder(
+              builder: (_) {
+                final cleanNote = b.notesWithoutContacts;
+                return Text(
+                  cleanNote.isEmpty ? 'No notes' : cleanNote,
+                  style: TextStyle(
+                    color: cleanNote.isEmpty
+                        ? Colors.grey.shade400
+                        : const Color(0xFF475569),
+                    fontStyle: cleanNote.isEmpty
+                        ? FontStyle.italic
+                        : FontStyle.normal,
+                    fontSize: 11,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                );
+              },
             ),
           ),
           const SizedBox(width: 10),

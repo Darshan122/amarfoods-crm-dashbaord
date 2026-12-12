@@ -230,6 +230,49 @@ void main() {
       );
       expect(p.internationalCount, intlBefore + 1);
       expect(p.metrics.intlTotalCompanies, intlBefore + 1);
+
+      // Today's added record with an earlier srNo shows LAST under default latest_last sort
+      final b204 = Buyer(
+        id: 'AF-00204',
+        srNo: 204,
+        company: 'PT FOODEX INTI INGREDIENTS',
+        email: '',
+        connectionDate: '2026-12-12',
+        firstEmailDate: '',
+        nextDueDate: '',
+        lastEmailDate: '',
+        createdAt: '2026-12-12',
+        status: 'New',
+        notes: '',
+        marketType: 'International',
+      );
+      final b205 = Buyer(
+        id: 'AF-00205',
+        srNo: 205,
+        company: 'Older Expo Lead',
+        email: '',
+        connectionDate: '',
+        firstEmailDate: '',
+        nextDueDate: '',
+        lastEmailDate: '',
+        createdAt: '',
+        status: 'New',
+        notes: 'Met: Someone',
+        marketType: 'Domestic',
+      );
+      SharedPreferences.setMockInitialValues({
+        'amar_crm_local_buyers_v8': jsonEncode([b204.toJson(), b205.toJson()]),
+      });
+      final pSort = BuyerProvider(autoLoad: false);
+      addTearDown(pSort.dispose);
+      await pSort.loadBuyers();
+      expect(pSort.filteredBuyers.length, 2);
+      expect(pSort.filteredBuyers.last.company, 'PT FOODEX INTI INGREDIENTS');
+      pSort.setSortOrder('latest_first');
+      expect(pSort.filteredBuyers.first.company, 'PT FOODEX INTI INGREDIENTS');
+      pSort.setSortOrder('sr_no');
+      expect(pSort.filteredBuyers.first.company, 'PT FOODEX INTI INGREDIENTS');
+      expect(pSort.filteredBuyers.last.company, 'Older Expo Lead');
     });
 
     test(

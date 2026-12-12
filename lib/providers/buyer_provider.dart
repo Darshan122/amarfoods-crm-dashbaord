@@ -62,6 +62,7 @@ class BuyerProvider extends ChangeNotifier {
   String _sampleStageFilter =
       'All'; // 'All' | 'Due' | 'Taken (Not Sent)' | 'Dispatched' | 'Delivered' | 'Approved' | 'Re-Sample' | 'Rejected'
   String _quotationStatusFilter = 'All'; // 'All' | 'Open' | 'Won' | 'Lost'
+  String _sortOrder = 'latest_last'; // 'latest_last' | 'latest_first' | 'sr_no'
   MainTab _activeTab = MainTab.dashboard;
 
   DashboardMetrics? _metricsCache;
@@ -143,6 +144,7 @@ class BuyerProvider extends ChangeNotifier {
   String get replyFilter => _replyFilter;
   String get marketFilter => _marketFilter;
   String get extraBuyerFilter => _extraBuyerFilter;
+  String get sortOrder => _sortOrder;
   String get followupViewFilter => _followupViewFilter;
   String get rfqStatusFilter => _rfqStatusFilter;
   String get sampleStageFilter => _sampleStageFilter;
@@ -746,6 +748,8 @@ class BuyerProvider extends ChangeNotifier {
       }
     }
 
+    _sortFilteredCache();
+
     _displayedCount = pageSize;
     _overdueDisplayedCount = pageSize;
     _followupDisplayedCount = pageSize;
@@ -1093,6 +1097,57 @@ class BuyerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static final DateTime _modernRolloutCutoff = DateTime(2026, 12, 1);
+
+  void _sortFilteredCache() {
+    if (_sortOrder == 'sr_no') {
+      _filteredCache.sort((a, b) => a.srNo.compareTo(b.srNo));
+      return;
+    }
+
+    DateTime? recentDateOf(Buyer b) {
+      final raw = b.createdAt.trim().isNotEmpty
+          ? b.createdAt
+          : b.connectionDate;
+      final dt = Buyer.parseDate(raw);
+      if (dt == null || dt.isBefore(_modernRolloutCutoff)) return null;
+      return DateTime(dt.year, dt.month, dt.day);
+    }
+
+    _filteredCache.sort((a, b) {
+      final da = recentDateOf(a);
+      final db = recentDateOf(b);
+
+      if (_sortOrder == 'latest_first') {
+        if (da != null && db != null) {
+          final cmp = db.compareTo(da);
+          if (cmp != 0) return cmp;
+          return b.srNo.compareTo(a.srNo);
+        }
+        if (da != null) return -1;
+        if (db != null) return 1;
+        return b.srNo.compareTo(a.srNo);
+      }
+
+      // Default: 'latest_last' -> older records first by srNo, recent additions at the end by (date, srNo)
+      if (da != null && db != null) {
+        final cmp = da.compareTo(db);
+        if (cmp != 0) return cmp;
+        return a.srNo.compareTo(b.srNo);
+      }
+      if (da != null) return 1;
+      if (db != null) return -1;
+      return a.srNo.compareTo(b.srNo);
+    });
+  }
+
+  void setSortOrder(String order) {
+    if (_sortOrder == order) return;
+    _sortOrder = order;
+    _rebuildCaches();
+    notifyListeners();
+  }
+
   void setReplyFilter(String filter) {
     if (_replyFilter == filter) return;
     _replyFilter = filter;
@@ -1372,7 +1427,8 @@ class BuyerProvider extends ChangeNotifier {
       _rebuildCaches(preservePage: true);
     } else {
       // New buyer — assign sequential srNo and monotonic AF-xxxxx ID (never collides with existing IDs).
-      final nextSrNo = maxSrNo + 1;
+      final nextSrNo =
+          (maxSrNo > _buyers.length ? maxSrNo : _buyers.length) + 1;
       final nextIdNum = maxBuyerIdNumber + 1;
       targetBuyer = buyer.copyWith(
         id: Buyer.formatBuyerId(nextIdNum),
@@ -1393,7 +1449,7 @@ class BuyerProvider extends ChangeNotifier {
         _marketFilter = targetBuyer.marketType;
       }
       _rebuildCaches(preservePage: false);
-      _currentPage = totalPages;
+      _currentPage = _sortOrder == 'latest_first' ? 1 : totalPages;
     }
     _invalidateMetrics();
     await _saveLocalBuyers();

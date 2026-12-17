@@ -51,6 +51,16 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
             pendingTasks,
             p,
           ),
+          const SizedBox(height: 14),
+
+          // 1B. LIVE SAMPLE REMINDER STRIP (Due / Overdue + Active Tracking)
+          if (p.samples.isNotEmpty) ...[
+            _buildDashboardSampleReminderCard(p),
+            const SizedBox(height: 14),
+          ],
+
+          // 1C. TODAY'S LIVE TIMETABLE STRIP (6 IST Blocks at a Glance)
+          _buildDashboardTimetableStrip(istNow, p),
           const SizedBox(height: 20),
 
           // 2. MAIN SUMMARY CARDS (10 Clickable KPIs)
@@ -306,9 +316,12 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
-                      '10:00–11:30 AM Intl (SE Asia/GCC)  |  11:30 AM–1:00 PM Domestic  |  1:00–2:00 PM Lunch  |  2:00–7:00 PM Intl (EU/UK/USA)',
-                      style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                    Text(
+                      IstSchedule.currentSubTaskHint(istNow),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ],
                 ),
@@ -367,6 +380,312 @@ class _CrmDashboardHomeViewState extends State<CrmDashboardHomeView> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildDashboardSampleReminderCard(BuyerProvider p) {
+    final dueSamples = p.samples.where((s) => s.needsFollowupNow).toList();
+    final activeSamples = p.samples
+        .where((s) => !s.isTerminal)
+        .toList()
+      ..sort((a, b) => a.nextFollowupDate.compareTo(b.nextFollowupDate));
+
+    if (dueSamples.isEmpty && activeSamples.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isDue = dueSamples.isNotEmpty;
+    final displayList = isDue ? dueSamples : activeSamples;
+    final borderColor = isDue
+        ? CrmColors.warningAmber.withValues(alpha: 0.65)
+        : CrmColors.internationalBorder;
+    final bgColor = isDue ? CrmColors.warningBg : const Color(0xFFF8FAFC);
+    final accent = isDue ? CrmColors.warningAmber : CrmColors.internationalBlue;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor, width: 1.2),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final narrow = c.maxWidth < 680;
+          final info = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.science_rounded, color: accent, size: 19),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isDue
+                          ? '${dueSamples.length} Sample Follow-Up(s) Due / Overdue Today'
+                          : '${activeSamples.length} Active Sample(s) Tracked • Next Follow-Up Reminders',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        color: CrmColors.navy,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      displayList
+                          .take(3)
+                          .map((s) {
+                            final dueLabel = s.nextFollowupDate.isNotEmpty
+                                ? 'Follow-up ${s.nextFollowupDate}'
+                                : s.stage;
+                            return '${s.sampleCode} • ${s.companyName} (${s.stage} • $dueLabel)';
+                          })
+                          .join('   |   '),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: CrmColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
+          final btn = ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CrmColors.navy,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            ),
+            onPressed: () =>
+                p.openSamples(stageFilter: isDue ? 'Due' : 'All'),
+            icon: const Icon(Icons.open_in_new_rounded, size: 15),
+            label: Text(
+              isDue ? 'Follow Up Samples' : 'Open Samples',
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+          );
+
+          if (narrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [info, const SizedBox(height: 10), btn],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: info),
+              const SizedBox(width: 12),
+              btn,
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDashboardTimetableStrip(DateTime istNow, BuyerProvider p) {
+    final mins = istNow.hour * 60 + istNow.minute;
+    final blocks = [
+      (
+        time: '10:00–11:30 AM',
+        title: 'SE Asia & GCC',
+        sub: 'Inquiries, Samples & ID/MY/VN/UAE/SA',
+        start: 10 * 60,
+        end: 11 * 60 + 30,
+        color: CrmColors.internationalBlue,
+        bg: CrmColors.internationalBg,
+      ),
+      (
+        time: '11:30 AM–1:00 PM',
+        title: 'India Domestic',
+        sub: 'WhatsApp, Calls & India Samples',
+        start: 11 * 60 + 30,
+        end: 13 * 60,
+        color: CrmColors.domesticGreen,
+        bg: CrmColors.domesticBg,
+      ),
+      (
+        time: '1:00–2:00 PM',
+        title: 'Lunch Break',
+        sub: 'Blocked (0 Productive Hrs)',
+        start: 13 * 60,
+        end: 14 * 60,
+        color: CrmColors.lunchSlate,
+        bg: const Color(0xFFF1F5F9),
+      ),
+      (
+        time: '2:00–3:00 PM',
+        title: 'Research Only',
+        sub: '8–10 BigTradeData + LinkedIn',
+        start: 14 * 60,
+        end: 15 * 60,
+        color: CrmColors.internationalBlue,
+        bg: CrmColors.internationalBg,
+      ),
+      (
+        time: '3:00–5:30 PM',
+        title: 'Germany, NL & UK',
+        sub: 'Inquiries, COAs, Samples & EU/UK',
+        start: 15 * 60,
+        end: 17 * 60 + 30,
+        color: CrmColors.internationalBlue,
+        bg: CrmColors.internationalBg,
+      ),
+      (
+        time: '5:30–7:00 PM',
+        title: 'USA, Brazil & Close',
+        sub: 'US/BR, Final Sweep & Sample AWBs',
+        start: 17 * 60 + 30,
+        end: 19 * 60,
+        color: CrmColors.internationalBlue,
+        bg: CrmColors.internationalBg,
+      ),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: CrmColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.view_timeline_rounded,
+                size: 17,
+                color: CrmColors.navy,
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Today’s Export Time Table (IST)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    color: CrmColors.navy,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => p.setActiveTab(MainTab.dailyWorkArea),
+                child: const Text('Full Playbook →'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cols = constraints.maxWidth >= 1150
+                  ? 6
+                  : constraints.maxWidth >= 720
+                  ? 3
+                  : 2;
+              const spacing = 8.0;
+              final tileWidth =
+                  (constraints.maxWidth - (cols - 1) * spacing) / cols;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: blocks.map((b) {
+                  final isNow = mins >= b.start && mins < b.end;
+                  return Container(
+                    width: tileWidth,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: isNow ? b.bg : const Color(0xFFFAFAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isNow ? b.color : CrmColors.border,
+                        width: isNow ? 1.6 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                b.time,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: b.color,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (isNow)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: b.color,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Text(
+                                  'NOW',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 8.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          b.title,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: CrmColors.textPrimary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          b.sub,
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            color: CrmColors.textMuted,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

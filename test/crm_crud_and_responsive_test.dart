@@ -7,6 +7,7 @@ import 'package:buyer_crm_app/models/crm_activity.dart';
 import 'package:buyer_crm_app/models/planner_task.dart';
 import 'package:buyer_crm_app/models/quotation_order.dart';
 import 'package:buyer_crm_app/models/rfq_item.dart';
+import 'package:buyer_crm_app/models/sample_dispatch.dart';
 import 'package:buyer_crm_app/providers/buyer_provider.dart';
 import 'package:buyer_crm_app/views/dashboard_view.dart';
 
@@ -339,6 +340,19 @@ void main() {
             marketType: 'International',
           ),
         );
+        await p.saveSample(
+          const SampleDispatch(
+            id: '',
+            sampleCode: '',
+            companyName: 'Overdue Test Co',
+            marketType: 'International',
+            destinationLocation: 'Germany',
+            productName: 'Dehydrated White Onion Flakes',
+            dispatchDate: '2026-11-01',
+            stage: 'Dispatched',
+          ),
+          logActivity: false,
+        );
 
         // Desktop layout
         tester.view.physicalSize = const Size(1440, 900);
@@ -348,6 +362,11 @@ void main() {
         await tester.pumpWidget(MaterialApp(home: DashboardView(provider: p)));
         await tester.pump();
         expect(find.text('Executive Summary'), findsOneWidget);
+        expect(find.text('Today’s Export Time Table (IST)'), findsOneWidget);
+        expect(
+          find.text('1 Sample Follow-Up(s) Due / Overdue Today'),
+          findsOneWidget,
+        );
         expect(find.text('Set to 0'), findsOneWidget);
         expect(find.text('International Sales (Export)'), findsOneWidget);
         expect(find.text('Domestic Sales (India)'), findsOneWidget);
@@ -392,6 +411,11 @@ void main() {
         p.setActiveTab(MainTab.dashboard);
         await tester.pump();
         expect(find.text('Executive Summary'), findsOneWidget);
+        expect(find.text('Today’s Export Time Table (IST)'), findsOneWidget);
+        expect(
+          find.text('1 Sample Follow-Up(s) Due / Overdue Today'),
+          findsOneWidget,
+        );
 
         p.setActiveTab(MainTab.allImporters);
         await tester.pump();

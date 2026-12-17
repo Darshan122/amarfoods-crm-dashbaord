@@ -181,6 +181,54 @@ class IstSchedule {
     return 'Outside Core Sales Hours (10:00 AM – 7:00 PM IST)';
   }
 
+  /// Exact sub-slot action guidance for the current IST minute.
+  static String currentSubTaskHint(DateTime istDateTime) {
+    final mins = _toMinutes(istDateTime.hour, istDateTime.minute);
+    if (mins >= _toMinutes(10, 0) && mins < _toMinutes(10, 25)) {
+      return 'Now (10:00–10:25): Reply to overnight WhatsApp/Email inquiries + Asia/GCC sample checks';
+    }
+    if (mins >= _toMinutes(10, 25) && mins < _toMinutes(10, 55)) {
+      return 'Now (10:25–10:55): Clear 100% Due Follow-Ups for Indonesia, Malaysia, Vietnam, UAE & Saudi';
+    }
+    if (mins >= _toMinutes(10, 55) && mins < _toMinutes(11, 30)) {
+      return 'Now (10:55–11:30): New outreach (5–7 emails + 5 LinkedIn) • AF-10/06/09 Garlic, AF-05/01 Onion, AF-44 Birista';
+    }
+    if (mins >= _toMinutes(11, 30) && mins < _toMinutes(12, 0)) {
+      return 'Now (11:30–12:00): Domestic WhatsApp/Email inquiries + India sample follow-ups (5 Checks)';
+    }
+    if (mins >= _toMinutes(12, 0) && mins < _toMinutes(13, 0)) {
+      return 'Now (12:00–1:00): 8–10 Domestic calls, pending quotes & Activity Log updates';
+    }
+    if (mins >= _toMinutes(13, 0) && mins < _toMinutes(14, 0)) {
+      return 'Lunch Break (1:00–2:00): Blocked — recharge for afternoon Europe/UK & Americas blocks';
+    }
+    if (mins >= _toMinutes(14, 0) && mins < _toMinutes(14, 30)) {
+      return 'Now (2:00–2:30): BigTradeData — pull 8–10 active India-importing buyers for this week';
+    }
+    if (mins >= _toMinutes(14, 30) && mins < _toMinutes(15, 0)) {
+      return 'Now (2:30–3:00): LinkedIn Premium — add 10–15 decision-makers (+ Add Person) + 10 invites';
+    }
+    if (mins >= _toMinutes(15, 0) && mins < _toMinutes(15, 30)) {
+      return 'Now (3:00–3:30): Germany/Netherlands/UK Email & WhatsApp inquiries + COAs + EU/UK sample follow-ups';
+    }
+    if (mins >= _toMinutes(15, 30) && mins < _toMinutes(16, 15)) {
+      return 'Now (3:30–4:15): Clear 100% Due Follow-Ups for Germany, Netherlands & United Kingdom';
+    }
+    if (mins >= _toMinutes(16, 15) && mins < _toMinutes(17, 30)) {
+      return 'Now (4:15–5:30): New EU/UK outreach (5–8 emails + 5–8 LinkedIn) • AF-01/03/05 Onion, AF-45 Toasted, AF-44 Birista';
+    }
+    if (mins >= _toMinutes(17, 30) && mins < _toMinutes(18, 15)) {
+      return 'Now (5:30–6:15): United States & Brazil due follow-ups + 5–6 new emails (Kosher + ISO 22000)';
+    }
+    if (mins >= _toMinutes(18, 15) && mins < _toMinutes(18, 45)) {
+      return 'Now (6:15–6:45): Final WhatsApp/Email inquiry sweep + qualified Sample dispatch & AWBs';
+    }
+    if (mins >= _toMinutes(18, 45) && mins < _toMinutes(19, 0)) {
+      return 'Now (6:45–7:00): CRM hygiene — ensure 0 leads touched today lack a Next Follow-Up Date';
+    }
+    return '10:00–11:30 SE Asia/GCC • 11:30–1:00 Domestic • 2:00–3:00 Research • 3:00–5:30 EU/UK • 5:30–7:00 USA/Samples';
+  }
+
   /// Human-readable label for a [WorkingBlock].
   static String blockLabel(WorkingBlock block) {
     switch (block) {

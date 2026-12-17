@@ -1499,10 +1499,10 @@ class _SettingsViewState extends State<SettingsView> {
                     color: CrmColors.internationalBlue,
                   ),
                   title: Text(
-                    '10:00 AM – 11:30 AM IST: International (SE Asia & GCC)',
+                    '10:00 AM – 11:30 AM IST: Indonesia, Malaysia, Vietnam, United Arab Emirates & Saudi Arabia',
                   ),
                   subtitle: Text(
-                    'Indonesia, Malaysia, Vietnam (Halal Garlic 071290 + Onion 071220) & UAE, Saudi (Birista + Mixed FCL) • Target: 5–7 emails + 5 LinkedIn',
+                    '10:00–10:25 Inquiries & Samples • 10:25–10:55 Due Follow-Ups • 10:55–11:30 New Outreach (AF-10/06/09 Garlic, AF-05/01 Onion, AF-44 Birista, AF-38 Cumin, AF-46 Sesame)',
                   ),
                 ),
                 const ListTile(
@@ -1511,9 +1511,9 @@ class _SettingsViewState extends State<SettingsView> {
                     Icons.storefront_rounded,
                     color: CrmColors.domesticGreen,
                   ),
-                  title: Text('11:30 AM – 1:00 PM IST: Domestic Sales (India)'),
+                  title: Text('11:30 AM – 1:00 PM IST: India (Domestic Sales)'),
                   subtitle: Text(
-                    'Indian masala, namkeen, spice & processor outreach • Target: 8–10 calls + quotes',
+                    '11:30–12:00 WhatsApp/Email Inquiries & Domestic Samples • 12:00–1:00 8–10 Calls & Quotes (AF-01..AF-21 Onion, AF-06..AF-10 Garlic, AF-44 Birista)',
                   ),
                 ),
                 const ListTile(
@@ -1537,7 +1537,7 @@ class _SettingsViewState extends State<SettingsView> {
                     '2:00 PM – 3:00 PM IST: BigTradeData & LinkedIn Research',
                   ),
                   subtitle: Text(
-                    'Pull 8–10 active India-importing buyers for this week’s country + add 10–15 decision-makers (+ Add Person) + 10 invites',
+                    '2:00–2:30 Pull 8–10 active India-importing buyers for this week’s countries • 2:30–3:00 Map 10–15 decision-makers (+ Add Person) + 10 invites',
                   ),
                 ),
                 const ListTile(
@@ -1547,10 +1547,10 @@ class _SettingsViewState extends State<SettingsView> {
                     color: CrmColors.internationalBlue,
                   ),
                   title: Text(
-                    '3:00 PM – 5:30 PM IST: International (Europe & UK)',
+                    '3:00 PM – 5:30 PM IST: Germany, Netherlands & United Kingdom',
                   ),
                   subtitle: Text(
-                    'Germany, Netherlands & UK • ISO 22000 White/Red Onion (071220) + Crispy Fried Onion + Lab COA • Target: 5–8 emails + 5–8 LinkedIn',
+                    '3:00–3:30 Inquiries, COAs & EU/UK Samples • 3:30–4:15 Due Follow-Ups • 4:15–5:30 New Outreach (AF-01/03/05 White Onion, AF-45 Toasted, AF-44 Birista, AF-12 Red Onion)',
                   ),
                 ),
                 const ListTile(
@@ -1560,10 +1560,10 @@ class _SettingsViewState extends State<SettingsView> {
                     color: CrmColors.internationalBlue,
                   ),
                   title: Text(
-                    '5:30 PM – 7:00 PM IST: International (USA, Americas & Samples)',
+                    '5:30 PM – 7:00 PM IST: United States, Brazil & Sample Closing',
                   ),
                   subtitle: Text(
-                    'USA Kosher Onion/Garlic + Hulled Sesame (120740) & Brazil Onion (071220) • Target: 5–6 emails + 5-Point Sample Check',
+                    '5:30–6:15 USA/Brazil Outreach (AF-04/05 Onion, AF-09/10 Garlic, AF-45 Toasted, AF-47 Hulled Sesame) • 6:15–6:45 Final Inquiry Sweep & Qualified Samples • 6:45–7:00 CRM Hygiene',
                   ),
                 ),
                 const Divider(height: 24),

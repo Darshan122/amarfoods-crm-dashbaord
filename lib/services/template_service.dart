@@ -8,7 +8,7 @@ class TemplateService extends ChangeNotifier {
   factory TemplateService() => _instance;
   TemplateService._internal();
 
-  static const String _storageKey = 'amar_crm_email_templates_v5';
+  static const String _storageKey = 'amar_crm_email_templates_v6';
   List<EmailTemplate> _templates = [];
 
   List<EmailTemplate> get templates => List.unmodifiable(_templates);
@@ -274,20 +274,21 @@ Do reach out whenever {company} has a new ingredient requirement or buying cycle
       // ═══════════════════════════════════════════════════════════════════════
       EmailTemplate(
         id: 'tpl_intl_sea_halal',
-        name: 'Week 1 Focus: Indonesia / Malaysia (Halal Garlic & Onion)',
+        name:
+            'Week 1 (21–25 Dec): Indonesia, Malaysia & Vietnam (Halal Garlic & Onion)',
         type: 'custom',
         channel: 'email',
         subject:
-            'Halal Dehydrated Garlic & Onion Supply — Direct Mahuva Manufacturer ({company})',
+            'Halal Dehydrated Garlic & White Onion Supply — Direct Mahuva Manufacturer ({company})',
         body: '''Dear {contact_person},
 
 I am reaching out from Amar Foods, a direct manufacturer in Mahuva, Gujarat (India's onion & garlic dehydration hub), certified under Halal, ISO 22000:2018, APEDA & Spices Board.
 
-We supply consistent, high-TSS Dehydrated Garlic (Powder, Granules, Flakes — HS 071290) and Dehydrated White/Red Onion (HS 071220) to food, noodle, and seasoning manufacturers shipping into Southeast Asia.
+We supply consistent, high-TSS Dehydrated Garlic Powder 100 Mesh (HSN 07129020), Garlic Flakes (07129030), Garlic Granules 40–60 Mesh (07129040), and Dehydrated White Onion Flakes & Powder (HSN 07122000) to food, noodle, and seasoning manufacturers across Indonesia, Malaysia, and Vietnam.
 
 Can I share our 1-page Spec Sheet, latest Lab COA, and this week's indicative FOB Mundra / CIF rate for {company}'s comparison?
 
-*(We also produce Crispy Fried Onion and Sortex Cumin for mixed-container loads.)*
+*(We also produce Crispy Fried Onion and Whole Cumin Seeds for mixed-container loads.)*
 
 Warm regards,
 Darshan Zalavadiya
@@ -300,16 +301,16 @@ Export Sales | Amar Foods, Mahuva — India
       EmailTemplate(
         id: 'tpl_intl_gcc_birista',
         name:
-            'Week 2 Focus: UAE / Saudi Arabia (Crispy Fried Onion & Mixed FCL)',
+            'Week 2 (28 Dec–01 Jan): United Arab Emirates & Saudi Arabia (Crispy Fried Onion & Mixed FCL)',
         type: 'custom',
         channel: 'email',
         subject:
-            'Halal Crispy Fried Onion & Dehydrated Onion/Garlic — Direct Factory ({company})',
+            'Halal Crispy Fried Onion (Birista) & Dehydrated Onion/Garlic — Direct Factory ({company})',
         body: '''Dear {contact_person},
 
 Greetings from Amar Foods in Mahuva, Gujarat — certified under Halal, ISO 22000:2018, FSSAI & APEDA.
 
-We supply golden-brown Crispy Fried Onion (Birista), Dehydrated White/Red/Pink Onion, Dehydrated Garlic, and Sortex Cumin / Sesame Seeds directly from our facility, with fast transit from Mundra/Pipavav to Jebel Ali and GCC ports.
+We supply golden-brown Crispy Fried Onion / Birista (HSN 07122000), Dehydrated White Onion Powder, Dehydrated Garlic Powder (07129020), plus Whole Cumin Seeds (09093129) and Natural White Sesame Seeds (12074090) directly from our facility, with fast transit from Mundra/Pipavav to Jebel Ali and Saudi ports.
 
 Would you like our 1-page Spec Sheet and current FOB/CIF indication for {company}? We also support mixed-container consolidation across onion, garlic, and spices.
 
@@ -324,18 +325,18 @@ Export Sales | Amar Foods, Mahuva — India
       EmailTemplate(
         id: 'tpl_intl_eu_onion',
         name:
-            'Week 3 Focus: Germany / Netherlands / UK (ISO 22000 Onion & COA)',
+            'Week 3 (04–08 Jan): Germany, Netherlands & United Kingdom (ISO 22000 Onion & COA)',
         type: 'custom',
         channel: 'email',
         subject:
-            'ISO 22000 Dehydrated Onion (Flakes, Minced, Powder) — Direct Mahuva Processor',
+            'ISO 22000 Dehydrated White/Red Onion (Flakes, Minced, Powder) — Direct Mahuva Processor',
         body: '''Dear {contact_person},
 
 I am reaching out from Amar Foods, a direct manufacturer in Mahuva, Gujarat — certified under ISO 22000:2018, APEDA, Spices Board, Halal & Kosher.
 
-We produce low-moisture, high-TSS Dehydrated White, Red & Pink Onion (Flakes, Chopped, Minced, Granules, 80–100 Mesh Powder) and Crispy Fried Onion with batch-wise microbiological & moisture COA documentation for European food processors and spice blenders.
+We produce low-moisture, high-TSS Dehydrated White Onion Flakes, Minced (1–3 mm), and Powder (80–100 Mesh — HSN 07122000), Red Onion Flakes, Toasted Dehydrated Onion, and Crispy Fried Onion with batch-wise microbiological & moisture COA documentation for processors and spice blenders in Germany, the Netherlands, and the United Kingdom.
 
-May I send our 1-page Spec Sheet, latest Lab COA, and indicative FOB/CIF Rotterdam or Hamburg pricing for {company}'s benchmark?
+May I send our 1-page Spec Sheet, latest Lab COA, and indicative FOB/CIF Hamburg, Rotterdam, or UK port pricing for {company}'s benchmark?
 
 Kind regards,
 Darshan Zalavadiya
@@ -347,16 +348,17 @@ Export Sales | Amar Foods, Mahuva — India
 
       EmailTemplate(
         id: 'tpl_intl_us_kosher',
-        name: 'Week 4 Focus: USA (Kosher Onion, Garlic & Hulled Sesame)',
+        name:
+            'Week 4 (11–15 Jan): United States & Brazil (Kosher Onion, Garlic & Hulled Sesame)',
         type: 'custom',
         channel: 'email',
         subject:
-            'Kosher & ISO 22000 Dehydrated Onion / Garlic & Sesame — Direct India Source',
+            'Kosher & ISO 22000 Dehydrated Onion / Garlic & Hulled Sesame — Direct India Source',
         body: '''Dear {contact_person},
 
 I am reaching out from Amar Foods, a direct processor and exporter in Mahuva, Gujarat holding Kosher, ISO 22000:2018, Halal, APEDA & Spices Board certifications.
 
-We supply bulk Dehydrated Onion & Garlic (Flakes, Minced, Granules, Powder), Crispy Fried Onion, and 99.98% Auto-Dried Hulled Sesame Seeds to US seasoning manufacturers and ingredient importers.
+We supply bulk Dehydrated White Onion Granules (40–60 Mesh) & Powder (HSN 07122000), Dehydrated Garlic Granules (07129040) & Powder (07129020), Toasted Dehydrated Onion, and 99.98% Auto-Sortex Hulled Sesame Seeds (12074090) to food and seasoning buyers across the United States and Brazil.
 
 Can I send over our 1-page Spec Sheet, Kosher/ISO 22000 credentials, and current FOB Mundra indication for {company}?
 

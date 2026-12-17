@@ -455,25 +455,24 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
       (
         time: '10:00 – 11:30 AM IST',
         market:
-            'SE Asia & GCC (Indonesia 8:30–10 AM • Malaysia/SG 12:30–2 PM • Vietnam • UAE 8:30–10 AM • Saudi Sun–Thu)',
+            'Indonesia (8:30–10 AM) • Malaysia (12:30–2 PM) • Vietnam (11:30 AM–1 PM) • United Arab Emirates (8:30–10 AM) • Saudi Arabia (7:30–9 AM, Sun–Thu)',
         products:
-            'SE Asia: Halal Garlic (071290) + Onion (071220)  |  GCC: Crispy Fried Onion + Mixed FCL Cumin (090931) & Sesame (120740)',
+            'ID/MY/VN: AF-10 Garlic Powder (07129020), AF-06 Garlic Flakes (07129030), AF-09 Garlic Granules (07129040), AF-05 White Onion Powder (07122000), AF-01 White Onion Flakes (07122000)  |  UAE/SA: AF-44 Crispy Fried Onion (Birista), AF-05, AF-10 + Mixed FCL AF-38 Cumin (09093129) & AF-46 White Sesame (12074090)',
         count:
-            '5–7 new emails + 5 LinkedIn msgs + all SE Asia/GCC Due Today + 2–3 WhatsApp (Day 15 only)',
+            '100% overnight inquiries + Asia/GCC sample checks + 100% Due Today + 5–7 new emails + 5 LinkedIn + 2–3 WhatsApp (Day 15)',
         action:
-            'Use Week 1 (SEA) or Week 2 (GCC) template; set Next Follow-Up (+4 days).',
+            '10:00–10:25 Inquiries & Samples | 10:25–10:55 Due Follow-Ups | 10:55–11:30 New Outreach (+4d Next Due).',
         isIntl: true,
       ),
       (
         time: '11:30 AM – 1:00 PM IST',
-        market:
-            'Domestic Sales — India (Gujarat, Maharashtra, Delhi, South India)',
+        market: 'India — Domestic Sales (Gujarat, Maharashtra, Delhi, South India)',
         products:
-            'Dehydrated White/Red/Pink Onion, Garlic, Fried Onion, Cumin, Turmeric, Ginger, Chilli, Kasuri Methi',
+            'AF-12..AF-16 Red Onion, AF-17..AF-21 Pink Onion, AF-01..AF-05 White Onion, AF-06..AF-10 Garlic, AF-44 Crispy Fried Onion (Birista)',
         count:
-            '8–10 domestic calls / WhatsApp follow-ups + clear pending quotes',
+            '100% domestic WhatsApp/email inquiries + 8–10 calls + domestic sample follow-ups',
         action:
-            'Filter Domestic (40); log calls in Activity Log; verify price & monthly volume before samples.',
+            '11:30–12:00 Inquiries & Domestic Samples (5 Checks) | 12:00–1:00 Calls, Quotes & Activity Log.',
         isIntl: false,
       ),
       (
@@ -482,65 +481,69 @@ class _DailyWorkAreaViewState extends State<DailyWorkAreaView> {
         products: '—',
         count: 'No outreach or scheduling',
         action:
-            'Step away from desk and recharge for afternoon Europe/UK & USA blocks.',
+            'Step away from desk and recharge for afternoon Europe/UK & Americas blocks.',
         isIntl: false,
       ),
       (
         time: '2:00 – 3:00 PM IST',
-        market: 'Research Only — Current Week Target Country (No Sending)',
-        products: 'Only 1–2 Hero HS Codes matching the weekly sprint',
+        market: 'Research Only — Current Week Target Countries (No Sending)',
+        products: 'Only 2–3 Focus HSN Codes matching this week’s sprint',
         count:
-            '8–10 active buyers from BigTradeData + 10–15 LinkedIn buyers (+ Add Person) + 10 plain invites',
+            '8–10 active buyers from BigTradeData + 10–15 decision-makers (+ Add Person) + 10 plain LinkedIn invites',
         action:
-            'Verify India import history in BigTradeData; add Procurement/Sourcing/R&D contacts; log notes.',
+            '2:00–2:30 BigTradeData India-import verification | 2:30–3:00 LinkedIn Procurement/Purchasing/R&D mapping.',
         isIntl: true,
       ),
       (
         time: '3:00 – 5:30 PM IST',
         market:
-            'Europe & UK (Germany/Netherlands 10:30 AM–1 PM CET • UK 9:30 AM–12 PM GMT)',
+            'Germany (10:30 AM–1 PM CET) • Netherlands (10:30 AM–1 PM CET) • United Kingdom (9:30 AM–12 PM GMT)',
         products:
-            'Dehydrated White/Red/Pink Onion (Flakes, Chopped, Minced, Granules, Powder — 071220) + Crispy Fried Onion (ISO 22000 + COA)',
+            'AF-01 White Onion Flakes (07122000), AF-03 White Onion Minced (07122000), AF-05 White Onion Powder (07122000), AF-45 Toasted Dehydrated Onion, AF-44 Crispy Fried Onion (+ AF-12 Red Onion Flakes for UK)',
         count:
-            '5–8 new EU/UK emails + 5–8 LinkedIn replies + 100% EU/UK Due Today',
+            '100% EU/UK inquiries & sample follow-ups + 100% Due Today + 5–8 new emails + 5–8 LinkedIn msgs',
         action:
-            'Use Week 3 (EU/UK) template; send 1-page Spec + Lab COA on reply; set Next Follow-Up (+4d).',
+            '3:00–3:30 Inquiries, COAs & EU/UK Samples | 3:30–4:15 Due Follow-Ups | 4:15–5:30 New Outreach (+4d Next Due).',
         isIntl: true,
       ),
       (
         time: '5:30 – 7:00 PM IST',
         market:
-            'USA & Americas + Samples (US East 7–8:30 AM EST • Brazil 9–10:30 AM BRT)',
+            'United States (7:00–8:30 AM EST) • Brazil (9:00–10:30 AM BRT) + Sample Dispatch & Closing',
         products:
-            'USA: Kosher Onion/Garlic (071220/071290) + Fried Onion + Hulled Sesame (120740)  |  Brazil: Dehydrated Onion (071220)',
+            'United States: AF-04 White Onion Granules, AF-05 White Onion Powder, AF-09 Garlic Granules (07129040), AF-10 Garlic Powder (07129020), AF-45 Toasted Onion, AF-47 Hulled Sesame (12074090)  |  Brazil: AF-01, AF-04, AF-05, AF-10',
         count:
-            '5–6 new USA/Brazil emails + 5 LinkedIn msgs + check Samples (5-Point Gatekeeper)',
+            '100% Americas inquiries & due follow-ups + 5–6 new emails + 5 LinkedIn + 100% sample AWBs & 0 blank Next Due',
         action:
-            'Use Week 4 (USA Kosher) template; qualify samples (5 checks) before dispatch; verify 0 blank Next Due dates.',
+            '5:30–6:15 USA/Brazil Outreach & Follow-Ups | 6:15–6:45 Final Inquiry Sweep & Qualified Samples (5 Checks) | 6:45–7:00 CRM Hygiene.',
         isIntl: true,
       ),
     ];
 
     const weeks = [
       (
-        week: 'Week 1',
+        week: 'Week 1 (21–25 Dec)',
         countries: 'Indonesia, Malaysia & Vietnam',
-        hero: 'Halal Garlic (071290) + Onion (071220)',
+        hero:
+            'AF-10 Garlic Powder (07129020), AF-06 Garlic Flakes (07129030), AF-09 Garlic Granules (07129040), AF-05/AF-01 White Onion (07122000) — Halal',
       ),
       (
-        week: 'Week 2',
-        countries: 'UAE & Saudi Arabia (GCC)',
-        hero: 'Crispy Fried Onion + Onion/Garlic + Mixed Cumin/Sesame',
+        week: 'Week 2 (28 Dec–01 Jan)',
+        countries: 'United Arab Emirates & Saudi Arabia',
+        hero:
+            'AF-44 Crispy Fried Onion (Birista), AF-05, AF-10 + Mixed FCL AF-38 Cumin (09093129) & AF-46 Sesame (12074090) — Halal',
       ),
       (
-        week: 'Week 3',
-        countries: 'Germany, Netherlands & UK',
-        hero: 'ISO 22000 White/Red Onion (071220) + Fried Onion + COA',
+        week: 'Week 3 (04–08 Jan)',
+        countries: 'Germany, Netherlands & United Kingdom',
+        hero:
+            'AF-01/AF-03/AF-05 White Onion (07122000), AF-45 Toasted Onion, AF-44 Fried Onion (+ AF-12 Red Onion for UK) — ISO 22000 + COA',
       ),
       (
-        week: 'Week 4',
-        countries: 'USA & Brazil',
-        hero: 'Kosher Onion/Garlic + Hulled Sesame (120740)',
+        week: 'Week 4 (11–15 Jan)',
+        countries: 'United States & Brazil',
+        hero:
+            'AF-04/AF-05 White Onion, AF-09/AF-10 Garlic, AF-45 Toasted Onion, AF-47 Hulled Sesame (12074090) — Kosher + ISO 22000',
       ),
     ];
 
